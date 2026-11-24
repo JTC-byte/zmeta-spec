@@ -159,7 +159,10 @@ python tools/udp_receiver.py --host 127.0.0.1 --port 5556
 python tools/replay.py --file examples/zmeta-examples-1.0.jsonl --host 127.0.0.1 --port 5555
 ```
 
-Then validate events of your own against the locked contract:
+Then validate events of your own against the locked contract, at the
+profile your events declare (`L`, `M` or `H`; H for events that declare
+none). `--profile` sets the rule set every event in the file is checked
+against, so events authored at L fail at H:
 
 ```
 python tools/validate.py --file <your-events>.jsonl --profile H --strict

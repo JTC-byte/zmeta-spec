@@ -4584,6 +4584,112 @@ it; and an event with no `payload.timing_quality` whose timing quality sits
 at another per-event path, which it does not read. The sibling projections
 are unchanged.
 
+## Cycle F12 — 2026-11-24 (what a receiving consumer validates against, and a cached claim on an observation)
+
+Three entries from two rulings of 2026-11-18 and their refutations of
+2026-11-24: Profile L events at a consumer configured for Profile H (the
+COP lane's question), and AIS static and voyage data merged into position
+reports (the producers' question). The rulings and refutations are the
+lane's records; these entries are the tensions they left. All are OPEN
+for the adjudication pass, and the decisions that need a governed
+sentence are the maintainer's.
+
+### F12-01 — No text says which profile a receiving consumer validates against · **OPEN 2026-11-24 (ruled for one consumer by judgement; a governed sentence is the maintainer's)**
+
+**Observed:** a consumer validated every received event with
+`tools/validate.py --profile H --strict` and read FAIL `PROFILE_MISMATCH`
+on every event its hub stamped `profile: "L"`. The same events pass at
+`--profile L`. The contract says what `profile` records ("reflects the
+export profile applied at emission time", contract 7.1), that
+schema validation enforces event-type compatibility when `profile` is
+present, and that "If `profile` is omitted, runtime gateway/policy profile
+still governs export behavior" (contract 10.4). It says that consumers
+select the schema and policy interpretation from the exact
+`zmeta_version` (contract 2.4). No sentence says which profile a
+receiving, non-exporting consumer validates an event against.
+
+**The tension:** the reference stack's only receiver model is a gateway,
+which validates inbound at its configured profile so that "an upstream
+event carrying the wrong `profile` still fails"
+(`tools/validation_guidance.yaml`, the `PROFILE_MISMATCH` entry). A
+terminal consumer that validates the same way reports a conformant L
+event as broken, with knock-on failures (`TIMING_STATUS_MISSING`, an
+unresolved parent at H's `warn`). A consumer that validates at the
+event's declared profile applies the declared profile's rule set, which
+F12-02 shows the stamp alone selects.
+
+**As ruled for the one consumer, for adjudication:** a terminal consumer
+validates each event at its declared profile, an event with no `profile`
+at the link's or deployment's profile when known and at H otherwise; a
+hop that forwards events keeps the configured-profile check at its
+ingress; a consumer that acts on verdicts may keep its own timing,
+lineage and promotion thresholds under contract 3.3's tunable rules
+("They MAY vary by ... consumer"). The documents GUIDE to this and are
+SILENT on the decisive sentence. The question for the pass, and the
+maintainer's to decide: whether a contract or guidance sentence should
+say it, and whether `tools/validate.py` needs a per-event profile mode.
+
+**Also an occurrence of R1-11-14.** Dropping `--strict` at a display
+consumer is the same tension as the corpus case: `--strict` turns a
+tolerated warn into a failure, so a display under `--strict` shows less
+than the validator produced. And without `--strict`, `tools/validate.py`
+prints an undecodable line as `WARN SCHEMA_INVALID` although the code's
+policy severity is `fail`, so a consumer maps severity-fail codes to FAIL
+whatever the printed prefix. R1-11-14's occurrence count becomes 4.
+
+### F12-02 — The `profile` stamp selects the rule set and nothing authenticates it · **OPEN 2026-11-24 (gate 3; a trust assumption stated, no change)**
+
+**Observed:** Profile L's reference policy is more tolerant than H's in
+four places: unresolved parents `ignore` (`policy/lineage.yaml`), timing
+status age 60000 ms against 10000 and negative age 5000 ms against 1000
+(`policy/timing-freshness.yaml`), and external promotion's
+`UNRESOLVED_PROFILED` lineage status and shorter required-field list
+(`policy/producer-authority.yaml`). `profile` is non-semantic export
+metadata that "Gateways MAY add" (contract 3.4), and no mechanism
+authenticates it (ZMETA-MESH-TRUST is a future class). Measured by the
+refuter of 2026-11-24 on the repository's own L examples: an L stamp turns
+a STATE whose timing status is 40 s old from FAIL `TIMING_STATUS_STALE`
+into PASS, and drops the COMMAND_BASIS and AUTONOMY_TASKING prohibitions
+an unresolved parent carries at H.
+
+**The tension:** gate 3 forbids making degraded data look clean, and a
+consumer that validates at the declared profile trusts a stamp that
+selects a more tolerant rule set. The ruling's answer is the trust
+assumption every emitter field carries (the stamping hop "MUST NOT
+rewrite meaning to make an event appear valid", contract 3.4) plus a
+display duty: the profile validated at, the per-event lineage state, the
+timing age and the upstream self-labels, with a flag where a feed's
+declared profile is below the one the consumer expects. The question for
+the pass: whether that display duty belongs in a governed consumer
+sentence, and whether the stamp's trust is a mesh-trust matter.
+
+### F12-03 — A static claim heard earlier, carried on an observation · **OPEN 2026-11-24 (ruled to a conditioned route; the route survives)**
+
+**Observed:** AIS static and voyage data (messages 5 and 24) carry a
+vessel's declared name, dimensions, draught, destination and ETA but no
+position, so they produce no event. The AIS ingress adapter says a decoder
+that merges them into a position report "is welcome to, and the merged
+fields are carried natively". A producer merges the last static report per
+MMSI into later position reports. Contract 4.4 names the OBSERVATION as
+"What a sensor measured", and contract 7.4 says "Raw observations are
+measured facts".
+
+**The tension:** a merged field is a claim heard earlier, in another
+message, joined on a key the vessel declares about itself, and it rides on
+an observation whose `event.ts` dates the position report. The adapter's
+sentence settles the route only where the contract is silent (it sits at
+authority level 6). As ruled and refuted, the route stands on conditions:
+an exact MMSI join, never forward in time, a newer report of the same
+kind replacing the cached one whole, the class-matching static kind only,
+one clock channel, and the static receipt time carried as
+`ais_static_rx_ts` whenever a merged field rides. The reference adapter's
+own fixture carries a merged name and call sign with no receipt time,
+which the conditions refuse (maintainer item M5 of the ruling's adoption).
+The question for the pass: whether the contract should say how a
+cooperative broadcast's earlier, positionless claims may ride on an
+observation, beside F4-02 (whether a cooperative broadcast is an
+observation or an external report).
+
 ## Archive
 
 Terminal tension entries and retired rules, one line each. Full bodies live in

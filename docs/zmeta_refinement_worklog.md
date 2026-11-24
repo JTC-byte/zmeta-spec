@@ -2,7 +2,8 @@
 
 ## Current Resume Note
 
-- Last updated: 2026-11-24 (five more guidance entries' gateway citations
+- Last updated: 2026-11-24 (doctrine cycle F12; two validation commands at
+  the declared profile; five more guidance entries' gateway citations
   moved onto their first text; the gateway names the decoder when cbor2
   refuses a datagram itself, and the cbor2 bound is raised to below 7;
   2026-11-18: the ASTERIX CAT062 egress's README on the
@@ -74,6 +75,24 @@
   carried-list records pass; heading_deg defined; records pass after 7.6;
   2026-10-02: the reference gateway keeps a bounded event index;
   2026-10-01: the reference gateway holds a command's `task_id` for its whole validity)
+- **2026-11-24 (doctrine cycle F12; two validation commands at the
+  declared profile).** From the profile-L consumer ruling and the AIS
+  static ruling of 2026-11-18, each refuted on 2026-11-24 by an Opus 5.5
+  pass and adopted with corrections (the lane's records). Cycle F12 holds
+  three OPEN entries for the adjudication pass: F12-01, the consumer's
+  validation profile, SILENT in the documents and ruled for one consumer
+  by judgement, with R1-11-14's occurrence count raised to 4 inside the
+  entry rather than at R1-11-14 itself, because an insertion there would
+  move lines that other records cite (the log is cited by line up to
+  2628); F12-02, the unauthenticated `profile` stamp and the four places
+  L's reference policy is more tolerant; F12-03, a cached static claim on
+  an observation. Every contract section number in the cycle was checked
+  against the heading above its sentence, and every quotation against the
+  file it names, before the commit. `tools/README.md`'s `validate.py`
+  example now reads `--profile L` (the examples are authored at L; the
+  refuter of 2026-11-24 found the TV-10 defect surviving there), and
+  `README.md`'s quickstart names the declared profile. No code, rule,
+  schema, policy, contract, conformance or manifest-listed file changes.
 - **2026-11-24 (five more guidance entries' gateway citations moved onto
   their first text).** The rest of the drift the handoff recorded on
   2026-11-18. Mapped by whole blocks (each cited range's lines, stripped,
