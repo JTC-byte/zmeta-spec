@@ -151,9 +151,8 @@ keeps any merged static field keeps `ais_static_rx_ts` with it.
 
 ### What the merging step does
 
-The adapter sees one report and one receipt time. These rules, from this
-repository's ruling of 2026-11-18 as adopted on 2026-11-24, are the merging
-step's, because only it sees the stream:
+The adapter sees one report and one receipt time. These rules are the
+merging step's, because only it sees the stream:
 
 - a static message merges only into position reports of the same MMSI;
 - a field the position report carries itself is never replaced by a cached
