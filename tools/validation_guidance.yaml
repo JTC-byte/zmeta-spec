@@ -41,11 +41,11 @@ guidance:
       "1.0" nor "1.1.0".
     citations:
       - "gateway/src/validators.py:3189-3201"
-      - "gateway/src/gateway.py:2627-2648"
-      - "gateway/src/gateway.py:2662-2685"
-      - "gateway/src/gateway.py:1965"
-      - "gateway/src/gateway.py:3069"
-      - "gateway/src/gateway.py:2484-2501"
+      - "gateway/src/gateway.py:2873-2900"
+      - "gateway/src/gateway.py:2914-2938"
+      - "gateway/src/gateway.py:2024"
+      - "gateway/src/gateway.py:3381"
+      - "gateway/src/gateway.py:2736-2753"
       - "schema/zmeta-event.schema.json:5-17"
       - "schema/zmeta-event-1.0.schema.json:13-16"
       - "schema/zmeta-event-1.1.0.schema.json:14-17"
@@ -164,7 +164,7 @@ guidance:
       - "gateway/src/validators.py:3266-3275 (unknown-profile branch: message 'unknown profile', details carry profile only)"
       - "gateway/src/validators.py:3276-3285 (allowed = profile_cfg.get('allowed_event_types', []); if event_type not in allowed)"
       - "gateway/src/validators.py:392 (profiles_cfg = load_yaml(policy_dir / 'profiles.yaml'), the runtime source of profiles_policy)"
-      - "gateway/src/gateway.py:1909, gateway/src/gateway.py:2710, tools/validate.py:160 (callers pass the target export/validation profile)"
+      - "gateway/src/gateway.py:1968, gateway/src/gateway.py:2964, tools/validate.py:160 (callers pass the target export/validation profile)"
       - "policy/profiles.yaml:1-21 (L, M, H allowed_event_types)"
       - "policy/violation-codes.yaml:12-13 (severity: fail)"
       - "spec/semantics-contract.md:1554-1575 (Profile L transmits STATE_EVENT/SYSTEM_EVENT/COMMAND_EVENT; prohibits raw observation and INFERENCE_EVENT export)"
@@ -606,7 +606,7 @@ guidance:
       - "schema/zmeta-event-1.1.0.schema.json:785-797"
       - "schema/zmeta-event-1.1.0.schema.json:1882"
       - "schema/zmeta-event-1.0.schema.json:1588"
-      - "gateway/src/gateway.py:2482-2486"
+      - "gateway/src/gateway.py:2734-2738"
       - "gateway/src/validators.py:3617-3639"
       - "gateway/tests/test_reason_codes.py:188-205"
       - "docs/zmeta_doctrine_review_log.md:131-134"
@@ -1108,7 +1108,7 @@ guidance:
       - "schema/zmeta-event-1.0.schema.json:1569-1625"
       - "spec/semantics-contract.md:1356-1357"
       - "spec/semantics-contract.md:121-122"
-      - "gateway/src/gateway.py:1965"
+      - "gateway/src/gateway.py:2024"
   - code: TASK_ACK_MISSING_TASK_ID
     remediation: >-
       A TASK_ACK (SYSTEM_EVENT with system_type/event_subtype TASK_ACK) must
@@ -1562,12 +1562,12 @@ guidance:
       reserves for a node that actually held synchronization and then lost it.
     citations:
       - "policy/violation-codes.yaml:110-111"
-      - "gateway/src/gateway.py:1811-1866"
-      - "gateway/src/gateway.py:1835-1841"
-      - "gateway/src/gateway.py:1842-1845"
-      - "gateway/src/gateway.py:1846-1859"
-      - "gateway/src/gateway.py:1989"
-      - "gateway/src/gateway.py:1812-1825"
+      - "gateway/src/gateway.py:1839-1902"
+      - "gateway/src/gateway.py:1846-1852"
+      - "gateway/src/gateway.py:1853-1856"
+      - "gateway/src/gateway.py:1882-1895"
+      - "gateway/src/gateway.py:2053"
+      - "gateway/src/gateway.py:1823-1836"
       - "configs/edge-config.json:14-19"
       - "policy/timing-freshness.yaml:37-46"
       - "spec/semantics-contract.md:747-756"

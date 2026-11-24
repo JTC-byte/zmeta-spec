@@ -895,8 +895,6 @@ NAMED_CITATIONS = [
     # more than one place now, moved where git's own line mapping from
     # v1.1.27 lands on one of those places. Each first line repeats in its
     # file, so a row here does not tell one copy from another.
-    ("SCHEMA_INVALID", "gateway/src/gateway.py", 2, "checks.extend("),
-    ("SCHEMA_INVALID", "gateway/src/gateway.py", 3, "fails, warns = _split_violations(violations)"),
     ("TASK_ACK_MISSING_ORIGINAL_EVENT_ID", "gateway/src/validators.py", 2,
      'code = "TASK_ACK_MISSING_ORIGINAL_EVENT_ID"'),
     ("TASK_ACK_MISSING_ORIGINAL_EVENT_ID", "gateway/src/validators.py", 3,
@@ -908,6 +906,34 @@ NAMED_CITATIONS = [
     # from another.
     ("PROFILE_MISMATCH", "gateway/src/gateway.py", 6, 'settings["profile"],'),
     ("COMMAND_EVIDENCE_UNRESOLVED", "gateway/src/gateway.py", 0, "timing_state.record(instance)"),
+    # Moved on 2026-11-24 to the text the guidance's first version (b1dcb26)
+    # cited, matched as whole blocks (four by a reading, where the block grew):
+    # the two validate_profile calls, the violation event's subtype choice,
+    # the schema refusal, the default schema path and its load, and the
+    # timing-loss degradation with its record. Each first line here stands
+    # once in its file. Three moved references are not rowed because their
+    # first line repeats (SCHEMA_INVALID's `try:` and blank first line,
+    # TIMING_STATUS_UNSYNCED's `return False`).
+    ("EVENT_TYPE_NOT_ALLOWED_FOR_PROFILE", "gateway/src/gateway.py", 0,
+     'checks.extend(validate_profile(event, profile, policy["profiles"], severity_map)[1])'),
+    ("EVENT_TYPE_NOT_ALLOWED_FOR_PROFILE", "gateway/src/gateway.py", 1,
+     'ok, violations = validate_profile(instance, profile, policy["profiles"], severity_map)'),
+    ("INVALID_GEO_FIELD", "gateway/src/gateway.py", 0,
+     'event_subtype = "TASK_ACK" if is_command else "SCHEMA_VIOLATION"'),
+    ("SCHEMA_INVALID", "gateway/src/gateway.py", 1,
+     "ok, violations = validate_schema(instance, validator, severity_map)"),
+    ("SCHEMA_INVALID", "gateway/src/gateway.py", 2,
+     '"schema_path": root / "schema" / "zmeta-event-1.0.schema.json",'),
+    ("SCHEMA_INVALID", "gateway/src/gateway.py", 3, 'validator = load_schema(settings["schema_path"])'),
+    ("SCHEMA_VIOLATION_INVALID_REASON_CODE", "gateway/src/gateway.py", 0,
+     '"schema_path": root / "schema" / "zmeta-event-1.0.schema.json",'),
+    ("TIMING_STATUS_UNSYNCED", "gateway/src/gateway.py", 0, "def _apply_failure_mode_degradation("),
+    ("TIMING_STATUS_UNSYNCED", "gateway/src/gateway.py", 1,
+     'timing_loss = failure_modes.get("timing_loss", {})'),
+    ("TIMING_STATUS_UNSYNCED", "gateway/src/gateway.py", 3, "record = {"),
+    ("TIMING_STATUS_UNSYNCED", "gateway/src/gateway.py", 4, '"failure_modes": {},'),
+    ("TIMING_STATUS_UNSYNCED", "gateway/src/gateway.py", 5,
+     "def _append_gateway_risk_adjudication(event, record):"),
 ]
 
 

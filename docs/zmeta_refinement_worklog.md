@@ -2,7 +2,9 @@
 
 ## Current Resume Note
 
-- Last updated: 2026-11-18 (the ASTERIX CAT062 egress's README on the
+- Last updated: 2026-11-24 (five more guidance entries' gateway
+  citations moved onto their first text; 2026-11-18: the ASTERIX
+  CAT062 egress's README on the
   pole and near it, omission kept and a near-pole rule booked; the ASTERIX
   CAT062 egress refuses a
   `timing_quality` without one of its four fields or with a poisoned
@@ -71,6 +73,36 @@
   carried-list records pass; heading_deg defined; records pass after 7.6;
   2026-10-02: the reference gateway keeps a bounded event index;
   2026-10-01: the reference gateway holds a command's `task_id` for its whole validity)
+- **2026-11-24 (five more guidance entries' gateway citations moved onto
+  their first text).** The rest of the drift the handoff recorded on
+  2026-11-18. Mapped by whole blocks (each cited range's lines, stripped,
+  blank lines kept) from the guidance file's first version b1dcb26 onto
+  develop 913fbff: of the five entries' 15 `gateway/src/gateway.py`
+  references, 11 have their first block exactly once and move there
+  (`EVENT_TYPE_NOT_ALLOWED_FOR_PROFILE` two, in one citation string;
+  `INVALID_GEO_FIELD` one; `SCHEMA_INVALID` three;
+  `SCHEMA_VIOLATION_INVALID_REASON_CODE` one; `TIMING_STATUS_UNSYNCED`
+  four), and 4 have it nowhere because the block grew, placed by a
+  reading: `SCHEMA_INVALID`'s decode refusal (2363-2384 then, 2873-2900
+  now, which adds the `DECODE_AMBIGUOUS` choice and the identity argument)
+  and schema refusal (2398-2421 then, 2914-2938 now, the identity
+  argument), and `TIMING_STATUS_UNSYNCED`'s `_apply_failure_mode_degradation`
+  (1598-1653 then, 1839-1902 now) and its record block (1633-1646 then,
+  1882-1895 now; its `effects` value names a dict built just above). The
+  handoff counted ten of the 18; this measurement finds 11 because the
+  `EVENT_TYPE_NOT_ALLOWED_FOR_PROFILE` string holds two references.
+  `SCHEMA_INVALID`'s two named rows read the moved lines, and ten rows are
+  added for moved references whose first line stands once; three are not
+  rowed because their first line repeats (`try:`, a blank line,
+  `return False`). Control: with develop's citations the twelve rows fail
+  and the other 31 tests pass; with the moved citations all 43 pass. The
+  block matcher, run again after the move, finds the 9 matched references
+  in the citation lists on their text (the two in the annotated string are
+  read by their rows). Not measured: the remaining references the
+  2026-11-18 measurement left for a reading by hand in other entries, the
+  remediation prose, the references added after the first version, and the
+  `gateway/src/validators.py` references. No code, rule, schema, policy,
+  contract, conformance or manifest-listed file changes.
 - **2026-11-18 (the ASTERIX CAT062 egress's README on the pole and near
   it).** Booked from the review of 2026-11-14 (R-AX-7 of 2026-11-17): what
   the adapter writes as I062/500 APW at a latitude of exactly 90 degrees,
