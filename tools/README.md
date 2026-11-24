@@ -92,7 +92,7 @@ explicitly asserts it is ROI metadata with `--assume-eo-bbox-roi`.
 ### Validate JSON or JSONL
 
 ```
-python tools/validate.py --file examples/zmeta-command-examples.jsonl --profile H
+python tools/validate.py --file examples/zmeta-command-examples.jsonl --profile L
 ```
 
 `validate.py`, `validate_examples.py`, and `validate_conformance.py` use the

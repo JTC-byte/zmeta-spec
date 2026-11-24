@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+- 2026-11-24 — **Doctrine cycle F12, and two validation commands that
+  checked L-authored events at H** (`docs/zmeta_doctrine_review_log.md`,
+  `README.md`, `tools/README.md`, Docs/advisory). Cycle F12 records three
+  OPEN tensions from two rulings of 2026-11-18 and their refutations of
+  2026-11-24: no text says which profile a receiving consumer validates
+  against (F12-01, also an occurrence of R1-11-14); the `profile` stamp
+  selects a more tolerant rule set at L and nothing authenticates it
+  (F12-02); and a static claim heard earlier rides on an observation
+  (F12-03, beside F4-02). The cycle sits before the log's Archive, so no
+  line cited elsewhere moves. `tools/README.md` validated the L-authored
+  command examples at `--profile H`, the TV-10 defect of the v1.1.20
+  pre-cut panel that `README.md`'s command list already fixed; it now
+  reads `--profile L`. `README.md`'s quickstart says to validate one's
+  own events at the profile they declare. No code, rule, schema, policy,
+  contract, conformance or manifest-listed file changes.
+
 - 2026-11-18 — **The ASTERIX CAT062 egress's README gives the reason no
   accuracy is written at a pole, and qualifies its accuracy statement near
   a pole** (`adapters/egress/asterix/README.md`,
