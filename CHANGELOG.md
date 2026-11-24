@@ -2,6 +2,39 @@
 
 ## [Unreleased]
 
+- 2026-11-24 — **The AIS ingress adapter carries merged static and voyage
+  data with its receipt time** (`adapters/ingress/ais/`, adapter 1.2.0;
+  `conformance/adapter-harness/must-pass.jsonl`). Item M1 of the AIS
+  static ruling of 2026-11-18, as adopted with corrections on 2026-11-24.
+  A merging step that places message 5 or message 24 fields into a later
+  position report of the same MMSI now gets them carried as `ais_imo`
+  (seven digits only), `ais_to_bow_m`, `ais_to_stern_m`, `ais_to_port_m`
+  and `ais_to_starboard_m` (all four or none: none when all four are 0,
+  when bow and port are both 0, or when bow plus stern or port plus
+  starboard is 0), `ais_draught_m` (metres, above 0 and at most 25.5),
+  `ais_destination`, and the ETA as two pairs, `ais_eta_utc_month` with
+  `ais_eta_utc_day` and `ais_eta_utc_hour` with `ais_eta_utc_minute`. The
+  input keys are AIS-catcher's JSON names, and one adapter-defined key,
+  `static_rxtime`, carries the static message's own `rxtime`; the event
+  carries it as `ais_static_rx_ts` in UTC with a trailing `Z` whenever a
+  static field rides with it. These fields ride only with a usable
+  `static_rxtime`: AIS-catcher's `rxtime` shape, a calendar moment, no
+  later than the report's own `rxtime`, on a report dated by its own
+  `rxtime`. A `static_rxtime` that is present and unusable drops every
+  merged field, the name, call sign and ship type included, and the report
+  is still translated. With no `static_rxtime`, the name, call sign and
+  ship type ride as before; that behaviour is the maintainer's to change.
+  The ship type is now bounded to its eight-bit field, 1 to 255, on every
+  report. The README lists the input keys, each field's rule, the merging
+  step's own rules, and the four top values a consumer reads as lower
+  bounds (511, 63, 25.5 and the speed field's 102.2). A new colocated test
+  file holds one refusing input per omission rule, with made-up values.
+  The AIS harness pair pins the keys and `payload.features.ais_static_rx_ts`
+  under `utc_z_paths`, and its absence on a report with no merge. The
+  harness file is listed in the release manifest, so its pin, the
+  `adapter_conformance` group's and the package aggregate's read stale
+  until the next cut. No schema, policy, contract, registry or conformance
+  vector change.
 - 2026-11-24 — **AIS fixtures carry a made-up vessel name and call sign**
   (`adapters/ingress/ais/test_ais_ingress.py`,
   `adapters/egress/sapient/test_sapient_egress.py`,

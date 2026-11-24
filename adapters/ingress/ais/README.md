@@ -31,6 +31,11 @@ type removed and the transceiver class kept can pass each record with
 not part of AIS-catcher's output. The next section says how such a record is
 read.
 
+A merging step that places static and voyage fields into a position report
+passes the static message's own `rxtime` under `static_rxtime`. That field
+is not part of AIS-catcher's output either. The section "Static and voyage
+data merged into a position report" says how the merged fields are read.
+
 ## Records with no message type
 
 Some record sources keep a decoded position report's content and the
@@ -84,6 +89,137 @@ reported. Message 27's
 course sentinel, 511, is outside every type's course range and is dropped
 either way. A speed above 62 kt cannot come out of message 27's field, so it
 is read with the general bound.
+
+## Static and voyage data merged into a position report
+
+Messages 5 and 24 carry a vessel's declared IMO number, name, call sign,
+ship type, dimensions, draught, destination and ETA, and no position. A
+merging step before this adapter, a decoder or a producer that keeps the last
+static report per MMSI, may place those fields into a later position report
+of the same MMSI, under the names AIS-catcher's JSON output gives them. The
+merged claim was heard earlier than the report it rides on, so `event.ts`
+does not date it, and the event carries its receipt time as
+`ais_static_rx_ts`.
+
+### Input keys
+
+| Input key | Source | Native key |
+|---|---|---|
+| `imo` | AIS-catcher, message 5 | `ais_imo` |
+| `to_bow`, `to_stern`, `to_port`, `to_starboard` | AIS-catcher, message 5 and message 24 part B, metres | `ais_to_bow_m`, `ais_to_stern_m`, `ais_to_port_m`, `ais_to_starboard_m` |
+| `draught` | AIS-catcher, message 5, metres (the decoder scales the tenths field by 0.1) | `ais_draught_m` |
+| `destination` | AIS-catcher, message 5 | `ais_destination` |
+| `month`, `day`, `hour`, `minute` | AIS-catcher, message 5, the ETA in UTC | `ais_eta_utc_month`, `ais_eta_utc_day`, `ais_eta_utc_hour`, `ais_eta_utc_minute` |
+| `shipname`, `callsign`, `shiptype` | AIS-catcher, messages 5, 19 and 24 | `ais_shipname`, `ais_callsign`, `ais_shiptype_code` |
+| `static_rxtime` | the merging step: the static message's own `rxtime`, `YYYYMMDDHHMMSS` in UTC | `ais_static_rx_ts`, UTC with a trailing `Z` |
+
+The AIS-catcher names are the ones its JSON writer emits for message 5 and
+message 24. `static_rxtime` is the merging step's record of when it heard
+the static message; no decoder emits it, and it is not part of
+AIS-catcher's output.
+
+### The receipt time
+
+The IMO number, dimensions, draught, destination and ETA ride only with a
+usable `static_rxtime`. It is usable when it has AIS-catcher's fourteen-digit
+`rxtime` shape, parses as a calendar moment, is no later than the report's
+own `rxtime`, and the report is dated by its own `rxtime`, so that the two
+times come from one clock channel and can be subtracted. A `static_rxtime`
+that is present and fails any of these is a merge of unknown age: no merged
+field rides on that event, the name, call sign and ship type included, and
+the position report itself is still translated. A `static_rxtime` of `None`
+is treated as absent.
+
+`ais_static_rx_ts` rides whenever a static field rides with a usable
+`static_rxtime`, and on no other event. Its presence follows what rides on
+the output: a merged name of all padding is dropped, and if nothing static
+is left, no receipt time rides either. On a message 19, whose name and ship
+type are its own, the receipt time dates them as older than they are, which
+overstates their age and never understates it.
+
+**With no `static_rxtime`, the name, call sign and ship type ride as they
+always have, with no receipt time.** A report that carries no static fields
+of its own (types 1, 2, 3, 18 and 27, and a record with no message type)
+then carries a merged name whose age the event does not show. Whether such a
+field is dropped or marked of unknown age changes shipped behaviour, and it
+is the maintainer's question; this adapter leaves it as it is. A consumer
+therefore does not read the absence of `ais_static_rx_ts` as a sign that a
+name, call sign or ship type is fresh.
+
+The receipt time is part of the claim it dates. A filter or projection that
+keeps any merged static field keeps `ais_static_rx_ts` with it.
+
+### What the merging step does
+
+The adapter sees one report and one receipt time. These rules, from this
+repository's ruling of 2026-11-18 as adopted on 2026-11-24, are the merging
+step's, because only it sees the stream:
+
+- a static message merges only into position reports of the same MMSI;
+- a field the position report carries itself is never replaced by a cached
+  one (message 19 carries a name, a ship type and dimensions);
+- a newer static message of the same kind (message 5, or the same part of
+  message 24) replaces the cached one whole, its not-available fields
+  included, so a field the newest copy does not declare does not ride from
+  an older one;
+- a message 5 and a message 24 for one MMSI never meet on one event: the
+  kind that matches the report's class rides (message 5 for types 1 to 3,
+  message 24 for types 18 and 19, either for type 27), or neither;
+- the static message's receipt time and the report's come from the same
+  clock channel; the adapter checks this for the `rxtime` channel, the only
+  one `static_rxtime` speaks;
+- when fields from more than one static message ride (message 24 parts A
+  and B), `static_rxtime` is the oldest of their receipt times, so it never
+  understates an age.
+
+ZMeta requires no expiry of a cached static report. A merging step may set
+one, and should consider it: MMSIs are reassigned and shared.
+
+### Rules for each field
+
+| Native key | Carried when | Left out when |
+|---|---|---|
+| `ais_imo` | an integer from 1000000 to 9999999 | 0 (not available); any other value, since the field holds official flag-state numbers above seven digits; a boolean or a non-integer |
+| the four dimension keys, as a group | all four are integers in their fields (bow and stern 0 to 511, port and starboard 0 to 63), and none of the cases on the right holds; zeros then ride as declared | any member missing, out of its field or not an integer; all four 0 (not available); bow and port both 0, which declares no reference point; bow plus stern 0 or port plus starboard 0, a hull of no length or no beam |
+| `ais_draught_m` | a finite number above 0 and at most 25.5 | 0 (not available), out of range, non-finite, a boolean |
+| `ais_destination` | non-empty after the `@` padding and spaces are stripped | empty or all padding, or not text |
+| `ais_eta_utc_month` with `ais_eta_utc_day` | both integers, month 1 to 12 and day 1 to 31 | either is missing, out of range, or its not-available value (month 0, day 0): the pair rides not at all |
+| `ais_eta_utc_hour` with `ais_eta_utc_minute` | both integers, hour 0 to 23 and minute 0 to 59 | either is missing, out of range, or its not-available value (hour 24, minute 60) |
+| `ais_shiptype_code` | an integer from 1 to 255 | 0 (not available), above the eight-bit field, a boolean or a non-integer; this bound holds on every report |
+
+The dimensions are distances from the vessel's declared position reference
+point and mean something only together, so they ride as a group or not at
+all. No overall length or beam is derived from them, and no length or beam
+key is carried.
+
+The ETA rides as two pairs of integers, never as a timestamp string. No year
+is declared, so none is added, and no calendar check is made across the
+parts: day 31 in month 2 is carried as the vessel declared it. A consumer
+that shows a full date says which year it assumed.
+
+The destination is free text entered by the crew, carried as broadcast after
+padding is stripped and never parsed into a place or port code. The AIS
+six-bit character set includes `<`, `>`, `&` and `"`; a consumer escapes the
+destination, the name and the call sign where it renders them.
+
+**The draught unit.** AIS-catcher reports draught in metres. A decoder that
+passes the raw field, which counts tenths of a metre, gives values ten times
+too large. Raw values above 255 cannot occur and raw values from 26 to 255
+fall outside the metres range and are dropped, but raw values from 1 to 25
+pass the range check and would read as 1 to 25 m. Pass draught in metres.
+
+### Top values are lower bounds
+
+Four field maxima mean "this value or more", and the adapter carries them as
+declared. A consumer reads each as a lower bound:
+
+- `ais_to_bow_m` and `ais_to_stern_m` of 511: 511 m or more;
+- `ais_to_port_m` and `ais_to_starboard_m` of 63: 63 m or more;
+- `ais_draught_m` of 25.5: 25.5 m or more;
+- `ais_sog_kt` of 102.2: 102.2 kt or more.
+
+Message 27's six-bit speed field has no such value: its top, 62 kt, is a
+speed.
 
 ## The altitude problem, which was the whole story under v1.0
 
@@ -165,6 +301,18 @@ rather than carried:
 | `course` (message 27, or no message type) | 511 | omitted |
 | `heading` | 511 | omitted |
 | `second` | 60 to 63 | `ais_second_status`, never a second-of-minute |
+| `shiptype` | 0 | omitted |
+| `imo` | 0 | omitted |
+| `to_bow`, `to_stern`, `to_port`, `to_starboard` | all four 0 | none of the four |
+| `draught` | 0 | omitted |
+| `month` / `day` | 0 / 0 | the month and day pair omitted |
+| `hour` / `minute` | 24 / 60 | the hour and minute pair omitted |
+
+AIS-catcher itself leaves out the IMO number, the draught and the four ETA
+parts when they hold their not-available values; the adapter refuses them by
+value as well, for a decoder that passes them through. The ETA and dimension
+rules, and the bounds of the merged fields, are in "Static and voyage data
+merged into a position report".
 
 Carrying them would put a stopped vessel at the north pole on a due-north
 heading. Message 27 packs speed and course into smaller fields with their own
@@ -173,8 +321,10 @@ those two are checked only for message 27 and for a record with no message
 type, which may be a message 27.
 
 Beyond the sentinels, the fields bound what a real report can say: speed 0 to
-102.2 kt, course 0 to 359.9 degrees, heading 0 to 359. A decoded value outside
-those bounds is corruption, not an AIS claim, and the field is dropped.
+102.2 kt, course 0 to 359.9 degrees, heading 0 to 359, ship type 1 to 255. A
+decoded value outside those bounds is corruption, not an AIS claim, and the
+field is dropped. A speed of 102.2 kt means 102.2 kt or more, and a consumer
+reads it as a lower bound.
 
 ### Conditional `zmeta_version`
 
@@ -202,11 +352,18 @@ v1.0 event.
 | `ais_lat_deg` / `ais_lon_deg` | the broadcast position, carried natively on both branches regardless of what canonical geo says |
 | `ais_sog_kt` / `ais_cog_deg_true` / `ais_heading_deg_true` | motion, sentinels removed |
 | `ais_nav_status_code` | declared navigation status, as a code |
-| `ais_shiptype_code` | declared ship type, as a code |
+| `ais_shiptype_code` | declared ship type, as a code, 1 to 255 |
 | `ais_position_accuracy_high` | the one-bit accuracy declaration; still has no canonical home |
 | `ais_second_of_minute` / `ais_second_status` | the `second` field, split by meaning |
 | `ais_signal_power_db` | receiver-relative power, never `power_dbm` |
 | `ais_shipname` / `ais_callsign` | text, `@` padding stripped |
+| `ais_imo` | declared IMO number, merged static data, seven digits |
+| `ais_to_bow_m` / `ais_to_stern_m` / `ais_to_port_m` / `ais_to_starboard_m` | declared dimensions from the reference point, merged static data, all four or none; top values are lower bounds |
+| `ais_draught_m` | declared draught in metres, merged static data; 25.5 is a lower bound |
+| `ais_destination` | declared destination, merged static data, padding stripped, never parsed |
+| `ais_eta_utc_month` / `ais_eta_utc_day` | declared ETA date, merged static data, as a pair; no year |
+| `ais_eta_utc_hour` / `ais_eta_utc_minute` | declared ETA time, merged static data, as a pair |
+| `ais_static_rx_ts` | receipt time of the merged static data, UTC `Z`; rides whenever a static field rides with a usable `static_rxtime` |
 | `ais_channel_a_hz` / `ais_channel_b_hz` | band context |
 | `ais_receiver_id` | supplied by the caller |
 
@@ -245,6 +402,8 @@ RF; that is a later refinement, not something to fake here.
 | Position sentinels on a typed message | event without a position; the emitter was still decoded |
 | Non-finite number in any field | that field dropped |
 | A speed or course the field cannot encode | that field dropped |
+| Merged static fields with no `static_rxtime` | the IMO number, dimensions, draught, destination and ETA dropped; the name, call sign and ship type carried as before |
+| A `static_rxtime` that is present but not AIS-catcher's `rxtime` shape, not a calendar moment, later than the report's `rxtime`, or on a report not dated by its own `rxtime` | every merged static field dropped, the name, call sign and ship type included; the report is still translated |
 
 Reception time is trusted only when it can be a moment: `rxtime` must parse as
 a calendar date (the channel is recognised by its fourteen-digit AIS-catcher
