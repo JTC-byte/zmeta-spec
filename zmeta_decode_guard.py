@@ -43,3 +43,27 @@ def pairs_refusing_duplicates(pairs: Iterable[Tuple[str, Any]]) -> Dict[str, Any
 
 def is_decode_ambiguous(exc: BaseException) -> bool:
     return bool(getattr(exc, "decode_ambiguous", False))
+
+
+def cbor2_loads_naming_refusal(cbor2_module: Any, message: bytes, **kwargs: Any) -> Any:
+    """`cbor2.loads` whose own decode errors say what refused the datagram and why.
+
+    The cbor2 backend interprets several CBOR tags itself (datetimes, bignums,
+    decimal fractions, bigfloats, rationals) and raises its own message when the
+    tagged content is malformed, before the gateway's wire value-model scan
+    (`zmeta_compact._refuse_unexpandable`) can run and name a place. cbor2 6.2.0
+    added decimal fractions and bigfloats to that set (measured 2026-11-24 under
+    6.1.2, 6.2.0 and 6.3.0). The refusal stands either way; this wrapper keeps it
+    usable by an operator by naming the decoder, the governing clause and
+    cbor2's own cause. The exception is a ValueError, so every caller that
+    already refuses malformed input keeps refusing. It is not DECODE_AMBIGUOUS:
+    nothing here chose between two readings.
+    """
+    try:
+        return cbor2_module.loads(message, **kwargs)
+    except cbor2_module.CBORDecodeError as exc:
+        raise ValueError(
+            "cbor decode refused by the cbor2 backend before the wire value model "
+            "scan could name a place (spec/compact-binary-mapping.md, 'Value Model, "
+            f"Tags, and Expansion Bound'): {type(exc).__name__}: {exc}"
+        ) from exc

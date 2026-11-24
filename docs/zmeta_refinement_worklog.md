@@ -2,7 +2,9 @@
 
 ## Current Resume Note
 
-- Last updated: 2026-11-18 (the ASTERIX CAT062 egress's README on the
+- Last updated: 2026-11-24 (the gateway names the decoder when cbor2
+  refuses a datagram itself, and the cbor2 bound is raised to below 7;
+  2026-11-18: the ASTERIX CAT062 egress's README on the
   pole and near it, omission kept and a near-pole rule booked; the ASTERIX
   CAT062 egress refuses a
   `timing_quality` without one of its four fields or with a poisoned
@@ -71,6 +73,39 @@
   carried-list records pass; heading_deg defined; records pass after 7.6;
   2026-10-02: the reference gateway keeps a bounded event index;
   2026-10-01: the reference gateway holds a command's `task_id` for its whole validity)
+- **2026-11-24 (the gateway names the decoder when cbor2 refuses a
+  datagram itself; the cbor2 bound raised to below 7).** The unit booked
+  on 2026-11-18 when the bound `cbor2>=6.1.2,<6.2` went in. Measured in
+  throwaway virtual environments under cbor2 6.1.2, 6.2.0 and 6.3.0: cbor2
+  raises its own `CBORDecodeError` for a malformed string-form datetime
+  (tag 0), epoch datetime (tag 1), bignum (tag 2) or rational (tag 30) on
+  all three, and from 6.2.0 also for a decimal fraction (tag 4) or
+  bigfloat (tag 5) whose mantissa is not an integer, where 6.1.2 decoded
+  them into a `Decimal` that the value-model scan then refused at its
+  place. `CBORDecodeError` is not a ValueError subclass. The fix is a
+  wrapper, `cbor2_loads_naming_refusal` in `zmeta_decode_guard.py`,
+  through which the gateway's three decode-path `cbor2.loads` calls now
+  run (`_decode_cbor`, and both branches of `_decode_cbor_envelope`); the
+  depth probe is unchanged. The calls and the import line changed in
+  place, so `gateway/src/gateway.py` keeps its pinned 3723 lines and no
+  guidance citation moves; the wrapper is appended after line 45 of
+  `zmeta_decode_guard.py`, so the guidance range `zmeta_decode_guard.py:1-45`
+  still holds the text it cites. Tests: a subtest set over tags 0, 2, 4
+  and 5 malformed requires the refusal to name the place (the scan) or
+  the cbor2 backend and the clause (the wrapper); three unit tests pin a
+  clean decode, the chained ValueError that is not `DECODE_AMBIGUOUS`, and
+  a truncated datagram. The touched files (`test_non_finite_value_scoped.py`
+  and `test_decode_ambiguous_readers.py`, which holds the line-count pin)
+  pass under all three releases (58 passed). Negative control: with the
+  wrapper's `except` narrowed to an exception cbor2 never raises, the
+  first file fails 4 tests under 6.1.2 (tags 0 and 2, two unit tests) and
+  7 under 6.3.0 (tags 0, 2, 4, 5, the old `tag5_decimal_nan` and two unit
+  tests); the guard was restored to its recorded hash. The requirement
+  now reads `cbor2>=6.1.2,<7`. The full suite on the unit: 5 failed (the
+  five release-pin tests), 2,863 passed, 5 skipped. No rule, refusal
+  condition, schema, policy, contract or conformance file changes, and no
+  changed file is listed in the release manifest: the kernel gate's 114
+  FAIL lines are identical to develop's.
 - **2026-11-18 (the ASTERIX CAT062 egress's README on the pole and near
   it).** Booked from the review of 2026-11-14 (R-AX-7 of 2026-11-17): what
   the adapter writes as I062/500 APW at a latitude of exactly 90 degrees,

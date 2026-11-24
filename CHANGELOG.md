@@ -2,6 +2,34 @@
 
 ## [Unreleased]
 
+- 2026-11-24 — **The gateway names the decoder when cbor2 refuses a
+  datagram itself, and the cbor2 bound is raised to below 7**
+  (`zmeta_decode_guard.py`, `gateway/src/gateway.py`,
+  `gateway/tests/test_non_finite_value_scoped.py`,
+  `gateway/requirements.txt`, Reference implementation). The cbor2
+  backend interprets several CBOR tags itself (datetimes, bignums,
+  rationals, and from 6.2.0 decimal fractions and bigfloats) and raises
+  its own message when the tagged content is malformed, before the
+  gateway's wire value-model scan can name a place. The refusal stood,
+  but its text named neither place nor cause. The three `cbor2.loads`
+  calls on the gateway's decode paths now go through
+  `cbor2_loads_naming_refusal`, which turns cbor2's own decode error into
+  a ValueError naming the cbor2 backend, the governing clause of
+  `spec/compact-binary-mapping.md` and cbor2's message, with the original
+  error chained. The datagram is still refused as `SCHEMA_INVALID`; it is
+  not `DECODE_AMBIGUOUS`. The gap predates 6.2.0: under 6.1.2 a malformed
+  datetime or bignum tag already raised cbor2's bare message. A new
+  subtest set refuses tags 0, 2, 4 and 5 malformed and requires the place
+  or the decoder to be named; three unit tests pin the wrapper. Measured
+  on 2026-11-24 in throwaway environments: the touched test files pass
+  under cbor2 6.1.2, 6.2.0 and 6.3.0; with the wrapper's catch disabled
+  they fail 4 tests under 6.1.2 and 7 under 6.3.0. The requirement reads
+  `cbor2>=6.1.2,<7`. `gateway/src/gateway.py` stays at 3723 lines (the
+  calls and the import changed in place), so no guidance citation moves.
+  No rule, refusal condition, schema, policy, contract or conformance
+  file changes, and no changed file is listed in the release manifest:
+  the kernel gate's 114 FAIL lines are identical to develop's.
+
 - 2026-11-18 — **The ASTERIX CAT062 egress's README gives the reason no
   accuracy is written at a pole, and qualifies its accuracy statement near
   a pole** (`adapters/egress/asterix/README.md`,

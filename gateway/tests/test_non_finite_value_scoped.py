@@ -558,6 +558,64 @@ class NonFiniteCborBackendTest(unittest.TestCase):
         out = self._process_cbor2(event)
         self.assertEqual("STATE_EVENT", out[0]["event"]["event_type"])
 
+    def test_a_tag_the_backend_refuses_itself_still_names_the_cause(self):
+        # cbor2 interprets some tags itself and raises its own message when
+        # the tagged content is malformed, before the value-model scan can
+        # name a place: datetimes and bignums on every 6.x release, decimal
+        # fractions and bigfloats from 6.2.0 (measured 2026-11-24 under
+        # 6.1.2, 6.2.0 and 6.3.0). Whichever layer refuses, the refusal names
+        # the place (the scan) or the decoder and its clause (the wrapper).
+        shapes = {
+            "tag0_datetime_not_a_date": cbor2.CBORTag(0, "not-a-date"),
+            "tag2_bignum_not_bytes": cbor2.CBORTag(2, "x"),
+            "tag4_decimal_fraction_float_mantissa": cbor2.CBORTag(4, [-1, 1.5]),
+            "tag5_bigfloat_nan_mantissa": cbor2.CBORTag(5, [-1, float("nan")]),
+        }
+        for label, blob in shapes.items():
+            with self.subTest(shape=label):
+                event = _state_event()
+                event["payload"]["extensions"]["acme.telemetry"]["samples"] = blob
+                out = self._process_cbor2(event)
+                self.assertEqual(1, len(out))
+                self.assertEqual("SYSTEM_EVENT", out[0]["event"]["event_type"])
+                self.assertEqual(
+                    "SCHEMA_INVALID", out[0]["payload"]["metrics"]["reason_code"]
+                )
+                error = out[0]["payload"]["metrics"].get("error", "")
+                self.assertTrue(
+                    "samples" in error
+                    or ("cbor2 backend" in error and "Value Model, Tags" in error),
+                    f"refusal names neither place nor decoder: {error!r}",
+                )
+                json.dumps(out[0], allow_nan=False)
+
+
+@unittest.skipIf(cbor2 is None, "cbor2 not installed")
+class Cbor2LoadsNamingRefusalTest(unittest.TestCase):
+    """The cbor2 wrapper the gateway decodes through (zmeta_decode_guard)."""
+
+    def test_a_clean_datagram_decodes_unchanged(self):
+        sample = {"a": [1, 2.5, "x", None, True]}
+        self.assertEqual(
+            sample, gateway.cbor2_loads_naming_refusal(cbor2, cbor2.dumps(sample))
+        )
+
+    def test_a_backend_error_becomes_a_named_value_error(self):
+        blob = cbor2.dumps({"a": cbor2.CBORTag(2, "x")})
+        with self.assertRaises(ValueError) as caught:
+            gateway.cbor2_loads_naming_refusal(cbor2, blob)
+        self.assertIsInstance(caught.exception.__cause__, cbor2.CBORDecodeError)
+        self.assertIn("cbor2 backend", str(caught.exception))
+        self.assertIn(str(caught.exception.__cause__), str(caught.exception))
+        # Nothing chose between two readings, so it is not DECODE_AMBIGUOUS.
+        self.assertFalse(gateway.is_decode_ambiguous(caught.exception))
+
+    def test_a_truncated_datagram_is_refused_the_same_way(self):
+        blob = cbor2.dumps({"a": [1, 2, 3]})[:-2]
+        with self.assertRaises(ValueError) as caught:
+            gateway.cbor2_loads_naming_refusal(cbor2, blob)
+        self.assertIsInstance(caught.exception.__cause__, cbor2.CBORDecodeError)
+
 
 class UpstreamMutationTest(unittest.TestCase):
     """No mutation upstream of the gate may turn a non-value into a value.
