@@ -46,8 +46,8 @@ CLASS_A = {
     "type": 1, "mmsi": 366123456, "lat": 33.7405, "lon": -118.2712,
     "speed": 12.4, "course": 271.3, "heading": 270, "status": 0,
     "accuracy": True, "second": 42, "signalpower": -31.2,
-    "rxtime": "20260731120000", "shipname": "EVER GIVEN@@@@@@",
-    "callsign": "H3RC@@@", "shiptype": 70,
+    "rxtime": "20260731120000", "shipname": "ZMETA SHIP@@@@@@",
+    "callsign": "Q0XX@@@", "shiptype": 70,
 }
 
 
@@ -250,8 +250,8 @@ class TestNoLaundering:
 class TestTextAndTiming:
     def test_ais_text_padding_is_not_content(self):
         features = translate()["payload"]["features"]
-        assert features["ais_shipname"] == "EVER GIVEN"
-        assert features["ais_callsign"] == "H3RC"
+        assert features["ais_shipname"] == "ZMETA SHIP"
+        assert features["ais_callsign"] == "Q0XX"
 
     def test_an_all_padding_name_yields_no_name(self):
         assert "ais_shipname" not in translate(shipname="@@@@@@@@")["payload"]["features"]
@@ -370,8 +370,8 @@ class TestVersionStampAndProtocol:
                 "ais_position_accuracy_high": True,
                 "ais_second_of_minute": 42,
                 "ais_signal_power_db": -31.2,
-                "ais_shipname": "EVER GIVEN",
-                "ais_callsign": "H3RC",
+                "ais_shipname": "ZMETA SHIP",
+                "ais_callsign": "Q0XX",
                 "ais_shiptype_code": 70,
             },
             "timing_quality": coerce_timing_quality(None, event_ts=event["event"]["ts"]),

@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+- 2026-11-24 — **AIS fixtures carry a made-up vessel name and call sign**
+  (`adapters/ingress/ais/test_ais_ingress.py`,
+  `adapters/egress/sapient/test_sapient_egress.py`,
+  `conformance/must-pass.jsonl`, `conformance/must-fail.jsonl`, Governed
+  baseline fixtures and Runtime/reference tests). The AIS ingress fixture,
+  the SAPIENT egress test that reuses it, and four AIS conformance vectors
+  carried a vessel name and call sign that appear to belong to a real
+  vessel, against the rule that tests use made-up values. They now read
+  `ZMETA SHIP` and `Q0XX` (no country is allocated a Q prefix), with the
+  same lengths and padding, in 16 places. Each test and vector checks
+  exactly what it checked before. The conformance vectors are listed in
+  the release manifest, so their pins, the `core_conformance` group's and
+  the package aggregate's read stale until the next cut, as on any
+  unreleased change to a listed file. Found by the refutation of
+  2026-11-24 of the AIS static ruling (N5).
 - 2026-11-24 — **Doctrine cycle F12, and two validation commands that
   checked L-authored events at H** (`docs/zmeta_doctrine_review_log.md`,
   `README.md`, `tools/README.md`, Docs/advisory). Cycle F12 records three

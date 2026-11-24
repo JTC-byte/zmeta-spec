@@ -2,11 +2,12 @@
 
 ## Current Resume Note
 
-- Last updated: 2026-11-24 (doctrine cycle F12; two validation commands at
-  the declared profile; five more guidance entries' gateway citations
-  moved onto their first text; the gateway names the decoder when cbor2
-  refuses a datagram itself, and the cbor2 bound is raised to below 7;
-  2026-11-18: the ASTERIX CAT062 egress's README on the
+- Last updated: 2026-11-24 (AIS fixtures carry a made-up vessel name and
+  call sign; doctrine cycle F12; two validation commands at the declared
+  profile; five more guidance entries' gateway citations moved onto their
+  first text; the gateway names the decoder when cbor2 refuses a datagram
+  itself, and the cbor2 bound is raised to below 7; 2026-11-18: the
+  ASTERIX CAT062 egress's README on the
   pole and near it, omission kept and a near-pole rule booked; the ASTERIX
   CAT062 egress refuses a
   `timing_quality` without one of its four fields or with a poisoned
@@ -75,6 +76,21 @@
   carried-list records pass; heading_deg defined; records pass after 7.6;
   2026-10-02: the reference gateway keeps a bounded event index;
   2026-10-01: the reference gateway holds a command's `task_id` for its whole validity)
+- **2026-11-24 (AIS fixtures carry a made-up vessel name and call sign).**
+  Finding N5 of the AIS static ruling's refutation. A case-sensitive
+  search of the tracked tree found the name and call sign in 16 places of
+  four files (the AIS ingress test, the SAPIENT egress test, three
+  must-fail vectors and one must-pass vector); a case-insensitive search
+  also matched an ordinary English phrase in four other files, which are
+  not the vessel's. Replaced by `ZMETA SHIP` and `Q0XX`, lengths and the
+  AIS `@` padding kept; after the change the search finds none. Gates:
+  examples 51/51, roadmap ok, the conformance stages pass
+  (`must_pass_must_fail` included); the kernel gate's release stages read
+  red as on develop, with new got-hashes only for the two vector files,
+  the `core_conformance` group that lists them and the package aggregate;
+  pytest 5 failed (the five release pins), 2,859 passed. The values stand
+  in the published history and in v1.1.27's assets; anything about those
+  is the maintainer's.
 - **2026-11-24 (doctrine cycle F12; two validation commands at the
   declared profile).** From the profile-L consumer ruling and the AIS
   static ruling of 2026-11-18, each refuted on 2026-11-24 by an Opus 5.5

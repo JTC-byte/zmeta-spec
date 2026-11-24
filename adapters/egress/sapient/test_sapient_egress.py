@@ -162,8 +162,8 @@ def _ais_class_a_message(**overrides):
         "type": 1, "mmsi": 366123456, "lat": 33.7405, "lon": -118.2712,
         "speed": 12.4, "course": 271.3, "heading": 270, "status": 0,
         "accuracy": True, "second": 42, "signalpower": -31.2,
-        "rxtime": "20260731120000", "shipname": "EVER GIVEN@@@@@@",
-        "callsign": "H3RC@@@", "shiptype": 70,
+        "rxtime": "20260731120000", "shipname": "ZMETA SHIP@@@@@@",
+        "callsign": "Q0XX@@@", "shiptype": 70,
     }
     msg.update(overrides)
     return msg
