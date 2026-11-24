@@ -622,8 +622,9 @@ Open from that branch, for a reading by hand, none of it moved:
   2026-11-18 to the record call, and the row now reads
   `timing_state.record(instance)`.
 - No general test reads the citations into `gateway/src/validators.py`,
-  `gateway/src/gateway.py`, the schemas, the tools or the adapters; twelve
-  named rows read a first line each.
+  `gateway/src/gateway.py`, the schemas, the tools or the adapters;
+  twenty-two named rows read a first line each (twelve until
+  2026-11-24).
 - **Guidance citations into the gateway** (found 2026-11-18). The
   guidance file's `gateway/src/gateway.py` references drifted off their
   text before v1.1.26, and the re-anchorings since v1.1.27 kept each on
@@ -635,14 +636,16 @@ Open from that branch, for a reading by hand, none of it moved:
   `ENCODING_UNSUPPORTED` and `COMMAND_EVIDENCE_UNRESOLVED` entries were
   moved onto their first text: 15 references, 11 in their citation lists
   (8 of the 18 and 3 of the 13) and 4 in the `PROFILE_MISMATCH`
-  remediation. Ten of the 18 remain, in
-  `EVENT_TYPE_NOT_ALLOWED_FOR_PROFILE`, `INVALID_GEO_FIELD`,
-  `SCHEMA_INVALID` (three; two named rows read that entry's gateway
-  references), `SCHEMA_VIOLATION_INVALID_REASON_CODE` and
-  `TIMING_STATUS_UNSYNCED` (four), with the other 10 of the 13 for a
-  reading by hand, the references in remediation prose,
-  the references added after the first version, and the
-  `gateway/src/validators.py` references, which were not measured.
+  remediation. On 2026-11-24 the other ten of the 18 were moved, in
+  `EVENT_TYPE_NOT_ALLOWED_FOR_PROFILE` (one citation string holding two
+  references), `INVALID_GEO_FIELD`, `SCHEMA_INVALID` (three),
+  `SCHEMA_VIOLATION_INVALID_REASON_CODE` and `TIMING_STATUS_UNSYNCED`
+  (four), with four of the 13 in the same entries placed by a reading
+  where their block grew (`SCHEMA_INVALID` two, `TIMING_STATUS_UNSYNCED`
+  two). Open: the other six of the 13 for a reading by hand, the
+  references in remediation prose, the references added after the
+  first version, and the `gateway/src/validators.py` references, which
+  were not measured.
 - Whether the nine entries that make no line reference into
   `policy/violation-codes.yaml` should cite their code's block:
   `OBSERVATION_HAS_IDENTITY`, `OBSERVATION_HAS_CLASSIFICATION`,

@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+- 2026-11-24 — **Five more guidance entries cite the gateway code they
+  describe** (`tools/validation_guidance.yaml`,
+  `gateway/tests/test_validation_guidance.py`, Docs/advisory). The
+  `EVENT_TYPE_NOT_ALLOWED_FOR_PROFILE`, `INVALID_GEO_FIELD`,
+  `SCHEMA_INVALID`, `SCHEMA_VIOLATION_INVALID_REASON_CODE` and
+  `TIMING_STATUS_UNSYNCED` entries cited `gateway/src/gateway.py` lines
+  that held other code, the drift the handoff recorded on 2026-11-18. Their
+  15 gateway references now name the text the guidance file's first
+  version (b1dcb26) cited: 11 by a match of the whole cited block, which
+  stands once in the file, and 4 by a reading where the block has grown
+  (the decode refusal, the schema refusal, the timing-loss degradation and
+  its record). The two named rows that pinned the drifted text of
+  `SCHEMA_INVALID` read the moved lines, and ten rows are added, one for
+  each moved reference whose first line stands once in the file. With
+  develop's citations the twelve rows fail; with the moved ones the file's
+  43 tests pass. No code, rule, schema, policy, contract, conformance or
+  manifest-listed file changes.
 - 2026-11-24 — **The gateway names the decoder when cbor2 refuses a
   datagram itself, and the cbor2 bound is raised to below 7**
   (`zmeta_decode_guard.py`, `gateway/src/gateway.py`,
