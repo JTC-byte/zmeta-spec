@@ -609,7 +609,12 @@ docker compose up
 ```
 
 The Compose command runs the gateway with unbuffered Python so startup lines and
-periodic metrics are visible immediately in `docker compose logs -f`.
+periodic metrics are visible immediately in `docker compose logs -f`. This
+Compose file passes no config and no forward host, so the container forwards
+to `127.0.0.1:5556`, its own loopback: the receiver in the example below,
+bound on the host, receives nothing from it. Run the gateway directly for that
+example, or use `deploy/gateway/docker-compose.yml`, which forwards to
+`host.docker.internal` (`deploy/README.md`, Container networking).
 
 ### Example (send + receive)
 

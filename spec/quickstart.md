@@ -27,9 +27,17 @@ From `gateway/`:
 docker compose up
 ```
 
-This listens on UDP `0.0.0.0:5555` and forwards to `127.0.0.1:5556`.
+This listens on UDP `0.0.0.0:5555` inside the container, published as the
+host's UDP `5555`, and forwards to `127.0.0.1:5556`. Inside the container
+that address is the container's own loopback, so a receiver on the host (the
+next section) receives nothing from this run; the gateway's own log shows
+its startup lines and periodic metrics (`docker compose logs -f`). To feed a receiver on the host,
+run the gateway directly as below, or use
+`deploy/gateway/docker-compose.yml`, which forwards to `host.docker.internal`
+(`deploy/README.md`, Container networking).
 
-If Docker is unavailable, run the gateway directly:
+If Docker is unavailable, or to forward to a receiver on the host, run the
+gateway directly:
 ```
 python gateway/src/gateway.py --profile H
 ```
@@ -82,6 +90,19 @@ python tools/run_gateway.py --profile M
 python tools/run_gateway.py --profile H
 ```
 
+Docker, from `gateway/`. The service's own command installs the requirements
+before it starts the gateway, so a command given to `docker compose run`
+repeats that install, and `--service-ports` publishes UDP `5555` as `up`
+does. The forward goes to the container's own loopback, as in the
+docker-compose section above.
+
+```
+docker compose run --rm --service-ports gateway sh -c "pip install --no-cache-dir -r /app/gateway/requirements.txt && python -u /app/gateway/src/gateway.py --profile L"
+```
+
+Use `--profile M` or `--profile H` in the same command for the other
+profiles.
+
 Note: The reference gateway stamps outgoing events with the configured top-level
 export `profile` (L/M/H) so downstream consumers know which profile was applied.
 
@@ -107,14 +128,6 @@ python tools/test_gateway_live.py --profile H --encoding proto --input-encoding 
 python tools/test_gateway_live.py --profile L --encoding compact --input-encoding compact
 ```
 
-Docker:
-
-```
-docker compose run --rm gateway python /app/gateway/src/gateway.py --profile L
-docker compose run --rm gateway python /app/gateway/src/gateway.py --profile M
-docker compose run --rm gateway python /app/gateway/src/gateway.py --profile H
-```
-
 ## Docker deploy (edge + gateway)
 
 ```
@@ -136,5 +149,5 @@ to avoid collisions. Both default to UDP `5555`.
 - Policy: `policy/roles.yaml`, `policy/profiles.yaml`, `policy/semantics.yaml`,
   `policy/producer-authority.yaml`, `policy/lineage.yaml`,
   `policy/timing-freshness.yaml`,
-  `policy/routing.yaml`
+  `policy/routing.yaml`; `policy/README.md` lists every policy file
 - Examples: `examples/`
