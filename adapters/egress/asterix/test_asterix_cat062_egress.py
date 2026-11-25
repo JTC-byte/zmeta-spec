@@ -312,12 +312,14 @@ def test_extreme_values_refuse_or_saturate_without_raising():
     # The nearest-count range decides below the overflow guard: at 225 degrees both components of 11,585.3 m/s
     # are -8,192.05 m/s, which round to -32,768 counts, inside the item.
     assert velocity_counts(225.0, 11585.3) == (-32768, -32768)
-    # A huge semi-major axis saturates the north deviation, and the east one stays exact: b = 1 m at 45
-    # degrees is 2.36 counts, rounded up to 3.
+    # A huge semi-axis leaves the accuracy item out (the region of P3 below) without raising: the region's
+    # product saturates to infinity and compares as it should, where a square would raise OverflowError.
     for a in (10**160, 1.0e200):
-        assert apw_counts(45.0, a, 1.0, 0.0) == (65535, 3), a
-    # Both deviations beyond float range near a pole saturate rather than read as zero.
-    assert apw_counts(89.9999999, 1.7e308, 1.7e308, 45.0) == (65535, 65535)
+        assert accuracy_outcome(45.0, ellipse(a, 1.0, 0.0)) == NO_ITEM, a
+    assert accuracy_outcome(89.9999999, ellipse(1.7e308, 1.7e308, 45.0)) == NO_ITEM
+    # At the equator a product that overflows is infinity times zero, a NaN; the comparison is False and the
+    # saturated item is written.
+    assert accuracy_outcome(0.0, ellipse(1.7e308, 1.7e308, 0.0)) == (65535, 65535)
 
 
 def test_refusal_reason_is_written_only_by_the_refusal_that_fired():
@@ -697,8 +699,10 @@ def test_p3_each_deviation_is_rounded_up():
 
 
 def test_p3_a_deviation_beyond_the_item_saturates():
-    assert apw_counts(45.0, 1.0e6, 1.0e6, 0.0) == (65535, 65535)
-    assert apw_counts(89.9999999, 10.0, 10.0, 0.0) == (17, 65535)
+    # Outside the region of the next tests. A 1,000 km circle at 45 degrees and a 10 m circle at 89.9999999
+    # are inside it and write no item.
+    assert apw_counts(45.0, 1.0e5, 1.0e5, 0.0) == (65535, 65535)
+    assert apw_counts(89.99, 10.0, 10.0, 0.0) == (17, 65535)
 
 
 @pytest.mark.parametrize("lat", [90.0, -90.0])
@@ -743,6 +747,127 @@ def test_p3_a_2d_and_a_3d_geo_carry_the_same_accuracy():
     assert reason is None
     item = items_of(record)["500"]
     assert (int.from_bytes(item[1:3], "big"), int.from_bytes(item[3:5], "big")) == two
+
+
+# --- P3: the region where no accuracy is written -------------------------------------------------
+# With A the larger semi-axis, B the smaller and N the prime vertical radius, no I062/500 is written when A > 0
+# and A² · tan|lat| ≥ N · B / 8; κ below is A² · tan|lat| / (N · B), so the edge is 8κ = 1. The rows are the
+# lane's ruling of 2026-11-24b (its 7.3, N1 to N12) and the refutation's P1, P3 and P4. A row whose outcome
+# differs from develop's module before the rule is its own negative control; the rows that agree are there for
+# the mutants of the rule.
+
+NO_ITEM = "no item"
+INVALID = "CAT062_ACCURACY_INVALID"
+
+
+def accuracy_outcome(lat, value, lon=10.0):
+    """APW's (latitude, longitude) counts, NO_ITEM, or the refusal reason, for a declared 2-D geo whose
+    `error_ellipse_m` is `value`."""
+    record, reason = encode(make_event(geo={"lat": lat, "lon": lon, "dimensionality": "2D",
+                                            "error_ellipse_m": value}))
+    if reason is not None:
+        assert record is None
+        return reason
+    item = items_of(record).get("500")
+    if item is None:
+        return NO_ITEM
+    assert item[0] == 0x20 and len(item) == 5
+    return int.from_bytes(item[1:3], "big"), int.from_bytes(item[3:5], "big")
+
+
+@pytest.mark.parametrize(
+    "lat, value, expected",
+    [
+        # N1: the region leaves the item out (the two cases the README measured on 2026-11-18).
+        (89.9999, ellipse(30.0, 10.0, 90.0), NO_ITEM),
+        (89.999, ellipse(30.0, 10.0, 90.0), NO_ITEM),
+        # N1b: the orientation is not used.
+        (89.999, ellipse(30.0, 10.0, 0.0), NO_ITEM),
+        (89.999, ellipse(30.0, 10.0, 45.0), NO_ITEM),
+        (89.999, ellipse(30.0, 10.0, 135.0), NO_ITEM),
+        (89.999, ellipse(30.0, 10.0, 180.0), NO_ITEM),
+        (89.999, ellipse(30.0, 10.0, 360.0), NO_ITEM),
+        (89.9955, ellipse(30.0, 10.0, 0.0), NO_ITEM),
+        # N2: outside the region the record is develop's.
+        (89.99, ellipse(30.0, 10.0, 0.0), (51, 65535)),
+        (89.99, ellipse(30.0, 10.0, 45.0), (38, 65535)),
+        (89.99, ellipse(30.0, 10.0, 90.0), (17, 65535)),
+        (89.9, ellipse(30.0, 10.0, 0.0), (51, 9563)),
+        (89.9, ellipse(30.0, 10.0, 45.0), (38, 21383)),
+        (89.9, ellipse(30.0, 10.0, 90.0), (17, 28688)),
+        # N3, P1 and P3: the constant, 8κ either side of 1.
+        (89.99362, ellipse(30.0, 10.0, 90.0), NO_ITEM),  # 8κ = 1.010
+        (89.99349, ellipse(30.0, 10.0, 90.0), (17, 65535)),  # 8κ = 0.990
+        (86.4305129838, ellipse(5000.0, 500.0, 90.0), NO_ITEM),  # P3, 8κ = 1.002: kills the constant 7.9
+        # P1, 8κ = 0.998: kills the equatorial radius in place of N, and the constant 8.1.
+        (89.9935408973, ellipse(30.0, 10.0, 90.0), (17, 65535)),
+        # P4, 8κ = 0.996: kills the meridional radius in place of N.
+        (21.6639788053, ellipse(10000.0, 50.0, 90.0), (85, 18011)),
+        # N4: the larger and the smaller axis, whichever is named which.
+        (89.999, ellipse(10.0, 30.0, 0.0), NO_ITEM),
+        (89.99, ellipse(10.0, 30.0, 0.0), (17, 65535)),
+        # N5: both hemispheres.
+        (-89.999, ellipse(30.0, 10.0, 90.0), NO_ITEM),
+        (-89.99, ellipse(30.0, 10.0, 90.0), (17, 65535)),
+        # N6: any latitude, by tan(lat) over N.
+        (85.0, ellipse(5000.0, 50.0, 90.0), NO_ITEM),
+        (-85.0, ellipse(5000.0, 50.0, 90.0), NO_ITEM),
+        (85.0, ellipse(5000.0, 50.0, 0.0), NO_ITEM),
+        (89.28, ellipse(1000.0, 10.0, 90.0), NO_ITEM),
+        (10.0, ellipse(10000.0, 50.0, 90.0), (85, 17003)),
+        (10.0, ellipse(5000.0, 50.0, 90.0), (85, 8502)),
+        # N7: one zero semi-axis is always in the region, the equator included; the zero ellipse writes (0, 0).
+        (45.0, ellipse(10.0, 0.0, 0.0), NO_ITEM),
+        (0.0, ellipse(10.0, 0.0, 0.0), NO_ITEM),
+        (0.0, ellipse(10.0, 0.0, 90.0), NO_ITEM),
+        (89.0, ellipse(10.0, 0.0, 45.0), NO_ITEM),
+        (45.0, ellipse(0.0, 10.0, 0.0), NO_ITEM),
+        (45.0, ellipse(0, 10, 0), NO_ITEM),
+        (45.0, ellipse(0.0, 0.0, 0.0), (0, 0)),
+        (89.9999999, ellipse(0.0, 0.0, 0.0), (0, 0)),
+        # N8: the region comes after today's checks.
+        (89.999, ellipse(-1.0, 10.0, 90.0), INVALID),
+        (89.999, ellipse(30.0, 10.0, 400.0), INVALID),
+        (89.999, ellipse(30.0, 10.0, 90.0, "CEP"), NO_ITEM),
+        (89.999, ellipse(30.0, 10.0, 90.0, None), NO_ITEM),
+        (89.999, ellipse(-1.0, 10.0, 90.0, "CEP"), NO_ITEM),
+        (89.999, ellipse(None, 10.0, 90.0, "CEP"), NO_ITEM),
+        # N9: the pole is unchanged and first.
+        (90.0, ellipse(10.0, 10.0, 0.0), NO_ITEM),
+        (-90.0, ellipse(10.0, 10.0, 0.0), NO_ITEM),
+        (90, ellipse(10.0, 10.0, 0.0), NO_ITEM),
+        (90.0, ellipse(0.0, 0.0, 0.0), NO_ITEM),
+        (-90.0, ellipse(0.0, 0.0, 0.0), NO_ITEM),
+        (90.0, ellipse(-1.0, 10.0, 0.0), INVALID),
+        # N10: saturation outside the region, and no raise inside it.
+        (45.0, ellipse(1.0e5, 1.0e5, 0.0), (65535, 65535)),
+        (89.99, ellipse(10.0, 10.0, 0.0), (17, 65535)),
+        # The pin of the NaN path: at latitude 0 the product overflows to infinity times zero, a NaN, the
+        # comparison is False and the item is written. A rewrite as not (left < right) leaves it out.
+        (0.0, ellipse(1.7e308, 1.7e308, 0.0), (65535, 65535)),
+        (45.0, ellipse(1.0e6, 1.0e6, 0.0), NO_ITEM),
+        (45.0, ellipse(10**160, 1.0, 0.0), NO_ITEM),
+        (45.0, ellipse(1.0e200, 1.0, 0.0), NO_ITEM),
+        (89.9999999, ellipse(1.7e308, 1.7e308, 45.0), NO_ITEM),
+        (89.9999999, ellipse(10.0, 10.0, 0.0), NO_ITEM),
+        (45.0, ellipse(10**400, 1.0, 0.0), INVALID),
+    ],
+)
+def test_p3_the_region_leaves_the_accuracy_item_out(lat, value, expected):
+    assert accuracy_outcome(lat, value) == expected
+
+
+def test_p3_a_record_in_the_region_is_the_record_with_no_ellipse():
+    # N11: leaving the item out changes nothing else in the record, and writes no refusal reason.
+    geo = {"lat": 89.999, "lon": 10.0, "dimensionality": "2D"}
+    refusal = {"untouched": True}
+    record = cat062.zmeta_state_to_asterix_cat062(
+        make_event(geo=dict(geo, error_ellipse_m=ellipse(30.0, 10.0, 90.0))), CONFIG, track_numbers=TRACKS,
+        refusal=refusal)
+    assert refusal == {"untouched": True}
+    plain, reason = encode(make_event(geo=geo))
+    assert reason is None
+    assert record == plain and len(record) == 18
 
 
 # --- R10 and P2: what has no carrier, and the risk gate -----------------------------------
@@ -1375,7 +1500,7 @@ def cross_check_cases():
     pole = make_event(geo={"lat": -90.0, "lon": -180.0, "alt_m": -457.2,
                            "error_ellipse_m": ellipse(10.0, 10.0, 0.0)})
     big = make_event(geo={"lat": 45.0, "lon": 10.0, "dimensionality": "2D",
-                          "error_ellipse_m": ellipse(1.0e6, 1.0e6, 0.0)}, track_id="track-omega")
+                          "error_ellipse_m": ellipse(1.0e5, 1.0e5, 0.0)}, track_id="track-omega")
     return [
         (make_event(), CONFIG, {"010": [25, 7], "070": 0x587864, "105": [2**23, u(-(2**24), 32)], "040": 1234,
                                 "080": [0b0010000]}),

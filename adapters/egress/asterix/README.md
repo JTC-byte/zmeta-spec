@@ -18,8 +18,12 @@ Status: Reference, on the same basis as the TAK Protocol Version 1 adapter.
 The encoding was checked byte for byte against the BSD-3-Clause `libasterix`
 package (0.37.0, `Cat_062_1_21`) for the two known-answer records and three
 further records, and `libasterix` parses the adapter's output back to the
-same bytes. A scratch run on 2026-11-18 took 809 STATE events of a
-downstream producer's recorded run and 1,680 STATE events the track
+same bytes. One of the three, a saturated accuracy, was made from a
+1,000 km circle at 45 degrees, which since 2026-11-25 writes no accuracy
+item. The test now makes that record from a 100 km circle, which gives the
+same bytes the 1,000 km circle gave before; that case has not been run
+against `libasterix` since. A scratch run on 2026-11-18 took 809 STATE
+events of a downstream producer's recorded run and 1,680 STATE events the track
 projector made from 1,680 live ADS-B observations. Every one of them
 states unsynchronized timing, so with `allow_holdover_or_unsynced` false
 every one was refused for it; with it true, all 809 and all 1,680 were
@@ -99,7 +103,7 @@ FSPEC has seven item bits per octet with FX set on every octet but the last.
 | 12 | I062/040 Track Number | always (mandatory) | `track_numbers[track_id]` | two octets | 5.2.3, p. 10 |
 | 13 | I062/080 Track Status | always (mandatory) | `monosensor`, `tentative` | the first octet alone | 5.2.6, pp. 12 and 13 |
 | 18 | I062/130 Calculated Track Geometric Altitude | when the geo is 3-D | `geo.alt_m` | 16-bit two's complement, 6.25 ft (1.905 m), nearest | 5.2.11, p. 36 |
-| 27 | I062/500 Estimated Accuracies | when the ellipse is `1_SIGMA` and the latitude is not a pole | `geo.error_ellipse_m` | subfield APW alone | 5.2.26, pp. 123 and 126 |
+| 27 | I062/500 Estimated Accuracies | when the ellipse is `1_SIGMA`, the latitude is not a pole, and the ellipse is small against its distance from the Earth's axis | `geo.error_ellipse_m` | subfield APW alone | 5.2.26, pp. 123 and 126 |
 
 **Time.** `event.ts` is a STATE's validity time (contract 5.1), and the edition
 defines I062/070 as the time of the track state vector. The time is floored,
@@ -169,15 +173,24 @@ marginals:
 They are converted to degrees with the WGS-84 radii of curvature at the
 target's latitude (the meridional radius for σn, the prime vertical radius
 times the cosine of the latitude for σe), and each is rounded up to the next
-LSB, so away from the poles neither axis's deviation is stated smaller than
-the source's. Close to a pole, within a few times the ellipse's semi-major
-axis of it, the linear conversion can state the latitude deviation smaller
-than the spread of the ellipse's positions, and the longitude deviation as
-zero for an ellipse that lies along the meridian through the pole: measured
-on 2026-11-18, a 30 m by 10 m ellipse oriented east-west is stated low in
-latitude at 11 m and at 112 m from the north pole, and not at 1.1 km. The
-adapter applies the same conversion there, and a rule for positions near a
-pole is booked as its own change. APW has
+LSB, so neither component is stated smaller than the source's north or east
+deviation converted in this way. Contract 21.2 names no surface or
+distribution for the ellipse. This adapter reads it as a normal error in the
+plane tangent to the ellipsoid at the stated position, which is the adapter's
+reading and not a rule of the contract. Under it the converted values are
+the standard deviations of the positions' latitude and longitude only while
+both are linear in metres over the ellipse, which fails where an ellipse
+reaches toward a pole and where it is long east-west. With A the larger
+semi-axis, B the smaller and N the prime vertical radius at the latitude, no
+accuracy is written when A > 0 and A² · tan|lat| ≥ N · B / 8, whatever the
+orientation. An ellipse with one zero semi-axis is always in that case.
+Where the item is written, each standard deviation under that reading is at
+most 1 percent above the converted value before rounding (measured
+2026-11-25 for semi-axes up to 50 km: 0.59 percent in latitude, 0.15 in
+longitude), and a longitude at the item's maximum can stand for a deviation
+up to 0.01 percent below it. For a Laplace error of the same covariance the
+latitude figure is 1.17 percent. A record without I062/500 states no
+accuracy. It does not state that the position is exact. APW has
 no cross term, so a receiver reads an ellipse aligned with north and east.
 Along an oblique major axis that reads up to √2 smaller than the source's
 deviation in that direction: an ellipse of 30 m by 10 m at 45 degrees reads
@@ -356,7 +369,7 @@ never equal to the event (contract 4.5.1).
 | class | no item: I062/300 is a fixed table of airport vehicle types, and I062/380's emitter category is derived from the aircraft |
 | source summary, provenance, quality, extensions | no item; a declared 2-D position shows only as the absence of I062/130 |
 | risk adjudication | no item carries a self-label, so adjudicated events are refused (the gate above) rather than exported clean |
-| geo uncertainty | APW carries the north and east standard deviations, each rounded up; the orientation and the cross-correlation are lost, so along an oblique major axis a receiver reads up to √2 less than the source's deviation; an ellipse with another probability, or none, writes no accuracy; none at a pole, where the latitude spread does not depend on the orientation and the positions lie on many meridians; close to a pole, within a few times the semi-major axis, the latitude deviation can be stated below the ellipse's spread, and the longitude deviation as zero for an ellipse along the meridian through the pole |
+| geo uncertainty | APW carries the north and east standard deviations, each rounded up; the orientation and the cross-correlation are lost, so along an oblique major axis a receiver reads up to √2 less than the source's deviation; an ellipse with another probability, or none, writes no accuracy; none at a pole, where the latitude spread does not depend on the orientation and the positions lie on many meridians; none for an ellipse with extent where the larger semi-axis squared times the tangent of the absolute latitude is at least one eighth of the prime vertical radius times the smaller semi-axis: there the converted values and the spread of the positions' coordinates can part by more than 1 percent under the adapter's tangent-plane reading; a record without the item states no accuracy, not an exact position |
 | altitude source | SRC is 000, no source |
 | height reliability | MRH is always 1; on a 2-D track it still reads geometric altitude as more reliable, although such a source may have had only a barometric height |
 | track status | MON and CNF are the deployment's statements |
