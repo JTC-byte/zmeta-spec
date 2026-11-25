@@ -2,7 +2,9 @@
 
 ## Current Resume Note
 
-- Last updated: 2026-11-25 (the ASTERIX CAT062 egress leaves I062/500 out
+- Last updated: 2026-11-25 (the compact mapping's Profile L size tips no
+  longer list `payload.data_ref` or `payload.data_refs` for a STATE; the
+  ASTERIX CAT062 egress leaves I062/500 out
   for an ellipse large against its distance from the Earth's axis;
   2026-11-24: the AIS ingress adapter carries merged static
   and voyage data with its receipt time; AIS fixtures carry a made-up
@@ -79,6 +81,22 @@
   carried-list records pass; heading_deg defined; records pass after 7.6;
   2026-10-02: the reference gateway keeps a bounded event index;
   2026-10-01: the reference gateway holds a command's `task_id` for its whole validity)
+- **2026-11-25 (the compact mapping's Profile L size tips no longer list
+  `payload.data_ref` or `payload.data_refs` for a STATE).** Built on
+  `wave/compact-mapping-state-data-ref-2026-11` from item M5 of the lane's
+  rc.30 STATE image-hash ruling of 2026-11-24 (adopted after its
+  refutation the same night), on the maintainer's answer of 2026-11-25 to
+  the lane's Q8. `spec/compact-binary-mapping.md` listed both fields
+  among optional STATE_EVENT payload fields to drop for a Profile L
+  budget, in the size tips list and in the STATE_EVENT/TRACK_STATE row of
+  the budget table. Contract 7.7 prohibits them in a STATE payload. Both
+  places drop them, and a sentence after the list names 7.7 and
+  `lineage.based_on`. Docs/advisory: no schema, contract, policy or
+  validation change. A check of the file's text fails on develop's copy
+  and passes on the branch's. The same command shape survives in
+  `tools/README.md:282`, a `--strip payload.data_ref` on the Profile L
+  examples, none of whose four events carries the field, so it strips
+  nothing; left for a later records pass.
 - **2026-11-25 (the ASTERIX CAT062 egress leaves I062/500 out for an
   ellipse large against its distance from the Earth's axis).** The
   near-pole rule booked on 2026-11-18, built on
