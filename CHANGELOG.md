@@ -2,6 +2,27 @@
 
 ## [Unreleased]
 
+- 2026-11-25 — **Five adapter READMEs and two code comments corrected
+  against their code** (Docs/advisory; the week's documentation audit,
+  step 6, findings kept by an Opus refutation at efe9b34; no behaviour
+  changes). CoT egress: under `cds` the `how` token must match the
+  stricter `[a-z]-[a-z](?:-[a-z]+)*`, so `M-G`, `m`, `m-1` and `m-gps` are
+  refused there, which the README now says; the source summary is joined
+  with `; `. TAK Protocol egress: the README says the markup scan reads raw
+  text, so a CDATA section holding `<!--`, `<!DOCTYPE` or `<?` is refused,
+  and that a second `point` or `detail` is refused; the module's comment
+  no longer says CDATA passes, and its docstring names one `point` and one
+  `detail`. MAVLink ingress: the contract 6.2 sentence is quoted as the
+  contract writes it ("are not permitted"); `payload.quality` lists the
+  velocity, battery and mode values `translate_platform_state()` copies
+  into it; only the decoded-dict path passes a carried TIME_STATUS
+  verdict; a doubled word goes. AIS ingress: the course bound reads
+  "up to but not including 360 degrees", as the check `0.0 <= cog < 360.0`
+  does, in the README and the module comment, and the track-projection
+  consequence names its pytest command. ADS-B ingress: the power-reference
+  gap is stated for v1.0, since the 1.1.0 branch carries
+  `features.power_reference`.
+
 - 2026-11-25 — **The quickstart's Docker steps say where the container
   forwards and repeat the service's install** (Docs/advisory; the week's
   documentation audit, findings A-02, A-03, N-1 and N-2 after their

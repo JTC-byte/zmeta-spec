@@ -143,7 +143,7 @@ gives the identical contradiction.
 | `payload.heading_deg` | `track course` | Frame-preserving: both are degrees true north (see below) |
 | `payload.speed_mps` | `track speed` | |
 | `payload.callsign` | `contact callsign` | With hostile fallback |
-| `payload.source_summary` | `remarks` | Joined with `;` |
+| `payload.source_summary` | `remarks` | Joined with `; ` |
 | `confidence` (top level) | `remarks` | Appended whenever present, after any source summary |
 
 ### Class and type
@@ -308,7 +308,12 @@ it beside the packet.
 `ValueError` for a config the adapter cannot run. An unknown profile is
 refused under any config. For a `cds` config it also refuses a key the
 adapter does not read (so a misspelled `stale_window_s` cannot leave the
-default in force), a missing or malformed `how` token, `use_wall_clock`, a
+default in force), a missing or malformed `how` token (under `cds` the
+token must be one lowercase ASCII letter, a dash and one lowercase ASCII
+letter, then optional dash-separated groups of lowercase ASCII letters, as in
+`m-g`, `h-e` or `h-g-i-g-o`, so `M-G`, `m`, `m-1` and `m-gps`, which the
+shape check below admits under the standard profile, are refused there),
+`use_wall_clock`, a
 window or age that is not a positive number of seconds within thirty days,
 an age larger than the window, a `lapsed_validity` other than `refuse` or
 `send_stale`, and an attribution that is not a string, that

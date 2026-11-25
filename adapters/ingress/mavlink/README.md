@@ -37,7 +37,10 @@ State-safe fields used by this adapter include:
 - `payload.speed_mps`
 - `payload.valid_for_ms`
 - `payload.timing_quality`
-- `payload.quality` for state quality/status metadata such as GPS fix quality
+- `payload.quality` for state quality/status metadata such as GPS fix quality;
+  when the telemetry carries them, `translate_platform_state()` also copies
+  `vx`, `vy`, `vz`, `battery_voltage`, `battery_remaining_pct` (when not
+  negative) and `custom_mode` into it as context
 - top-level `confidence`
 - `lineage`
 
@@ -117,7 +120,8 @@ event = translate_platform_state(
 - When `gps_fix_type < 3`, `payload.quality.geo_status` is set to `STALE`.
 - Altitude datum is load-bearing and the two datums are kept apart. Semantic
   contract 6.2 is a `SHALL`: canonical altitude is Height Above Ellipsoid, and
-  MSL "is not permitted in canonical ZMeta v1.0 `geo`". MAVLink defines
+  "MSL, AGL, terrain-relative, pressure altitude, or local-frame altitude are
+  not permitted in canonical ZMeta v1.0 `geo`". MAVLink defines
   `GLOBAL_POSITION_INT.alt` as height above mean sea level, so it decodes to
   `alt_msl_m` and never reaches `payload.geo.alt_m`. HAE comes from
   `GPS_RAW_INT.alt_ellipsoid`, decoded as `alt_hae_m`, and only that value
@@ -224,7 +228,9 @@ event = translate_platform_state(
   - both TIME_STATUS emitters derive `payload.state` from the sync verdict
     the message carried, through one shared derivation, so identical
     telemetry can never yield two opposite verdicts and an `UNSYNCED` metrics
-    block can never sit under a `SYNCED` state. A carried verdict is honoured
+    block can never sit under a `SYNCED` state. The decoded-dict path passes
+    the message's `state` to that derivation; `translate_time_status()`
+    takes no carried verdict and derives the state alone. A carried verdict is honoured
     only when it is *more* conservative than the derived one, compared on a
     declared severity ordering (`UP` < `DEGRADED` < `DOWN`, with `SYNCED` as a
     spelling of `UP`) and after whitespace/case normalisation, since `"UP "` renders
@@ -238,7 +244,7 @@ event = translate_platform_state(
     verdict;
   - `mavlink_decoded_to_zmeta_system_events()` refuses a TASK_ACK whose
     message carries no acknowledgement verdict rather than reporting
-    `RECEIVED`, which a commander reads as as the vehicle having taken the task,
+    `RECEIVED`, which a commander reads as the vehicle having taken the task,
     and the v1.0 TASK_ACK state vocabulary offers no "unknown" member to
     degrade into. Presence is tested by carrier key (`state` / `mission_state`
     / `ack`), never by truthiness: `MAV_MISSION_ACCEPTED` and

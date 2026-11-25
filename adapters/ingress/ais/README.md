@@ -264,7 +264,8 @@ pair carrying `geo.dimensionality = "2D"` and `geo_status =
 doctrine A1-02's 2-D form existed, the same observation projected to zero
 tracks, because a track needs canonical geo and none was ever built. A
 positionless observation still projects to zero tracks: there is still no
-honest position to build one from.
+honest position to build one from. The command is
+`python -m pytest -q adapters/ingress/ais/test_ais_ingress.py -k TestTrackProjectionConsequence`.
 
 A second consequence, unlike the first, is unresolved by the 2-D form. The
 position accuracy AIS declares is a real, standard-defined statement (better or
@@ -320,7 +321,7 @@ those two are checked only for message 27 and for a record with no message
 type, which may be a message 27.
 
 Beyond the sentinels, the fields bound what a real report can say: speed 0 to
-102.2 kt, course 0 to 359.9 degrees, heading 0 to 359, ship type 1 to 255. A
+102.2 kt, course from 0 up to but not including 360 degrees, heading 0 to 359, ship type 1 to 255. A
 decoded value outside those bounds is corruption, not an AIS claim, and the
 field is dropped. A speed of 102.2 kt means 102.2 kt or more, and a consumer
 reads it as a lower bound.

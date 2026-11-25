@@ -2,8 +2,9 @@
 
 ## Current Resume Note
 
-- Last updated: 2026-11-25 (the quickstart's Docker steps say where the
-  container forwards and repeat the service's install; three entry
+- Last updated: 2026-11-25 (five adapter READMEs and two code comments
+  corrected against their code; the quickstart's Docker steps say where
+  the container forwards and repeat the service's install; three entry
   documents corrected against the tools and the tags; the compact
   mapping's Profile L size tips no longer list `payload.data_ref` or
   `payload.data_refs` for a STATE; the ASTERIX CAT062 egress leaves
@@ -84,6 +85,23 @@
   carried-list records pass; heading_deg defined; records pass after 7.6;
   2026-10-02: the reference gateway keeps a bounded event index;
   2026-10-01: the reference gateway holds a command's `task_id` for its whole validity)
+- **2026-11-25 (five adapter READMEs and two code comments corrected
+  against their code).** Branch `wave/audit-adapter-readmes-2026-11`,
+  Docs/advisory, from step 6 of the week's documentation audit (session
+  zmeta-11-audit). Sonnet readers compared the CoT, TAK Protocol, ASTERIX,
+  AIS, MAVLink, SAPIENT, track projector and ADS-B READMEs with their code;
+  an Opus refutation at efe9b34 refuted six of their findings and kept the
+  ones fixed here. The refuter ran `validate_cot_config` on `M-G`,
+  `m-gps`, `m` and `m-1` (each passes the standard profile and is refused
+  under `cds`), ran `cot_xml_to_tak_message` on CDATA holding `<!--`, `<?`
+  and `<!DOCTYPE` (each refused) and on two `point` and two `detail`
+  children (refused), and ran the AIS command now named in its README (2
+  passed). The two module comments change wording only, on the same lines
+  (`adapters/egress/tak_protocol/zmeta_to_tak_protocol.py`, the markup
+  comment and the docstring's refusal list;
+  `adapters/ingress/ais/ais_to_zmeta.py`, the bounds comment). The SAPIENT
+  ingress and mapping-pack findings are a unit of their own; the ASTERIX
+  README had none that survived. Not manifest-listed.
 - **2026-11-25 (the quickstart's Docker steps say where the container
   forwards and repeat the service's install).** Branch
   `wave/audit-quickstart-2026-11`, Docs/advisory, from the week's

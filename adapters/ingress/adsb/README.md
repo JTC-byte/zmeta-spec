@@ -124,8 +124,8 @@ what the value is.
 
 The gap is not specific to ADS-B. Every SDR-based RF sensor has it. The shipped
 `kraken` adapter writes a value its own documentation calls "RSSI dB" straight
-into `power_dbm`, because the spec leaves no alternative. ZMeta has no way to
-state what reference a power measurement uses, which makes honest
+into `power_dbm`, because the spec leaves no alternative. ZMeta v1.0 has no way
+to state what reference a power measurement uses, which makes honest
 representation impossible for an uncalibrated sensor.
 
 The candidate fix is a declaration rather than a new subtype: power declares

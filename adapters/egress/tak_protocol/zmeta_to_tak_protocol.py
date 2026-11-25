@@ -70,7 +70,7 @@ What the encoding changes, and what it refuses (the README has the table):
     projection writes `how` only when the deployment configures one, so an
     event with none is refused here.
   * An attribute of `<event>` or `<point>` the schema has no field for, a
-    child of `<event>` other than `point` and `detail`, text directly inside
+    child of `<event>` other than one `point` and one `detail`, text directly inside
     `<detail>` or `<event>`, a comment, a document type declaration or a
     processing instruction anywhere, a `version` other than `2.0`, a missing
     `point` or point attribute, a point value that is not a finite number, a
@@ -245,8 +245,8 @@ def _write_message(field, payload):
 # a document type declaration (whose entities the parser would expand into
 # content the event never carried), and a processing instruction other than
 # the XML declaration that may open the document. In well-formed XML these
-# sequences cannot occur inside text or an attribute value, so a text scan is
-# exact. CDATA sections are content and pass; the parser re-escapes them.
+# sequences cannot occur inside escaped text or an attribute value; a CDATA
+# section can hold them, and the text scan refuses that CDATA too (stricter).
 _XML_DECLARATION = re.compile(r"\A\s*<\?xml\s[^?]*\?>")
 _FORBIDDEN_MARKUP = re.compile(r"<!--|<!DOCTYPE|<\?")
 
