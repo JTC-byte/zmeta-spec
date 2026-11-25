@@ -168,7 +168,7 @@ LON_NOT_AVAILABLE = 181.0
 TYPE27_SOG_NOT_AVAILABLE = 63.0
 TYPE27_COG_NOT_AVAILABLE = 511.0
 # The fields themselves bound what a real report can say: speed 0 to 102.2 kt,
-# course 0 to 359.9 degrees, and for message 27 speed 0 to 62 kt, because its
+# course 0 up to 360 degrees, and for message 27 speed 0 to 62 kt, because its
 # speed field is six bits. A decoded value outside the sending field's bounds
 # is not an AIS claim, it is corruption, and it is dropped rather than carried.
 SOG_MAX_KT = 102.2

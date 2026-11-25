@@ -212,8 +212,8 @@ ellipse attributes; this adapter does not follow it there.
 | Unknown `framing` | refused; `validate_framing` raises at configuration time |
 | XML that does not parse, an empty string, a value that is neither text nor UTF-8 bytes | refused |
 | A root element other than `event`; a `version` other than `2.0` | refused |
-| A comment, a document type declaration or a processing instruction anywhere in the document, inside or outside the root element (the XML declaration that may open the document is not one) | refused rather than dropped: the text is scanned for them before parsing, since the parser would drop one outside the root in silence and expand a declaration's entities into content the event never carried |
-| An attribute of `event` or `point` the schema has no field for; a child of `event` other than `point` and `detail` | refused |
+| A comment, a document type declaration or a processing instruction anywhere in the document, inside or outside the root element (the XML declaration that may open the document is not one) | refused rather than dropped: the text is scanned for them before parsing, since the parser would drop one outside the root in silence and expand a declaration's entities into content the event never carried. The scan reads the raw text, so a CDATA section whose content holds `<!--`, `<!DOCTYPE` or `<?` is refused too; the same characters escaped as text (`&lt;!--`) pass. The CoT projection escapes its text, so only XML from another source can meet this |
+| An attribute of `event` or `point` the schema has no field for; a child of `event` other than `point` and `detail`; a second `point` or a second `detail` | refused |
 | Text directly inside `event` or `detail`, other than whitespace | refused; the schema has no carrier for it |
 | A missing `point`, a missing point attribute, a point value that is not a finite decimal (`nan`, `inf`, `north`) | refused |
 | A missing or unparseable `time`, `start` or `stale`; an instant without an offset; an instant before 1970 (no uint64) | refused |
