@@ -360,11 +360,15 @@ If you must drive STATE_EVENT packets under ~200 bytes, focus on optional fields
 omit them at the producer (gateway stripping does not reduce link size).
 
 Common high-impact optional fields:
-- `payload.data_ref` / `payload.data_refs`
 - `payload.source_summary`
 - `payload.heading_deg`
 - `payload.speed_mps`
 - `payload.class`
+
+`payload.data_ref` and `payload.data_refs` are not on this list because a
+STATE_EVENT payload must not carry them: the semantics contract (section 7.7)
+prohibits raw artifact references in state payloads, and a STATE_EVENT reaches
+its evidence through `lineage.based_on`.
 
 Do not strip required STATE_EVENT fields such as `confidence` or `lineage`.
 Profile L may reference non-exported lineage parents, but the lineage field
@@ -405,6 +409,6 @@ the first matching example per event type/subtype in that file's order.
 
 | Event Type | JSON (bytes) | CBOR (bytes) | COMPACT (bytes) | Notes |
 | --- | --- | --- | --- | --- |
-| STATE_EVENT/TRACK_STATE | 458 | 395 | 150 | Tight budgets should drop optional payload fields such as `payload.data_ref`, `source_summary`, `heading_deg`, `speed_mps`, or `class`; keep `confidence` and `lineage`. |
+| STATE_EVENT/TRACK_STATE | 458 | 395 | 150 | Tight budgets should drop optional payload fields such as `source_summary`, `heading_deg`, `speed_mps`, or `class`; keep `confidence` and `lineage`. |
 | SYSTEM_EVENT/TIME_STATUS | 444 | 373 | 101 | Already within tight budgets. |
 | COMMAND_EVENT/GOTO | 414 | 345 | 115 | Already within tight budgets. |

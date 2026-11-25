@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+- 2026-11-25 — **The compact mapping's Profile L size tips no longer list
+  `payload.data_ref` or `payload.data_refs` as STATE_EVENT fields to drop**
+  (`spec/compact-binary-mapping.md`; Docs/advisory, no validation
+  change). The "Size Optimization Tips (Profile L)" list and the
+  STATE_EVENT/TRACK_STATE row of the payload budget table named both
+  fields among optional STATE payload fields a producer can omit. Contract
+  7.7 prohibits them in a STATE payload, and both schemas and the catalog
+  refuse them there, so the text described a field a conforming STATE
+  never carries. Both places drop the fields, and a sentence after the list
+  says why: section 7.7 prohibits raw artifact references in state
+  payloads, and a STATE reaches its evidence through `lineage.based_on`.
+  Item M5 of the lane's rc.30 STATE image-hash ruling of 2026-11-24, built
+  on the maintainer's answer of 2026-11-25. The file is under `spec/`, so
+  the next cut names it.
 - 2026-11-25 — **The ASTERIX CAT062 egress leaves I062/500 out for an
   ellipse large against its distance from the Earth's axis**
   (`adapters/egress/asterix/`; Class C, adapter runtime behaviour). The
