@@ -1,6 +1,6 @@
 # Example-Vendor Ingress Adapter (Worked Exercise)
 
-Status: reference / teaching. This is the runnable answer key for the
+Status: worked exercise (teaching). This is the runnable answer key for the
 authoring guide (`adapters/AUTHORING.md`): it implements the declarative
 `adapters/mapping-packs/example-vendor-pack` mapping as real adapter code.
 Per `adapters/mapping-packs/README.md`, no runtime engine executes

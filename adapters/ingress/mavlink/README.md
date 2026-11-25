@@ -15,7 +15,8 @@ Translates decoded MAVLink v2 telemetry into ZMeta events.
 
 The `translate_platform_state()` function converts accumulated MAVLink telemetry
 into a `STATE_EVENT` with `TRACK_STATE` subtype. It accepts either a dict
-or an object with the following fields:
+or an object with the fields its docstring lists under "Expected fields"
+(`mavlink_to_zmeta_template.py`).
 
 MAVLink platform telemetry can contribute to a ZMeta `STATE_EVENT` only after it
 is projected into state-safe fields. `STATE_EVENT` payloads must not contain
