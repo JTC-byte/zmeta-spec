@@ -57,12 +57,18 @@ A deployment that can assert `TRUE_NORTH` for its heading source may emit
 canonical `bearing` with `quality.bearing_frame` + `quality.heading_source`,
 mirroring the kraken reference adapter -- a code change, not a default.
 
-### Geo (all-or-nothing)
+### Geo (convert or omit)
 
-`payload.geo` is emitted only when `sensor_lat`, `sensor_lon`, and
-`sensor_alt_m` are all present **and** the fix is not the null-island `(0,0)`
-sentinel; otherwise geo is omitted and `quality.geo_status` is `UNAVAILABLE`
-(contract 6.8, AUTHORING rule 9). Both fixtures refuse geo: case-01 has null
+`payload.geo` needs `sensor_lat` and `sensor_lon` and a fix that is not the
+null-island `(0,0)` sentinel. With `sensor_alt_hae_m`, the only key that maps
+to canonical `alt_m`, the geo is 3-D and `quality.geo_status` is
+`AVAILABLE`. With `sensor_alt_m` alone, which asserts no datum, the event is
+stamped 1.1.0 with the declared 2-D geo (`geo.dimensionality: "2D"`,
+`quality.geo_status: VERTICAL_UNAVAILABLE`) and the value kept as
+`features.native_sensor_alt_m` (contract 6.2;
+`adapters/mapping-packs/edge-comms-bladerf/README.md` gives the reason).
+Without a vertical, or at null island, geo is omitted and
+`quality.geo_status` is `UNAVAILABLE` (contract 6.8, AUTHORING rule 9). Both fixtures refuse geo: case-01 has null
 positions, case-02 has `(0.0, 0.0)`. Missing components are never zero-filled.
 
 ### Key feature mappings
@@ -77,6 +83,10 @@ positions, case-02 has `(0.0, 0.0)`. Missing components are never zero-filled.
 | `metadata.timestamp_source` | `features.timestamp_source` | Records whether `event.ts` came from embedded telemetry (case-02) or adapter receive time (case-01) |
 | `metadata.{fft_bin,fft_size,bin_width_hz,sample_rate_hz,fft_center_freq_hz}` | same-named features | `spectrum_fft` product only |
 | `metadata.{orbit_spectrum_bin,orbit_spectrum_bins}` | same-named features | `orbit_spectrum` product only |
+
+The whitelist also carries `metadata.{sensor_hw,source,source_topic}` to
+same-named features, and every event states `quality.calibration_state:
+"UNCALIBRATED"`.
 
 Only whitelisted metadata crosses into features; unmapped vendor metadata
 (`antenna_left`, `baseline_m`, `scan_state`, ...) is intentionally dropped so

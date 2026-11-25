@@ -69,14 +69,23 @@ zero-filled, with `geo_source: "unavailable"`.
 
 ### Usage
 
+The directory name has a hyphen, so the module is loaded by its dotted path
+with `importlib` (the colocated test loads it by file path). A detection is
+an inference over the frame it was made on (contract 4.8), so `translate`
+returns `None` unless `parent_event_ids` or the detection's
+`source_event_id` names a UUIDv7 parent event.
+
 ```python
-from adapters.ingress.eo_cv.eo_cv_to_zmeta import translate
+import importlib
+
+translate = importlib.import_module("adapters.ingress.eo-cv.eo_cv_to_zmeta").translate
 
 event = translate(
     {"class_name": "person", "confidence": 0.92, "gps": [43.49, -112.04]},
     platform_id="uav-01",
     sensor_geo={"lat": 43.50, "lon": -112.05, "alt_hae_m": 1433.0},
     confidence_floor=0.5,
+    parent_event_ids=["019c2b5c-c047-73ea-8f1a-302fc3049333"],
 )
 ```
 

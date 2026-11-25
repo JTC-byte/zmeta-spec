@@ -2,13 +2,13 @@
 
 ## Current Resume Note
 
-- Last updated: 2026-11-25 (five adapter READMEs and two code comments
-  corrected against their code; the quickstart's Docker steps say where
-  the container forwards and repeat the service's install; three entry
-  documents corrected against the tools and the tags; the compact
-  mapping's Profile L size tips no longer list `payload.data_ref` or
-  `payload.data_refs` for a STATE; the ASTERIX CAT062 egress leaves
-  I062/500 out
+- Last updated: 2026-11-25 (six more adapter READMEs corrected against
+  their code; five adapter READMEs and two code comments corrected against
+  their code; the quickstart's Docker steps say where the container
+  forwards and repeat the service's install; three entry documents
+  corrected against the tools and the tags; the compact mapping's Profile
+  L size tips no longer list `payload.data_ref` or `payload.data_refs` for
+  a STATE; the ASTERIX CAT062 egress leaves I062/500 out
   for an ellipse large against its distance from the Earth's axis;
   2026-11-24: the AIS ingress adapter carries merged static
   and voyage data with its receipt time; AIS fixtures carry a made-up
@@ -85,6 +85,24 @@
   carried-list records pass; heading_deg defined; records pass after 7.6;
   2026-10-02: the reference gateway keeps a bounded event index;
   2026-10-01: the reference gateway holds a command's `task_id` for its whole validity)
+- **2026-11-25 (six more adapter READMEs corrected against their code).**
+  Branch `wave/audit-adapter-readmes-b4-2026-11`, Docs/advisory, from step
+  6 of the week's documentation audit (session zmeta-11-audit), batch B4.
+  An Opus refutation at efe9b34 ran each case: the bladeRF adapter on a
+  record with `sensor_alt_m` only (2-D geo, `VERTICAL_UNAVAILABLE`, 1.1.0,
+  `features.native_sensor_alt_m`) and with `sensor_alt_hae_m` only (3-D,
+  `AVAILABLE`); the EO-CV README's example as written
+  (`ModuleNotFoundError`) and with the import fixed (`None`, for want of a
+  UUIDv7 parent); the MAVLink egress with a `target_geo` lacking `lon`
+  (`None`). The corrected EO-CV example, run here, returns an
+  `INFERENCE_EVENT` `CLASSIFICATION`. Kept as questions, not built: the
+  template's `load_mapping_pack` looks for `<schema_id>.yaml`, which the
+  mapping-pack README says never appears on the filesystem (a code
+  change); the bladeRF `validate()` loads only the 1.0 schema and fails the
+  adapter's own 2-D output; the Kraken JSON path uses the adapter clock for
+  a missing `timestamp_ms` and raises on a NaN one. Left for a later pass:
+  the template docstring's `"warn"`, the bladeRF pack README's paragraph
+  between steps 3 and 4. Not manifest-listed.
 - **2026-11-25 (five adapter READMEs and two code comments corrected
   against their code).** Branch `wave/audit-adapter-readmes-2026-11`,
   Docs/advisory, from step 6 of the week's documentation audit (session

@@ -46,6 +46,7 @@ controlled by keyword-only parameters:
 | DOA azimuth (heading-compensated) | `bearing.az_deg` | Degrees true north; only when `platform_heading_deg` is supplied |
 | confidence (0-99) | `features.kraken_confidence_0_99` | Also mapped to explicit `quality.measurement_error` (`unit: deg`, `metric: 1_SIGMA`) via `_confidence_to_error_deg()` (CSV path) |
 | bearing error (JSON `bearing_error_deg`) | `features.angular_error_deg` + `quality.measurement_error` | Omitted entirely when the input lacks it -- an error bound is never invented |
+| JSON `bearing_confidence` | `quality.bearing_confidence` | JSON path only, when present |
 | RSSI | `features.power_dbm` | Measured; missing JSON input is refused |
 | centre frequency | `features.center_freq_hz` | Measured; missing JSON input is refused |
 | (derived) | `features.bandwidth_hz` | Set to 0 on both paths -- KrakenSDR reports receiver bandwidth, not emitter; a missing JSON `bandwidth_hz` takes the same 0.0 sentinel |
@@ -59,6 +60,8 @@ adapter versions fabricated it from RSSI; that is removed as of 1.1.0).
 The CSV path refuses (returns `None`) any row it cannot parse. The JSON path
 applies the same honesty rule per field class rather than defaulting:
 
+- **`bearing_deg` missing: refused** -- `translate_json` returns `None`;
+  there is no bearing to report.
 - **`center_freq_hz` or `power_dbm` missing: refused** -- `translate_json`
   returns `None`. The KrakenSDR measures both, so an absent value means broken
   input, not an unmeasurable quantity (earlier adapter versions fabricated

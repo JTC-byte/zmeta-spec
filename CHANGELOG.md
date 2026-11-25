@@ -2,6 +2,25 @@
 
 ## [Unreleased]
 
+- 2026-11-25 — **Six more adapter READMEs corrected against their code**
+  (Docs/advisory; the week's documentation audit, step 6, batch B4,
+  findings kept by an Opus refutation at efe9b34; no behaviour changes).
+  bladeRF ingress: the geo section states the rule the code applies
+  (`sensor_alt_hae_m` gives 3-D geo, `sensor_alt_m` alone the declared 2-D
+  form at 1.1.0 with `features.native_sensor_alt_m`, neither or null
+  island no geo), and names the `sensor_hw`, `source` and `source_topic`
+  features and `quality.calibration_state`. EO-CV ingress: the usage
+  example imports the module by its hyphenated path, which the old import
+  could not, and passes a UUIDv7 parent, without which `translate`
+  returns `None`; the README now says so. KLV ingress: the template
+  signature shows its keyword-only arguments and `based_on`. Example
+  vendor: the status line reads "worked exercise", as the adapter index
+  does. MAVLink egress: the guards table names a `target_geo` without
+  `lat` or `lon`. MAVLink ingress: the sentence that ended "with the
+  following fields:" points to the function's docstring list. Kraken
+  ingress: a missing `bearing_deg` is refused, and JSON
+  `bearing_confidence` lands in `quality.bearing_confidence`.
+
 - 2026-11-25 — **Five adapter READMEs and two code comments corrected
   against their code** (Docs/advisory; the week's documentation audit,
   step 6, findings kept by an Opus refutation at efe9b34; no behaviour
