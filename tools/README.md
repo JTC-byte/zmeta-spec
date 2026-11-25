@@ -332,6 +332,46 @@ python tools/validate_release_package.py --manifest release/zmeta-release-manife
 Release package tooling is no-signature by default. It does not create git
 tags, call signing tools, or store keys/secrets in the repository.
 
+### Other Tools
+
+These command-line tools have their own sections in the documents named
+here; each entry gives the command and where the full description lives.
+
+- `explain.py --file <events>.jsonl [--profile L|M|H] [--strict]` runs
+  `validate.py` and adds the structural advisory hints of
+  `tools/validation_guidance.yaml` (`structural_rules`) to whatever failed.
+  The hints are advisory; the contract and the schema decide conformance.
+- `export_policy_json.py [--check]` writes the governed policy YAML as its
+  JSON projection; `--check` verifies the committed projection without
+  writing. See `policy/README.md`.
+- `gateway_wizard.py [--output gateway-config.json] [--force]` asks for the
+  gateway settings interactively and writes a config file. See
+  `gateway/README.md`.
+- `install_mapping_pack.py --pack <dir-or-zip> [--dest <dir>]
+  [--schema-id <id>] [--pack-slug <name>] [--force]` installs a mapping
+  pack, by default into `adapters/mapping-packs/`. See
+  `adapters/mapping-packs/README.md`.
+- `lint_adapter_vocabularies.py [--quiet]` checks that every vocabulary an
+  adapter declares as a mirror of a governed schema enum is a subset of that
+  enum.
+- `release_focus_facts.py [--write-baseline] [--from-manifest <path>]`
+  computes the facts about what a release changed and renders the sentence
+  the README carries verbatim. See `RELEASE_CHECKLIST.md`.
+- `validate_conformance_classes.py --manifest
+  conformance/conformance_classes.yaml --claims <claim.yaml>...
+  [--verify-contract-hash --release-manifest <manifest>]` validates the
+  conformance classes and claims; `--conformance-classes` on
+  `validate_conformance.py` runs it as a stage. See `conformance/README.md`.
+- `validate_extension_registry.py [--registry spec/extension-registry.yaml]`
+  validates the extension registry against both event schemas;
+  `--extension-registry` on `validate_conformance.py` runs it as a stage.
+- `validate_future_roadmap.py [--roadmap <path>] [--registry <path>]
+  [--quiet]` validates the future-branch roadmap and its cross-references
+  to the registry. It is one of the kernel gates in `AGENTS.md`.
+
+`compat_normalizer.py` is the library behind `compat_normalize.py`
+(Compatibility Normalize, above) and has no command line of its own.
+
 ### Deployment simulation
 
 `tools/sim/` holds harnesses that stand up real gateway nodes and push real

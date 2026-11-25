@@ -2,6 +2,27 @@
 
 ## [Unreleased]
 
+- 2026-11-25 — **Three entry documents corrected against the tools and
+  the tags** (Docs/advisory; the week's documentation audit, findings
+  A-01, A-04 and A-05 after their refutation). `RELEASE_CHECKLIST.md`
+  counts the checksums-only releases v1.1.5 through v1.1.22 as eighteen,
+  which is what `git tag` and the eighteen release-notes files give for
+  that inclusive range; it said sixteen. `CONTRIBUTING.md` no longer says
+  `tools/check_adapter.py` runs the whole ladder and the kernel gate: the
+  tool needs `--events` or `--fixtures`, runs the kernel gate only with
+  `--kernel-gate`, and leaves the colocated pytest to the author, as the
+  tool's docstring and `tools/README.md` say. `tools/README.md` gains an
+  "Other Tools" section naming the nine command-line tools it did not
+  mention (`explain.py`, `export_policy_json.py`, `gateway_wizard.py`,
+  `install_mapping_pack.py`, `lint_adapter_vocabularies.py`,
+  `release_focus_facts.py`, `validate_conformance_classes.py`,
+  `validate_extension_registry.py`, `validate_future_roadmap.py`), with
+  their flags as their argparse declares them and where each is described,
+  and says `compat_normalizer.py` is a library. `CONTRIBUTING.md` is
+  manifest-listed (process_governance), so its pin, already stale on
+  `develop`, stays stale until the next cut. No validator, schema, policy
+  or runtime behaviour changes.
+
 - 2026-11-25 — **The ASTERIX CAT062 egress leaves I062/500 out for an
   ellipse large against its distance from the Earth's axis**
   (`adapters/egress/asterix/`; Class C, adapter runtime behaviour). The

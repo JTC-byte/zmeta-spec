@@ -90,7 +90,7 @@ Use this as the template for each release.
 - [ ] Signing decision recorded in the release notes, naming the release
       authority and the date: signed release, or checksums-only with the
       notes stating that no detached signatures are attached. Never carry a
-      prior release's answer forward. Sixteen releases (v1.1.5 through
+      prior release's answer forward. Eighteen releases (v1.1.5 through
       v1.1.22) shipped checksums-only citing a "recorded signing decision"
       that was never made; doctrine pressure log X2-02 records the chain.
       From v1.1.23 the completeness gate requires the tracked signature

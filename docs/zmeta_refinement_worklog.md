@@ -2,7 +2,8 @@
 
 ## Current Resume Note
 
-- Last updated: 2026-11-25 (the ASTERIX CAT062 egress leaves I062/500 out
+- Last updated: 2026-11-25 (three entry documents corrected against the
+  tools and the tags; the ASTERIX CAT062 egress leaves I062/500 out
   for an ellipse large against its distance from the Earth's axis;
   2026-11-24: the AIS ingress adapter carries merged static
   and voyage data with its receipt time; AIS fixtures carry a made-up
@@ -79,6 +80,30 @@
   carried-list records pass; heading_deg defined; records pass after 7.6;
   2026-10-02: the reference gateway keeps a bounded event index;
   2026-10-01: the reference gateway holds a command's `task_id` for its whole validity)
+- **2026-11-25 (three entry documents corrected against the tools and the
+  tags).** Branch `wave/audit-docs-2026-11`, Docs/advisory, from the
+  week's documentation audit (session zmeta-11-audit). Its predecessor
+  zmeta-10-audit left seven candidate findings at 913fbff; an Opus
+  refutation at efe9b34 kept A-01, A-03 and A-04, kept A-02 and A-05 in
+  part, and refuted A-06 and A-07. This branch fixes three.
+  `RELEASE_CHECKLIST.md`: the checksums-only releases v1.1.5 through
+  v1.1.22 are eighteen (18 tags, 18 CHANGELOG headings, 18 release-notes
+  files without an `.asc`); "sixteen" matches v1.1.5 through v1.1.20,
+  the range `release/RELEASE_NOTES_v1.1.21.md` names. The same "sixteen"
+  stands in `docs/zmeta_doctrine_review_log.md` at its line 2347 and in
+  the published `release/RELEASE_NOTES_v1.1.23.md` at its line 74; both
+  are records and are not edited here, and an erratum for the published
+  notes is a question for the release authority. `CONTRIBUTING.md`: the
+  `check_adapter.py` paragraph states the required inputs, that the kernel
+  gate runs only with `--kernel-gate` (`tools/check_adapter.py`, its
+  docstring and argparse), and that colocated pytest runs separately.
+  `tools/README.md`: an "Other Tools" section for the nine command-line
+  tools in `tools/` it did not name, each with the flags its `--help`
+  prints and the document that describes it; `compat_normalizer.py` is
+  named as the library behind `compat_normalize.py`. The governance
+  Documentation Matrix asks for `tools/README.md` on a tool change.
+  `CONTRIBUTING.md` is manifest-listed in process_governance; its pin was
+  already stale on `develop` and stays so until the next cut.
 - **2026-11-25 (the ASTERIX CAT062 egress leaves I062/500 out for an
   ellipse large against its distance from the Earth's axis).** The
   near-pole rule booked on 2026-11-18, built on
