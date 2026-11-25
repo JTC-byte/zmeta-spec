@@ -702,6 +702,39 @@ Open from that branch:
   datagram reads the UTF-8 attempt's error text, not the CBOR attempt's
   "unexpected end of data", which the `compact` lane reports.
 
+The branch `wave/ais-static-keys-2026-11` (2026-11-24) is maintainer item
+M1 of the AIS static ruling of 2026-11-18, as adopted with corrections on
+2026-11-24 after its refutation. The AIS ingress adapter (1.2.0) carries
+static and voyage data that a merging step placed in a position report:
+`ais_imo`, the four `ais_to_*_m` dimension keys under the all-or-none rule,
+`ais_draught_m`, `ais_destination`, the ETA as two pairs
+(`ais_eta_utc_month` with `ais_eta_utc_day`, `ais_eta_utc_hour` with
+`ais_eta_utc_minute`) and `ais_static_rx_ts`, the receipt time. The input
+keys are AIS-catcher's JSON names (`imo`, `to_bow`, `to_stern`, `to_port`,
+`to_starboard`, `draught`, `destination`, `month`, `day`, `hour`,
+`minute`) and one adapter-defined key, `static_rxtime`, the static
+message's own `rxtime`. These keys ride only with a usable `static_rxtime`;
+one that is present and unusable drops every merged field, the name, call
+sign and ship type included, and never the report. The ship type is bounded
+to its eight-bit field on every report. The AIS harness pair pins the keys
+and `payload.features.ais_static_rx_ts` under `utc_z_paths`, and its
+absence on a report with no merge. The producers pass the fields to the
+adapter after a cut and a re-pin, both the maintainer's; until then they add
+the same names after the pinned adapter.
+
+Open from that branch:
+
+- M5, the maintainer's: with no `static_rxtime`, the adapter still carries
+  a merged name, call sign and ship type with no receipt time, as v1.1.27
+  does, and its tests pin that. The README says so.
+- M2, the maintainer's: his confirmation that these names are reference
+  names in waiting, which this branch carries.
+- The candidate `ais_length_m` and `ais_beam_m` for a declaration with no
+  reference point (adoption B1) are not built; such a declaration carries no
+  dimension keys.
+- The judgements the lane rules on before merging are in the branch's
+  hand-back.
+
 Open, in order of proximity:
 
 1. **The consumers' re-pin to v1.1.27**, once at this tag in the order the

@@ -2,8 +2,9 @@
 
 ## Current Resume Note
 
-- Last updated: 2026-11-24 (AIS fixtures carry a made-up vessel name and
-  call sign; doctrine cycle F12; two validation commands at the declared
+- Last updated: 2026-11-24 (the AIS ingress adapter carries merged static
+  and voyage data with its receipt time; AIS fixtures carry a made-up
+  vessel name and call sign; doctrine cycle F12; two validation commands at the declared
   profile; five more guidance entries' gateway citations moved onto their
   first text; the gateway names the decoder when cbor2 refuses a datagram
   itself, and the cbor2 bound is raised to below 7; 2026-11-18: the
@@ -76,6 +77,32 @@
   carried-list records pass; heading_deg defined; records pass after 7.6;
   2026-10-02: the reference gateway keeps a bounded event index;
   2026-10-01: the reference gateway holds a command's `task_id` for its whole validity)
+- **2026-11-24 (the AIS ingress adapter carries merged static and voyage
+  data with its receipt time).** Maintainer item M1 of the AIS static
+  ruling of 2026-11-18, as adopted on 2026-11-24 after its refutation,
+  built on `wave/ais-static-keys-2026-11`; adapter 1.2.0. The input keys
+  were named from AIS-catcher's source (its JSON key table and its message
+  5 and message 24 writers), which also shows that AIS-catcher scales the
+  draught field by 0.1 into metres and leaves out the IMO number, the
+  draught and the ETA parts at their not-available values; gpsd's AIVDM
+  description gave the field widths and the "or more" meaning of 511, 63
+  and 102.2. ITU-R M.1371 itself was not read. The receipt time's input key,
+  `static_rxtime`, is the adapter's own, as `transceiver_class` is, and
+  takes AIS-catcher's `rxtime` form, so the adapter can check that the
+  static message and the report were dated on one clock channel and in
+  order. Colocated tests: a new file of 135 cases, one refusing input per
+  omission rule beside a carrying control, made-up values only (the IMO
+  numbers fail their check digit). The AIS harness pair pins the keys, the
+  receipt time under `utc_z_paths` and its absence on an unmerged report.
+  Gates on the branch: examples 51/51, roadmap ok, the conformance stages
+  pass (`adapter_harness` included, 53 fixtures); the kernel gate's FAIL
+  lines differ from develop's only by the harness file's pin, the
+  `adapter_conformance` group, its top-level hash and the package
+  aggregate; pytest 5 failed (the five release pins), 3,008 passed,
+  5 skipped. A mutant script with one mutant per rule and develop's
+  adapter as the battery's negative control waits for the heavy-run lock;
+  its results go with the branch's hand-back. The judgements the adoption
+  left open are listed there for the lane before the merge.
 - **2026-11-24 (AIS fixtures carry a made-up vessel name and call sign).**
   Finding N5 of the AIS static ruling's refutation. A case-sensitive
   search of the tracked tree found the name and call sign in 16 places of

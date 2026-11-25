@@ -88,6 +88,30 @@ code, and navigation status is a declared enum. None of them becomes a ZMeta
 classification or identity here: an OBSERVATION_EVENT carrying identity or
 classification is an authority-boundary violation the kernel refuses. They are
 the vessel's own claims, carried natively, for an inference stage to adjudicate.
+
+STATIC AND VOYAGE DATA MERGED INTO A POSITION REPORT
+----------------------------------------------------
+Messages 5 and 24 carry a vessel's declared IMO number, dimensions, draught,
+destination and ETA, and no position. A merging step before this adapter (a
+decoder, or a producer that keeps the last static report per MMSI) may place
+those fields, under AIS-catcher's JSON names, into a later position report of
+the same MMSI. The merged claim was heard earlier than the report it rides on,
+so `event.ts` does not date it. The merging step passes the static message's
+own `rxtime` under `static_rxtime`, which is not part of AIS-catcher's output,
+and the event carries it as `ais_static_rx_ts` whenever a merged field rides.
+
+The IMO number, dimensions, draught, destination and ETA ride only with a
+usable `static_rxtime`: AIS-catcher's fourteen-digit `rxtime` shape, a real
+calendar moment, no later than the report's own `rxtime`, on a report dated
+by its own `rxtime`, so that both times come from one clock channel. A
+`static_rxtime` that is present and fails any of these is a merge of unknown
+age, and no merged field rides on that event, the name, call sign and ship
+type included. With no `static_rxtime` at all, the name, call sign and ship
+type ride as they always have, with no receipt time: whether that changes is
+the maintainer's question, not this adapter's.
+
+None of these becomes an identity or a classification either. They are the
+vessel's declared claims, the most hand-entered part of AIS, carried natively.
 """
 
 from __future__ import annotations
@@ -96,7 +120,7 @@ from datetime import datetime
 
 from adapters.ingress.time_utils import coerce_timing_quality, epoch_ms_to_utc_z
 
-ADAPTER_VERSION = "1.1.0"
+ADAPTER_VERSION = "1.2.0"
 DEFAULT_PRODUCER = "rf-sensor-ais-01"
 
 # AIS marine band. Carried natively as context, never as an RF measurement.
@@ -106,8 +130,28 @@ AIS_CHANNEL_B_HZ = 162025000
 # Message types that carry a position report. Static and voyage data (5, 24)
 # carry name and dimensions but no position, so they produce no observation on
 # their own; a decoder that merges them into a position report is welcome to,
-# and the merged fields are carried natively.
+# and the merged fields are carried natively (see `_static_features`).
 POSITION_REPORT_TYPES = frozenset({1, 2, 3, 18, 19, 27})
+
+# The receipt time of the static message whose fields were merged into a
+# position report. Adapter-defined, like `transceiver_class`: no decoder emits
+# it, because it is the merging step's record of when it heard the static
+# message. Its form is AIS-catcher's own `rxtime`, YYYYMMDDHHMMSS in UTC.
+STATIC_RXTIME_KEY = "static_rxtime"
+# Field bounds for the merged static and voyage data (ITU-R M.1371 message 5;
+# message 24 part B carries the same dimension fields). The IMO field holds
+# official flag-state numbers above seven digits, which are not IMO numbers.
+IMO_MIN = 1_000_000
+IMO_MAX = 9_999_999
+# Dimensions in whole metres from the declared reference point. 511 (bow,
+# stern) and 63 (port, starboard) mean "this or more".
+TO_BOW_STERN_MAX_M = 511
+TO_PORT_STARBOARD_MAX_M = 63
+# AIS-catcher reports draught in metres (the field counts tenths; the decoder
+# scales by 0.1). 25.5 means "25.5 m or more"; 0 means not available.
+DRAUGHT_MAX_M = 25.5
+# The ship and cargo type field is eight bits; 0 means not available.
+SHIPTYPE_MAX = 255
 
 # ITU-R M.1371 "not available" sentinels. These are not missing data, they are
 # the standard's explicit way of saying the field is not being reported, and
@@ -288,28 +332,81 @@ def _event_ts(msg, now_epoch_s):
     that is present but cannot be a moment refuses the message rather than
     sliding to the caller's clock.
     """
+    return _event_ts_and_channel(msg, now_epoch_s)[0]
+
+
+def _is_rxtime_shape(value):
+    """AIS-catcher's `rxtime` shape: fourteen digits, YYYYMMDDHHMMSS in UTC."""
+    return isinstance(value, str) and len(value) == 14 and value.isdigit()
+
+
+def _rxtime_to_utc_z(rxtime):
+    """An `rxtime`-shaped string as UTC-Z, or None when it is not a moment.
+
+    Fourteen digits are not necessarily a date: month 88 would slice into a
+    string the schema accepts as a timestamp, so the digits must parse as a
+    calendar moment before they are formatted as one.
+    """
+    try:
+        datetime.strptime(rxtime, "%Y%m%d%H%M%S")
+    except ValueError:
+        return None
+    return (f"{rxtime[0:4]}-{rxtime[4:6]}-{rxtime[6:8]}T"
+            f"{rxtime[8:10]}:{rxtime[10:12]}:{rxtime[12:14]}.000Z")
+
+
+def _event_ts_and_channel(msg, now_epoch_s):
+    """`_event_ts`'s time and the channel it came from: "rxtime", "timestamp"
+    or "caller", or (None, None) to refuse the message."""
     rxtime = msg.get("rxtime")
-    if isinstance(rxtime, str) and len(rxtime) == 14 and rxtime.isdigit():
-        # AIS-catcher's rxtime is YYYYMMDDHHMMSS in UTC. Fourteen digits are
-        # not necessarily a date: month 88 would slice into a string the
-        # schema accepts as a timestamp, so the digits must parse as a
-        # calendar moment before they are formatted as one.
-        try:
-            datetime.strptime(rxtime, "%Y%m%d%H%M%S")
-        except ValueError:
-            return None
-        return (f"{rxtime[0:4]}-{rxtime[4:6]}-{rxtime[6:8]}T"
-                f"{rxtime[8:10]}:{rxtime[10:12]}:{rxtime[12:14]}.000Z")
+    if _is_rxtime_shape(rxtime):
+        ts = _rxtime_to_utc_z(rxtime)
+        return (ts, "rxtime") if ts is not None else (None, None)
     epoch = _finite(msg.get("timestamp"))
     if epoch is not None:
-        return _epoch_s_to_utc_z(epoch)
+        ts = _epoch_s_to_utc_z(epoch)
+        return (ts, "timestamp") if ts is not None else (None, None)
     epoch = _finite(now_epoch_s)
     if epoch is not None:
-        return _epoch_s_to_utc_z(epoch)
-    return None
+        ts = _epoch_s_to_utc_z(epoch)
+        return (ts, "caller") if ts is not None else (None, None)
+    return None, None
 
 
-def _native_features(msg, mmsi, receiver_id, position, transceiver_class=None):
+# What `_static_receipt` found under `static_rxtime`.
+STATIC_ABSENT = "absent"
+STATIC_USABLE = "usable"
+STATIC_UNUSABLE = "unusable"
+
+
+def _static_receipt(msg, event_channel):
+    """The merged static data's receipt time: (state, UTC-Z time or None).
+
+    The key missing or `None` is STATIC_ABSENT: nothing says a merge took
+    place. Otherwise it is STATIC_USABLE only when every statement it needs
+    holds, and STATIC_UNUSABLE when any fails:
+
+    - it has AIS-catcher's `rxtime` shape and parses as a calendar moment;
+    - the position report was dated by its own `rxtime`, so the two times
+      come from one clock channel and can be subtracted;
+    - it is no later than the report's `rxtime`: a static claim never rides
+      on a report received before it was heard.
+    """
+    value = msg.get(STATIC_RXTIME_KEY)
+    if value is None:
+        return STATIC_ABSENT, None
+    if not _is_rxtime_shape(value) or event_channel != "rxtime":
+        return STATIC_UNUSABLE, None
+    ts = _rxtime_to_utc_z(value)
+    if ts is None or value > msg.get("rxtime"):
+        # Both are fourteen-digit UTC strings of one shape, so their text
+        # order is their time order.
+        return STATIC_UNUSABLE, None
+    return STATIC_USABLE, ts
+
+
+def _native_features(msg, mmsi, receiver_id, position, transceiver_class=None,
+                     static_state=STATIC_ABSENT, static_rx_ts=None):
     """Everything AIS asserts, under explicitly named native keys."""
     features = {
         "ais_mmsi": mmsi,
@@ -384,14 +481,108 @@ def _native_features(msg, mmsi, receiver_id, position, transceiver_class=None):
         # Uncalibrated, receiver-relative. Never power_dbm (contract 7.4).
         features["ais_signal_power_db"] = power
 
+    features.update(_static_features(msg, static_state, static_rx_ts))
+    return features
+
+
+def _int(value):
+    """An integer that is not a boolean, or None."""
+    if isinstance(value, bool) or not isinstance(value, int):
+        return None
+    return value
+
+
+def _in_range(value, low, high):
+    """`value` when it is an integer within [low, high], else None."""
+    value = _int(value)
+    return value if value is not None and low <= value <= high else None
+
+
+def _dimensions(msg):
+    """The four declared dimensions, all or none.
+
+    They are distances from the vessel's declared position reference point
+    and mean something only together. None of the four rides when any is
+    missing, not an integer, or outside its field; when bow and port are
+    both 0, which declares no reference point (all four 0, not available,
+    is a case of it); or when bow plus stern or port plus starboard is 0,
+    since a hull of zero length or zero beam declares no dimensions.
+    Otherwise all four ride as declared, zeros included.
+    """
+    bow = _in_range(msg.get("to_bow"), 0, TO_BOW_STERN_MAX_M)
+    stern = _in_range(msg.get("to_stern"), 0, TO_BOW_STERN_MAX_M)
+    port = _in_range(msg.get("to_port"), 0, TO_PORT_STARBOARD_MAX_M)
+    starboard = _in_range(msg.get("to_starboard"), 0, TO_PORT_STARBOARD_MAX_M)
+    if bow is None or stern is None or port is None or starboard is None:
+        return {}
+    if bow == 0 and port == 0:
+        return {}
+    if bow + stern == 0 or port + starboard == 0:
+        return {}
+    return {
+        "ais_to_bow_m": bow,
+        "ais_to_stern_m": stern,
+        "ais_to_port_m": port,
+        "ais_to_starboard_m": starboard,
+    }
+
+
+def _eta(msg):
+    """The declared ETA as two pairs, each all or none.
+
+    Month with day, hour with minute. A part outside its range, its
+    not-available value included (month 0, day 0, hour 24, minute 60), drops
+    its pair. No year is declared, so none is added, and no calendar check
+    is made across the parts.
+    """
+    features = {}
+    month = _in_range(msg.get("month"), 1, 12)
+    day = _in_range(msg.get("day"), 1, 31)
+    if month is not None and day is not None:
+        features["ais_eta_utc_month"] = month
+        features["ais_eta_utc_day"] = day
+    hour = _in_range(msg.get("hour"), 0, 23)
+    minute = _in_range(msg.get("minute"), 0, 59)
+    if hour is not None and minute is not None:
+        features["ais_eta_utc_hour"] = hour
+        features["ais_eta_utc_minute"] = minute
+    return features
+
+
+def _static_features(msg, static_state, static_rx_ts):
+    """The static and voyage fields a merging step placed in the report.
+
+    The name, call sign and ship type ride as they always have, except on a
+    report whose `static_rxtime` is present and unusable. The other fields
+    ride only with a usable `static_rxtime`, and `ais_static_rx_ts` rides
+    whenever any static field rides with one.
+    """
+    if static_state == STATIC_UNUSABLE:
+        return {}
+    features = {}
     for key, field in (("shipname", "ais_shipname"), ("callsign", "ais_callsign")):
         text = _clean_text(msg.get(key))
         if text:
             features[field] = text
-    shiptype = msg.get("shiptype")
-    if isinstance(shiptype, int) and not isinstance(shiptype, bool) and shiptype > 0:
+    shiptype = _in_range(msg.get("shiptype"), 1, SHIPTYPE_MAX)
+    if shiptype is not None:
         features["ais_shiptype_code"] = shiptype
+    if static_state != STATIC_USABLE:
+        return features
 
+    imo = _in_range(msg.get("imo"), IMO_MIN, IMO_MAX)
+    if imo is not None:
+        features["ais_imo"] = imo
+    features.update(_dimensions(msg))
+    draught = _finite(msg.get("draught"))
+    if draught is not None and 0.0 < draught <= DRAUGHT_MAX_M:
+        features["ais_draught_m"] = draught
+    destination = _clean_text(msg.get("destination"))
+    if destination:
+        features["ais_destination"] = destination
+    features.update(_eta(msg))
+    if features:
+        features["ais_static_rx_ts"] = static_rx_ts
     return features
 
 
@@ -408,7 +599,10 @@ def translate_message(
     """Translate one decoded AIS message into a ZMeta OBSERVATION_EVENT.
 
     Args:
-        msg: one decoded AIS message dict (AIS-catcher JSON shape).
+        msg: one decoded AIS message dict (AIS-catcher JSON shape). A
+            position report may carry merged static and voyage fields with
+            their receipt time under ``static_rxtime``; a bad receipt time
+            drops the merged fields, never the report.
         platform_id: the deployment's platform identifier.
         now_epoch_s: fallback reception time when the message carries none.
         producer: must satisfy producer-authority policy; the reference
@@ -449,9 +643,10 @@ def translate_message(
     if mmsi is None:
         return None
 
-    event_ts = _event_ts(msg, now_epoch_s)
+    event_ts, event_channel = _event_ts_and_channel(msg, now_epoch_s)
     if event_ts is None:
         return None
+    static_state, static_rx_ts = _static_receipt(msg, event_channel)
 
     position = _position(msg)
     if msg_type is None and position is None:
@@ -467,7 +662,8 @@ def translate_message(
     # branch, byte-for-byte what it always was.
     needs_1_1_0 = geo is not None
 
-    features = _native_features(msg, mmsi, receiver_id, position, transceiver_class)
+    features = _native_features(msg, mmsi, receiver_id, position, transceiver_class,
+                                static_state, static_rx_ts)
     if needs_1_1_0:
         # The locked v1.0 kernel's NETWORK ObservationPayload imposes no
         # feature vocabulary of its own, but v1.1.0's does, and requires
