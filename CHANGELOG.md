@@ -2,6 +2,28 @@
 
 ## [Unreleased]
 
+- 2026-11-25 — **The AIS ingress adapter drops a merged name, call sign or
+  ship type that comes with no receipt time** (`adapters/ingress/ais/`;
+  Class C, adapter runtime behaviour; adapter version 1.3.0). **For the
+  cut: a shipped behaviour and a pinned test change.** Until now a
+  position report with no `static_rxtime` carried a name, call sign and
+  ship type as they came, with nothing on the event dating them. On types
+  1, 2, 3, 18 and 27, and on a record with no message type, none of the
+  three is the report's own, so each was a merged claim of unknown age.
+  The adapter now drops them there. A message 19 carries its name and
+  ship type of its own, so those two still ride on it with no receipt
+  time, and a call sign does not. With a usable `static_rxtime` all three
+  ride as before, with `ais_static_rx_ts`; with an unusable one nothing
+  static rides, as before. On the output, a name, call sign or ship type
+  without `ais_static_rx_ts` is therefore a message 19's own field. The
+  fail-safe direction: the adapter drops a claim it cannot date and never
+  invents an age. Item M5 of the AIS static ruling of 2026-11-18 as
+  adopted on 2026-11-24, built on the maintainer's answer of 2026-11-25.
+  The tests that pinned the old behaviour (the full payload of a
+  positionless type 1 message, the padding and ship type cases, the
+  absent receipt time) now pin the new one, with a control beside each
+  drop; the conformance vectors are unchanged, since the AIS harness
+  vector carries a usable `static_rxtime`.
 - 2026-11-25 — **The compact mapping's Profile L size tips no longer list
   `payload.data_ref` or `payload.data_refs` as STATE_EVENT fields to drop**
   (`spec/compact-binary-mapping.md`; Docs/advisory, no validation

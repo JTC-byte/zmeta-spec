@@ -227,7 +227,9 @@ class TestNoLaundering:
         assert translate()["payload"]["modality"] == "NETWORK"
 
     def test_declared_codes_stay_codes_and_never_become_classifications(self):
-        payload = translate()["payload"]
+        # A message 19 carries its ship type of its own, so it rides with no
+        # receipt time (on a type 1 it would be a merged claim of unknown age).
+        payload = translate(type=19)["payload"]
         assert payload["features"]["ais_nav_status_code"] == 0
         assert payload["features"]["ais_shiptype_code"] == 70
         assert "class" not in payload
@@ -249,12 +251,16 @@ class TestNoLaundering:
 
 class TestTextAndTiming:
     def test_ais_text_padding_is_not_content(self):
-        features = translate()["payload"]["features"]
+        # Merged fields ride only with their receipt time (adapter 1.3.0).
+        features = translate(static_rxtime="20260731115900")["payload"]["features"]
         assert features["ais_shipname"] == "ZMETA SHIP"
         assert features["ais_callsign"] == "Q0XX"
 
     def test_an_all_padding_name_yields_no_name(self):
-        assert "ais_shipname" not in translate(shipname="@@@@@@@@")["payload"]["features"]
+        control = translate(static_rxtime="20260731115900")["payload"]["features"]
+        assert control["ais_shipname"] == "ZMETA SHIP"
+        padded = translate(shipname="@@@@@@@@", static_rxtime="20260731115900")["payload"]["features"]
+        assert "ais_shipname" not in padded
 
     def test_reception_time_comes_from_the_decoder(self):
         assert translate()["event"]["ts"].startswith("2026-07-31T12:00:00")
@@ -345,9 +351,12 @@ class TestVersionStampAndProtocol:
         VALIDATOR_1_1_0.validate(event)
 
     def test_a_positionless_message_is_byte_stable_v1_0_output(self):
-        """No position touches no v1.1.0-only vocabulary, so this is exactly
-        the payload the adapter has always produced for a positionless
-        message: no `geo`, no `protocol`, `geo_status` UNAVAILABLE."""
+        """No position touches no v1.1.0-only vocabulary, so this is the
+        payload the adapter has always produced for a positionless message:
+        no `geo`, no `protocol`, `geo_status` UNAVAILABLE. Since adapter
+        1.3.0 the name, call sign and ship type that this type 1 message
+        carries with no receipt time are dropped (merged claims of unknown
+        age), so they are no longer in it."""
         event = translate(lat=91.0, lon=181.0)
         assert event["zmeta_version"] == "1.0"
         assert event["source"] == {
@@ -370,9 +379,6 @@ class TestVersionStampAndProtocol:
                 "ais_position_accuracy_high": True,
                 "ais_second_of_minute": 42,
                 "ais_signal_power_db": -31.2,
-                "ais_shipname": "ZMETA SHIP",
-                "ais_callsign": "Q0XX",
-                "ais_shiptype_code": 70,
             },
             "timing_quality": coerce_timing_quality(None, event_ts=event["event"]["ts"]),
             "quality": {"geo_status": "UNAVAILABLE"},

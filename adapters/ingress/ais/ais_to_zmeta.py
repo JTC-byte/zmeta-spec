@@ -106,9 +106,10 @@ calendar moment, no later than the report's own `rxtime`, on a report dated
 by its own `rxtime`, so that both times come from one clock channel. A
 `static_rxtime` that is present and fails any of these is a merge of unknown
 age, and no merged field rides on that event, the name, call sign and ship
-type included. With no `static_rxtime` at all, the name, call sign and ship
-type ride as they always have, with no receipt time: whether that changes is
-the maintainer's question, not this adapter's.
+type included. With no `static_rxtime` at all, a name, call sign or ship type
+rides only where the report carries that field of its own (message 19: the
+name and the ship type). On every other report it would be a merged claim of
+unknown age, so it is dropped (the maintainer's answer of 2026-11-25).
 
 None of these becomes an identity or a classification either. They are the
 vessel's declared claims, the most hand-entered part of AIS, carried natively.
@@ -120,7 +121,7 @@ from datetime import datetime
 
 from adapters.ingress.time_utils import coerce_timing_quality, epoch_ms_to_utc_z
 
-ADAPTER_VERSION = "1.2.0"
+ADAPTER_VERSION = "1.3.0"
 DEFAULT_PRODUCER = "rf-sensor-ais-01"
 
 # AIS marine band. Carried natively as context, never as an RF measurement.
@@ -138,6 +139,12 @@ POSITION_REPORT_TYPES = frozenset({1, 2, 3, 18, 19, 27})
 # it, because it is the merging step's record of when it heard the static
 # message. Its form is AIS-catcher's own `rxtime`, YYYYMMDDHHMMSS in UTC.
 STATIC_RXTIME_KEY = "static_rxtime"
+# The static fields a position report carries of its own (ITU-R M.1371).
+# Message 19, the extended Class B report, carries the vessel's name and ship
+# type. No other position report type carries a name, a call sign or a ship
+# type, so on those, and on a record with no message type, such a field can
+# only have been merged in.
+OWN_STATIC_INPUTS = {19: frozenset({"shipname", "shiptype"})}
 # Field bounds for the merged static and voyage data (ITU-R M.1371 message 5;
 # message 24 part B carries the same dimension fields). The IMO field holds
 # official flag-state numbers above seven digits, which are not IMO numbers.
@@ -552,19 +559,27 @@ def _eta(msg):
 def _static_features(msg, static_state, static_rx_ts):
     """The static and voyage fields a merging step placed in the report.
 
-    The name, call sign and ship type ride as they always have, except on a
-    report whose `static_rxtime` is present and unusable. The other fields
-    ride only with a usable `static_rxtime`, and `ais_static_rx_ts` rides
-    whenever any static field rides with one.
+    The name, call sign and ship type ride with a usable `static_rxtime`.
+    With none, each rides only where the report carries it of its own
+    (`OWN_STATIC_INPUTS`): elsewhere it is a merged claim of unknown age and
+    is dropped. With an unusable `static_rxtime` nothing rides. The other
+    fields ride only with a usable `static_rxtime`, and `ais_static_rx_ts`
+    rides whenever any static field rides with one.
     """
     if static_state == STATIC_UNUSABLE:
         return {}
+    if static_state == STATIC_USABLE:
+        allowed = {"shipname", "callsign", "shiptype"}
+    else:
+        allowed = OWN_STATIC_INPUTS.get(msg.get("type"), frozenset())
     features = {}
     for key, field in (("shipname", "ais_shipname"), ("callsign", "ais_callsign")):
+        if key not in allowed:
+            continue
         text = _clean_text(msg.get(key))
         if text:
             features[field] = text
-    shiptype = _in_range(msg.get("shiptype"), 1, SHIPTYPE_MAX)
+    shiptype = _in_range(msg.get("shiptype"), 1, SHIPTYPE_MAX) if "shiptype" in allowed else None
     if shiptype is not None:
         features["ais_shiptype_code"] = shiptype
     if static_state != STATIC_USABLE:
