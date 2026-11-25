@@ -17,8 +17,9 @@ and a re-import of the record is never equal to the event (semantics contract
   - Where the event states a value an item cannot carry, the event is refused
     with a reason the caller can count, and nothing is clamped. Where the
     rules leave an item out (a course without a speed, an ellipse that is not
-    1_SIGMA, an ellipse at a pole), and where the format has no item for a
-    member, the loss is named in the loss register.
+    1_SIGMA, an ellipse at a pole, an ellipse large against its distance from
+    the Earth's axis), and where the format has no item for a member, the loss
+    is named in the loss register.
 
 The encoder is self-contained: the standard library's `struct` and integer
 arithmetic. The timestamp parse is the CoT egress adapter's own, so the egress
@@ -116,6 +117,15 @@ _ALTITUDE_COUNT_MIN = -240
 _ALTITUDE_COUNT_MAX = 24000
 # I062/500 APW: unsigned; the maximum means that value or above (p. 126).
 _APW_COUNT_MAX = 2**16 - 1
+# The constant of the region where I062/500 is left out: no accuracy is written
+# when A * A * tan|lat| >= N * B / _APW_REGION_K (A the larger semi-axis, B the
+# smaller, N the prime vertical radius). Outside it the converted north and
+# east deviations, before rounding, are within 1 percent of the spread of the
+# positions' latitude and longitude under the adapter's reading of a 1_SIGMA
+# ellipse as a normal error in the tangent plane; measured for the lane's
+# ruling and adoption of 2026-11-24b and 2026-11-25, and re-measured by the
+# build on 2026-11-25 (README, Accuracy).
+_APW_REGION_K = 8.0
 
 # The WGS-84 ellipsoid.
 _WGS84_A = 6378137.0
@@ -221,12 +231,15 @@ ASTERIX_EGRESS_LOSS_NOTES = {
     ),
     "geo_uncertainty": (
         "I062/500 carries APW alone: the north and east standard deviations "
-        "of a 1_SIGMA ellipse, in degrees, each rounded up, so away from the "
-        "poles neither axis is stated smaller than the source's. Close to a "
-        "pole, within a few times the ellipse's semi-major axis of it, the "
-        "linear conversion can state the latitude deviation smaller than the "
-        "spread of the ellipse's positions, and the longitude deviation as "
-        "zero for an ellipse along the meridian through the pole. The "
+        "of a 1_SIGMA ellipse, in degrees, each rounded up, so neither "
+        "component is stated smaller than the source's north or east "
+        "deviation converted in this way; none for an ellipse with extent "
+        "where the larger semi-axis squared times the tangent of the absolute "
+        "latitude is at least one eighth of the prime vertical radius times "
+        "the smaller semi-axis: there the converted values and the spread of "
+        "the positions' coordinates can part by more than 1 percent under the "
+        "adapter's tangent-plane reading; a record without the item states no "
+        "accuracy, not an exact position. The "
         "orientation and the cross-correlation are lost, so a receiver reads "
         "an ellipse aligned with north and east, which along an oblique "
         "major axis is up to sqrt(2) smaller than the source's deviation in "
@@ -625,6 +638,13 @@ def _accuracy_counts(geo):
     accuracy as a standard deviation (pp. 125 to 128). The north and east
     standard deviations are the ellipse's exact marginals, converted to
     degrees with the WGS-84 radii of curvature at the target's latitude.
+    No item is written at a pole, nor for an ellipse with extent where the
+    larger semi-axis A and the smaller B meet A² · tan|lat| ≥ N · B / 8, N
+    the prime vertical radius, whatever the orientation: there the converted
+    values and the spread of the positions' latitude and longitude can part
+    by more than 1 percent under the adapter's tangent-plane reading of the
+    ellipse. An ellipse with one zero semi-axis is always in that case; the
+    zero ellipse off a pole writes (0, 0).
     """
     ellipse = geo.get("error_ellipse_m")
     if ellipse is None:
@@ -656,6 +676,18 @@ def _accuracy_counts(geo):
     w = 1.0 - _WGS84_E2 * math.sin(phi) ** 2
     meridional = _WGS84_A * (1.0 - _WGS84_E2) / (w * math.sqrt(w))
     prime_vertical = _WGS84_A / math.sqrt(w)
+    # The region where the item is left out: K · A · |sin φ| ≥ (B / A) · N · cos φ,
+    # which is A² · tan|φ| ≥ N · B / K. The form is kept as written: no A ** 2,
+    # which raises OverflowError for a large float where the product saturates
+    # to infinity; no division by B, which is zero for a line; no tangent; and
+    # >=, so that a line at the equator is left out. At latitude 0 a product that
+    # overflows is infinity times zero, a NaN, so the comparison is False and the
+    # item is written, which is right because latitude and longitude are linear
+    # there to second order; written as not (left < right) it would flip.
+    major = max(a, b)
+    minor = min(a, b)
+    if major > 0.0 and _APW_REGION_K * major * abs(math.sin(phi)) >= (minor / major) * prime_vertical * math.cos(phi):
+        return None, None
     lat_deviation = math.degrees(sigma_north / meridional)
     lon_deviation = math.degrees(sigma_east / (prime_vertical * math.cos(phi)))
     return (_apw_count(lat_deviation), _apw_count(lon_deviation)), None
@@ -703,7 +735,9 @@ def zmeta_state_to_asterix_cat062(
         I062/010, I062/070, I062/105, I062/040 and I062/080 always; I062/015
         when declared; I062/185 when the event carries both a course and a
         speed; I062/130 when the geo is 3-D; I062/500 when the ellipse is
-        1_SIGMA and the latitude is not a pole. None, with the reason, for an
+        1_SIGMA, the latitude is not a pole, and the ellipse is small against
+        its distance from the Earth's axis (`_accuracy_counts`). None, with
+        the reason, for an
         event that is not a track state, a configuration or argument the
         adapter cannot run, a risk record the gate refuses, a stated sync
         state of HOLDOVER or UNSYNCED that the configuration does not allow,

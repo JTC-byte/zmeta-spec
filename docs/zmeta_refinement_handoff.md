@@ -554,7 +554,21 @@ allowance says, so that the adapter exports on an event's own timing
 quality only from the member the gateway's reader takes. The same branch
 keeps the adapter's omission of I062/500 at a pole, with the reason in its
 README, qualifies the README's accuracy statement near a pole, and books a
-rule for positions near a pole as its own change, open.
+rule for positions near a pole as its own change, built on 2026-11-25 by the
+branch below.
+
+The branch `wave/asterix-near-pole-2026-11` (2026-11-25) has the adapter
+leave I062/500 out when the ellipse's larger semi-axis A and smaller B meet
+A > 0 and A² · tan|lat| ≥ N · B / 8, N the prime vertical radius, whatever
+the orientation: there the converted deviations and the spread of the
+positions' latitude and longitude can part by more than 1 percent under the
+adapter's tangent-plane reading of a `1_SIGMA` ellipse, which the README
+names as the adapter's reading. Records of such events lose the item and
+are otherwise unchanged. No refusal reason is added, and `ADAPTER_VERSION`
+stays 1.0.0. Open for the maintainer: what a direction from true north
+means at exactly 90 degrees, and what surface, mapping and distribution a
+`1_SIGMA` ellipse stands for; an answer can move the constant or remove
+the region away from a pole. Not manifest-listed.
 
 The branch `wave/precut-hash-note-2026-11` (2026-11-14) is a records
 correction. The gateway documents branch edited `policy/README.md`, and the

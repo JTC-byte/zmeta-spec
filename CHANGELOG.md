@@ -2,6 +2,35 @@
 
 ## [Unreleased]
 
+- 2026-11-25 — **The ASTERIX CAT062 egress leaves I062/500 out for an
+  ellipse large against its distance from the Earth's axis**
+  (`adapters/egress/asterix/`; Class C, adapter runtime behaviour). The
+  near-pole rule booked on 2026-11-18, as ruled on 2026-11-24 and adopted
+  after its refutation on 2026-11-25. With A the larger semi-axis, B the
+  smaller, φ the latitude and N the prime vertical radius,
+  `_accuracy_counts` returns no item when A > 0 and
+  `8.0 * A * abs(sin φ) >= (B / A) * N * cos φ`, that is when
+  A² · tan|φ| ≥ N · B / 8, whatever the orientation, after the checks it
+  already made (the pole test included). There the converted north and
+  east deviations and the spread of the positions' latitude and longitude
+  can part by more than 1 percent under the adapter's reading of a
+  `1_SIGMA` ellipse as a normal error in the tangent plane, which the
+  README now names as the adapter's reading and not a rule of the
+  contract. Outside the region the record is unchanged. Records of some
+  events change by one item fewer: an ellipse that reaches toward a pole
+  (a 30 m by 10 m ellipse within 720 m of it), an ellipse long against
+  the distance to the axis (5 km by 50 m from 57.97 degrees north or
+  south, at any orientation), an ellipse with one zero semi-axis
+  at any latitude, and a very large ellipse at middle latitudes (a
+  1,000 km circle at 45 degrees); such a record is the record of the same
+  event with no ellipse. The zero ellipse off a pole still writes (0, 0).
+  The README's Accuracy paragraph, its items table, its loss register row
+  and its libasterix sentence, and the module's loss note and docstrings,
+  say so; the README's statement that neither component is below the
+  source's converted deviation now carries a tolerance of 1 percent under
+  that reading, measured on 2026-11-25. No refusal reason, schema, policy,
+  contract, conformance or manifest-listed file changes, and
+  `ADAPTER_VERSION` stays 1.0.0.
 - 2026-11-24 — **The AIS ingress adapter carries merged static and voyage
   data with its receipt time** (`adapters/ingress/ais/`, adapter 1.2.0;
   `conformance/adapter-harness/must-pass.jsonl`). Item M1 of the AIS

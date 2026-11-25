@@ -2,7 +2,9 @@
 
 ## Current Resume Note
 
-- Last updated: 2026-11-24 (the AIS ingress adapter carries merged static
+- Last updated: 2026-11-25 (the ASTERIX CAT062 egress leaves I062/500 out
+  for an ellipse large against its distance from the Earth's axis;
+  2026-11-24: the AIS ingress adapter carries merged static
   and voyage data with its receipt time; AIS fixtures carry a made-up
   vessel name and call sign; doctrine cycle F12; two validation commands at the declared
   profile; five more guidance entries' gateway citations moved onto their
@@ -77,6 +79,45 @@
   carried-list records pass; heading_deg defined; records pass after 7.6;
   2026-10-02: the reference gateway keeps a bounded event index;
   2026-10-01: the reference gateway holds a command's `task_id` for its whole validity)
+- **2026-11-25 (the ASTERIX CAT062 egress leaves I062/500 out for an
+  ellipse large against its distance from the Earth's axis).** The
+  near-pole rule booked on 2026-11-18, built on
+  `wave/asterix-near-pole-2026-11` from the lane's ruling of 2026-11-24
+  and its adoption of 2026-11-25 after a refutation (0 blocking, 6
+  corrections). Class C: adapter translation behaviour, within contract
+  21.2, which names no surface or distribution for the ellipse. The rule
+  is one comparison on the two semi-axes and the latitude, with no
+  orientation, so nothing in it rests on a direction from true north close
+  to a pole: no I062/500 when A > 0 and
+  `8.0 * A * abs(sin φ) >= (B / A) * N * cos φ`, after every check the
+  function already made. The form avoids `A ** 2` (OverflowError for a
+  large float) and a division by B (zero for a line); at latitude 0 a
+  product that overflows meets `inf * 0.0`, a NaN, and the comparison
+  writes the item, which a test pins. The README names the adapter's
+  reading of a `1_SIGMA` ellipse as a normal error in the tangent plane,
+  and the tolerance of 1 percent as conditional on it (a Laplace error of
+  the same covariance gives 1.17 percent in latitude at the edge). Every
+  number in the README and CHANGELOG was re-measured on 2026-11-25 from
+  copies of the ruling's and the refutation's scripts, with their own
+  controls (10 of 10 and 7 of 7 clean checks pass and their faulted
+  checks fail), and the edges by bisection on the branch's own module.
+  Tests: 58 rows of the region (the ruling's N1 to N10, the refutation's
+  P1, P3 and P4, N8's null-member row), N11's record equality, the NaN
+  path's pin, and the moved pins of the extreme-values test, the
+  saturation test and the cross-check's `big` case, which now uses a
+  100 km circle with the same bytes. Against develop's module the new
+  test file fails 29 tests (27 region rows, the extreme-values test and
+  N11), and against the branch's it passes. The libasterix cross-check
+  was not run (no `ASTERIX_SITE` on this workstation), and the README
+  says so. A mutant battery, 27 mutants with develop's module as M00, an
+  unmutated control and an equivalent form, runs under the heavy-run lock;
+  its results go with the branch's hand-back. Open for the maintainer,
+  named in the lane's questions: what a direction from true north means
+  at exactly 90 degrees, and what surface, mapping and distribution a
+  `1_SIGMA` ellipse stands for, whose answer can move the constant or
+  remove the region away from a pole. `ADAPTER_VERSION` stays 1.0.0; no
+  refusal reason, schema, policy, contract, conformance or
+  manifest-listed file changes.
 - **2026-11-24 (the AIS ingress adapter carries merged static and voyage
   data with its receipt time).** Maintainer item M1 of the AIS static
   ruling of 2026-11-18, as adopted on 2026-11-24 after its refutation,
