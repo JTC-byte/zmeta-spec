@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+- 2026-11-25 — **The quickstart's Docker steps say where the container
+  forwards and repeat the service's install** (Docs/advisory; the week's
+  documentation audit, findings A-02, A-03, N-1 and N-2 after their
+  refutation). `gateway/docker-compose.yml` installs the requirements only
+  inside its service `command`, so the quickstart's
+  `docker compose run --rm gateway python /app/gateway/src/gateway.py
+  --profile L` replaced the install and ran on an image without `jsonschema`
+  or `pyyaml`, published no port, and named no directory. The profile block
+  now sits under "Switch profiles", where it was before v1.0.2, and gives
+  one command from `gateway/` that repeats the install and publishes UDP
+  5555 with `--service-ports`. The quickstart and `gateway/README.md` now
+  say that this Compose file forwards to `127.0.0.1:5556` inside the
+  container, its own loopback, so a receiver on the host receives nothing,
+  and point to the direct run or to `deploy/gateway/docker-compose.yml`,
+  which forwards to `host.docker.internal`. The quickstart's policy list
+  points to `policy/README.md` for every policy file. The Compose file
+  itself is unchanged; no container was run for this change.
+
 - 2026-11-25 — **Three entry documents corrected against the tools and
   the tags** (Docs/advisory; the week's documentation audit, findings
   A-01, A-04 and A-05 after their refutation). `RELEASE_CHECKLIST.md`
