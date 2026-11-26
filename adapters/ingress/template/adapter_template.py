@@ -34,7 +34,7 @@ def translate(input_obj, schema_id):
 def validate(zmeta_event):
     """
     Validate against the ZMeta schema.
-    Return (\"pass\"|\"warn\"|\"fail\", violations)
+    Return (\"pass\"|\"fail\", violations)
     """
     validator = _load_schema_validator()
     errors = sorted(validator.iter_errors(zmeta_event), key=lambda e: e.path)
@@ -82,12 +82,31 @@ def emit_schema_violation(original_event_id, source_platform_id, producer, detai
 
 def load_mapping_pack(schema_id):
     """
-    Placeholder for loading a mapping pack from adapters/mapping-packs/.
+    Load the mapping.yaml of the pack whose pack.json declares schema_id.
+
+    A pack lives at adapters/mapping-packs/<pack_slug>/, and its pack.json
+    carries schema_id and pack_slug (adapters/mapping-packs/README.md). The
+    colon-separated schema_id never appears on the filesystem, so the pack
+    is found through pack.json, never by building a path from the id.
+    Return None when no pack declares schema_id, when the matching
+    pack.json names a pack_slug other than its own directory, or when that
+    pack has no mapping.yaml.
     """
-    path = MAPPING_PACKS_DIR / f"{schema_id}.yaml"
-    if not path.is_file():
-        return None
-    return yaml.safe_load(path.read_text(encoding="utf-8"))
+    for manifest in sorted(MAPPING_PACKS_DIR.glob("*/pack.json")):
+        try:
+            pack = json.loads(manifest.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(pack, dict) or pack.get("schema_id") != schema_id:
+            continue
+        pack_dir = manifest.parent
+        if pack.get("pack_slug") != pack_dir.name:
+            return None
+        mapping = pack_dir / "mapping.yaml"
+        if not mapping.is_file():
+            return None
+        return yaml.safe_load(mapping.read_text(encoding="utf-8"))
+    return None
 
 
 def _load_schema_validator():

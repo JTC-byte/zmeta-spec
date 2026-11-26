@@ -2,9 +2,11 @@
 
 ## Current Resume Note
 
-- Last updated: 2026-11-26 (the SAPIENT ingress and mapping-pack documents
-  corrected against the adapter, and the pack's expected events
-  regenerated; 2026-11-25: the AIS ingress adapter drops a merged name,
+- Last updated: 2026-11-26 (the ingress template's pack loader finds a
+  pack through its `pack.json`, and three small documentation corrections;
+  the SAPIENT ingress and mapping-pack documents corrected against the
+  adapter, and the pack's expected events regenerated; 2026-11-25: the AIS
+  ingress adapter drops a merged name,
   call sign or ship type that comes with no receipt time; six more adapter
   READMEs corrected against their code; five adapter READMEs and two code
   comments corrected against their code; the quickstart's Docker steps say
@@ -89,6 +91,20 @@
   carried-list records pass; heading_deg defined; records pass after 7.6;
   2026-10-02: the reference gateway keeps a bounded event index;
   2026-10-01: the reference gateway holds a command's `task_id` for its whole validity)
+- **2026-11-26 (the ingress template's pack loader finds a pack through
+  its `pack.json`, and three small documentation corrections).** Branch
+  `wave/audit-leftovers-2026-11`, from the week's documentation audit
+  (sessions zmeta-11-audit and zmeta-12-audit): B4-05, B4-06, N-f, and
+  question Q-B4-05, which the documents decide as option (a), resolving by
+  pack slug through `pack.json` (`adapters/mapping-packs/README.md`: the
+  colon-separated `schema_id` never appears on the filesystem). The new
+  `adapters/ingress/template/test_adapter_template.py` fails on develop's
+  loader (every shipped pack and a well-formed temporary pack resolve to
+  `None`: 4 failed, 4 passed) and passes on the branch (8 passed). N-f was
+  checked against the code and the existing test
+  `test_altitude_inside_risk_record_refused_even_under_override` before
+  the README line was changed. `gateway/tests/test_governed_doc_claims.py`,
+  which reads the bladeRF pack README, passes. Not manifest-listed.
 - **2026-11-26 (the SAPIENT ingress and mapping-pack documents corrected
   against the adapter, and the pack's expected events regenerated).**
   Branch `wave/audit-sapient-docs-2026-11`, Docs/advisory with test data

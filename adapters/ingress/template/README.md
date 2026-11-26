@@ -29,6 +29,12 @@ against `schema/zmeta-event-1.0.schema.json` (`adapters/AUTHORING.md` ladder
 step 2), and it is authoritative regardless of whether your adapter also
 carries a local `validate()`.
 
+The template's `load_mapping_pack(schema_id)` finds the pack under
+`adapters/mapping-packs/` whose `pack.json` declares that `schema_id`, and
+returns its parsed `mapping.yaml`. It returns `None` when no pack declares
+the id, when that `pack.json` names a `pack_slug` other than its own
+directory, or when the pack has no `mapping.yaml`.
+
 ### Required behavior
 
 - Emitted events must be schema-valid against
@@ -38,7 +44,9 @@ carries a local `validate()`.
   refused input is caller-side (the gateway, a wrapping ingest script, or the
   harness), matching every reviewed adapter: a `translate_*` entry point's own
   fail-closed `[]`/`None` return is what signals the refusal, and the caller
-  decides what diagnostic, if any, to build from it.
+  decides what diagnostic, if any, to build from it. The template's
+  `emit_schema_violation()` builds that diagnostic for such a caller; no
+  shipped adapter calls it from a `translate_*` entry point.
 - Must emit `lineage` only when real parent ZMeta event ids exist (for
   example, caller-supplied `based_on`). When lineage is emitted, set
   `lineage.transform = "translate:<schema_id>@<adapter_version>"`. Never

@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+- 2026-11-26 — **The ingress template's pack loader finds a pack through
+  its `pack.json`, and three small documentation corrections** (Runtime
+  in a teaching template, with a new test; Docs/advisory otherwise; the
+  week's documentation audit, items B4-05, B4-06, N-f and question
+  Q-B4-05 option (a)). `load_mapping_pack(schema_id)` in
+  `adapters/ingress/template/adapter_template.py` built
+  `mapping-packs/<schema_id>.yaml`, a path that never exists, and returned
+  `None` for every shipped pack; it now finds the pack whose `pack.json`
+  declares the `schema_id` and returns its `mapping.yaml`, or `None`. The
+  template's `validate()` docstring says it returns `pass` or `fail`, as
+  it does, and the template README names `emit_schema_violation()` and the
+  loader. The bladeRF mapping pack's "How to use" steps run 1 to 4 without
+  a paragraph between steps 3 and 4. The MAVLink mission-intent egress
+  README says an altitude field inside a `risk_adjudication` record copied
+  under `allow_flagged=True` also raises `ValueError`.
+
 - 2026-11-26 — **The SAPIENT ingress and mapping-pack documents
   corrected against the adapter, and the pack's expected events
   regenerated** (Docs/advisory with test data and one new test; the
