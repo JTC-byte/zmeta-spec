@@ -1,6 +1,22 @@
 # ZMeta Refinement Handoff Notes
 
-## CURRENT STATE (2026-10-27): v1.1.27 CUT FROM DEVELOP; NO GATEWAY FIX HELD ON A BRANCH
+## CURRENT STATE (2026-11-26): SIXTY MERGES ON DEVELOP SINCE v1.1.27, NOT RELEASED; THE v1.1.28 CUT IS THE MAINTAINER'S
+
+`develop` stands at 56847a8 on 2026-11-26, not released and not pushed. It
+carries 60 first-parent merges since v1.1.27
+(`git rev-list --first-parent --merges --count v1.1.27..56847a8`), after
+the publication record `fbe6ad4` that `main` carries, and is 29 commits
+ahead of `origin/develop` (913fbff). The kernel gate reads red only on the
+release manifest's stale pins (34 artifacts, with their groups and
+aggregates) in its two release stages, and `python -m pytest -q` fails only
+the five release-pin tests (3,096 passed). The contract hash has not moved
+since efe9b34 and moves from v1.1.27's at the next cut. The v1.1.28 cut, its
+tag, signature and release, and every push are the maintainer's. The case
+for the cut, re-read against 56847a8 on 2026-11-26, is a private session
+record (`local/v1.1.28_cut_case_2026-11-26.md`); pushes wait for the reset
+of 2026-12-01 and his word on a written case. The paragraphs below record
+each merge since v1.1.27 as it landed. The first records the v1.1.27 cut as
+it was written on 2026-10-27.
 
 `develop` is cut as v1.1.27 on 2026-10-27 on the maintainer's direction
 given in this repository's session, after the merge of
@@ -738,16 +754,108 @@ the same names after the pinned adapter.
 
 Open from that branch:
 
-- M5, the maintainer's: with no `static_rxtime`, the adapter still carries
-  a merged name, call sign and ship type with no receipt time, as v1.1.27
-  does, and its tests pin that. The README says so.
-- M2, the maintainer's: his confirmation that these names are reference
-  names in waiting, which this branch carries.
+- M5 is built: the branch `wave/ais-unaged-static-drop-2026-11` below drops
+  a merged name, call sign and ship type that come with no receipt time.
+- M2 is answered: on 2026-11-25 the maintainer confirmed these names as
+  reference names in waiting (his answer (a) to Q2).
 - The candidate `ais_length_m` and `ais_beam_m` for a declaration with no
   reference point (adoption B1) are not built; such a declaration carries no
   dimension keys.
 - The judgements the lane rules on before merging are in the branch's
   hand-back.
+
+The branch `wave/cbor2-place-naming-2026-11` (2026-11-24) has the gateway
+name the decoder when cbor2 refuses a datagram itself. The three
+`cbor2.loads` calls on the gateway's decode paths go through
+`cbor2_loads_naming_refusal` in `zmeta_decode_guard.py`, which raises a
+ValueError naming the cbor2 backend, the governing clause of
+`spec/compact-binary-mapping.md` and cbor2's own message. The datagram is
+still refused as `SCHEMA_INVALID`, and it is not `DECODE_AMBIGUOUS`. The
+requirement reads `cbor2>=6.1.2,<7`, in place of the bound of 2026-11-18.
+`gateway/src/gateway.py` stays at 3723 lines, so no guidance citation
+moves, and no changed file is manifest-listed.
+
+The branch `wave/guidance-gateway-citations-rest-2026-11` (2026-11-24)
+moves the 15 `gateway/src/gateway.py` references of five guidance entries
+(`EVENT_TYPE_NOT_ALLOWED_FOR_PROFILE`, `INVALID_GEO_FIELD`,
+`SCHEMA_INVALID`, `SCHEMA_VIOLATION_INVALID_REASON_CODE` and
+`TIMING_STATUS_UNSYNCED`) onto the text the guidance file's first version
+(b1dcb26) cited, the drift recorded here on 2026-11-18. Ten rows added to
+`gateway/tests/test_validation_guidance.py` fail on the old citations and
+pass on the moved ones. No code or manifest-listed file changes.
+
+The branch `wave/consumer-profile-docs-2026-11` (2026-11-24) records
+doctrine cycle F12, three OPEN tensions: no text says which profile a
+receiving consumer validates against (F12-01, also an occurrence of
+R1-11-14); the `profile` stamp selects a more tolerant rule set at L and
+nothing authenticates it (F12-02); and a static claim heard earlier rides
+on an observation (F12-03, beside F4-02). `tools/README.md` now validates
+the L-authored command examples at `--profile L`, and `README.md` says to
+validate one's own events at the profile they declare. The governed
+consumer-profile sentence, a `--profile` event mode in `tools/validate.py`
+and R1-11-14 touch profile projection and stay the maintainer's.
+
+The branch `wave/ais-fixture-made-up-values-2026-11` (2026-11-24) replaces
+a vessel name and call sign that appear to belong to a real vessel with
+`ZMETA SHIP` and `Q0XX`, in 16 places: the AIS ingress fixture, the SAPIENT
+egress test that reuses it, and four AIS conformance vectors. Each test and
+vector checks what it checked before. The maintainer answered on
+2026-11-25 to fix forward with a release-notes line (Q4 (b)); earlier
+releases and the repository's history keep the former values. The vectors
+are manifest-listed, so their pins read stale until the cut.
+
+The branch `wave/compact-mapping-state-data-ref-2026-11` (2026-11-25), on
+the maintainer's answer of that day (Q8 (a)), drops `payload.data_ref` and
+`payload.data_refs` from the Profile L size tips and from the
+STATE_EVENT/TRACK_STATE row of the payload budget table in
+`spec/compact-binary-mapping.md`, and says why: contract 7.7 prohibits raw
+artifact references in a STATE payload. No validation changes. The file is
+manifest-listed, so its pin reads stale until the cut.
+
+Four branches of the documentation audit of 2026-11-25 correct documents
+against the code, each finding kept by an Opus refutation, with no
+behaviour change. `wave/audit-docs-2026-11` counts the checksums-only
+releases v1.1.5 through v1.1.22 as eighteen in `RELEASE_CHECKLIST.md`,
+corrects what `CONTRIBUTING.md` says `tools/check_adapter.py` runs (a
+manifest-listed file), and gives `tools/README.md` an "Other Tools"
+section. `wave/audit-quickstart-2026-11` has the quickstart's Docker steps
+repeat the service's install and say that `gateway/docker-compose.yml`
+forwards to the container's own loopback.
+`wave/audit-adapter-readmes-2026-11` corrects five adapter READMEs and two
+code comments, and `wave/audit-adapter-readmes-b4-2026-11` six more and
+the MAVLink ingress README a second time, eleven distinct files in all. The
+signed `release/RELEASE_NOTES_v1.1.23.md:74` and
+`docs/zmeta_doctrine_review_log.md:2347` still read "Sixteen releases";
+whether an erratum corrects them at the cut is the maintainer's.
+
+Two more units of that audit merged on 2026-11-26.
+`wave/audit-sapient-docs-2026-11` corrects the SAPIENT ingress README and
+docstring and the `sapient-bsi-flex-335` mapping pack's README,
+`enums.yaml` and `mapping.yaml` against the adapter, with no behaviour
+change; the pack's `tests/expected.json` is regenerated from the adapter,
+and a new test compares the two. Its raw-provenance wording is option (a)
+of question Q-NEW2: a detection report's raw blocks ride on the
+observation, when one is emitted. Option (b), carrying them on an
+inference event too, is a runtime change and stays the maintainer's.
+`wave/audit-leftovers-2026-11` has the ingress template's
+`load_mapping_pack()` find a pack through its `pack.json` (it found none
+before), a change in a teaching template that no shipped adapter imports,
+with a new test that fails on the old loader; it also fixes the bladeRF
+pack's step order and names, in the MAVLink mission-intent egress README,
+the altitude refusal inside a copied `risk_adjudication` record. Neither
+changes a manifest-listed file.
+
+The branch `wave/ais-unaged-static-drop-2026-11` (2026-11-26) is item M5
+of the AIS static ruling, built on the maintainer's answer of 2026-11-25
+(Q3 (a)). The AIS ingress adapter (1.3.0) drops a merged name, call sign
+or ship type that comes with no receipt time, on types 1, 2, 3, 18 and 27
+and on a record with no message type, since none of the three is that
+report's own. A message 19 keeps its own name and ship type with no
+receipt time, and a call sign does not ride on it. With a usable
+`static_rxtime` all three ride as before, with `ais_static_rx_ts`. The
+tests that pinned the old behaviour now pin the new one, with a control
+beside each drop, and the conformance vectors are unchanged. What the
+step to 1.3.0 means is open as doctrine H1-01 and is the maintainer's.
 
 Open, in order of proximity:
 
@@ -845,8 +953,10 @@ Open, in order of proximity:
    working clone, `exp/last-seen-ts-7-6` among them; each was merged into
    `develop`, and the remote's branches were not touched. Merged refs made
    after that day are kept until he says otherwise. The local branch
-   `pr/8-review` (2026-08-11) is unmerged and is his to keep or delete
-   (finding N7 of the pre-cut range review of 2026-11-14).
+   `pr/8-review` (2026-08-11, finding N7 of the pre-cut range review of
+   2026-11-14) was bundled outside the repository on 2026-11-25 and
+   deleted on his answer (a) to Q1 of that day, with 50 merged branches
+   bundled and deleted beside it; the remote's branches were not touched.
 7. Items 5 through 10 of the 2026-10-12 state below (guidance gaps (a)
    through (af), the two gateway defects held then, the CoT `how` default,
    the `event_id` recorded twice) carry, items 7 and 8 as updated there:
@@ -879,9 +989,13 @@ Open, in order of proximity:
 The v1.1.27 publication was completed on 2026-10-27: the tag, the
 signatures, the push and the seventeen-asset release, verified as
 published (the worklog entry "v1.1.27 published" of that day). Next
-session: the re-pins as each consumer's session reports, and the next cut
-on the maintainer's word, after the two remaining field legs, with item 8's
-re-pin order in force.
+session: the re-pins as each consumer's session reports, and the v1.1.28
+cut on the maintainer's word, on the case re-read against 56847a8, after
+the two remaining field legs, with item 8's re-pin order in force. Of the
+three field legs he set before the cut on 2026-11-10, the second ran on
+2026-11-11. These records hold no run of the first (the TAK Protocol
+adapter against a TAK Server and a client) or of the third (a consumer
+running a `develop` gateway for a day), and no word of his releasing them.
 
 ## Previous state (2026-10-12): THIRTEEN MERGES ON DEVELOP SINCE v1.1.26 PLUS THIS RECORDS WAVE, NOT RELEASED; TWO GATEWAY FIXES HELD ON BRANCHES
 

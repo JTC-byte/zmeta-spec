@@ -2,6 +2,28 @@
 
 ## [Unreleased]
 
+- 2026-11-26 — **The handoff's current state names develop at 56847a8 and
+  the merges of 2026-11-24 to 2026-11-26** (`docs/zmeta_refinement_handoff.md`;
+  Docs/advisory). The CURRENT STATE heading read "2026-10-27: v1.1.27 CUT
+  FROM DEVELOP" while 60 first-parent merges stood on `develop`. It now
+  names 2026-11-26 and the 60 merges, and a new opening paragraph gives
+  develop's tip, its distance from `origin/develop`, the gate's red, and
+  that the v1.1.28 cut and every push are the maintainer's. Paragraphs are
+  added for the merges that had none: the cbor2 decoder naming, the
+  guidance citations moved for five entries, doctrine cycle F12, the AIS
+  fixtures' made-up values, the compact mapping's STATE size tips, the four
+  documentation-audit merges of 2026-11-25, the AIS adapter's drop of an
+  undated name, call sign and ship type, and the audit's SAPIENT and
+  leftovers units of 2026-11-26. Lines now false are brought up to date:
+  items M5 and M2 of the AIS static ruling, the `pr/8-review` branch, and
+  the closing paragraph's next steps, which keep the cut after the two
+  remaining field legs and say what the records hold of the three legs of
+  2026-11-10. The paragraph that
+  records the v1.1.27 cut stands as written; its count of sixteen
+  first-parent merges since v1.1.26 is right
+  (`git rev-list --first-parent --merges --count v1.1.26..v1.1.27`). No
+  validator, schema, policy, runtime or manifest-listed file changes.
+
 - 2026-11-26 — **The ingress template's pack loader finds a pack through
   its `pack.json`, and three small documentation corrections** (Runtime
   in a teaching template, with a new test; Docs/advisory otherwise; the

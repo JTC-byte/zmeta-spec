@@ -2,8 +2,10 @@
 
 ## Current Resume Note
 
-- Last updated: 2026-11-26 (the ingress template's pack loader finds a
-  pack through its `pack.json`, and three small documentation corrections;
+- Last updated: 2026-11-26 (the handoff's current state names develop at
+  56847a8 and the merges of 2026-11-24 to 2026-11-26; the ingress
+  template's pack loader finds a pack through its `pack.json`, and three
+  small documentation corrections;
   the SAPIENT ingress and mapping-pack documents corrected against the
   adapter, and the pack's expected events regenerated; 2026-11-25: the AIS
   ingress adapter drops a merged name,
@@ -91,6 +93,31 @@
   carried-list records pass; heading_deg defined; records pass after 7.6;
   2026-10-02: the reference gateway keeps a bounded event index;
   2026-10-01: the reference gateway holds a command's `task_id` for its whole validity)
+- **2026-11-26 (the handoff's current state names develop at 56847a8).**
+  Built on `wave/handoff-current-state-2026-11`, step 9 of the week's
+  documentation audit, after the v1.1.28 cut case was re-read against
+  56847a8; first written on d1055b5 and rebased onto 56847a8, the merges
+  of the audit's SAPIENT and leftovers units, with both records conflicts
+  kept, newer first. Only current-state text of
+  `docs/zmeta_refinement_handoff.md` changes: the heading, a new opening
+  paragraph, eight paragraphs for the merges of 2026-11-24 to 2026-11-26
+  that had none, and four passages made false by later answers (M5 and M2
+  of the AIS static ruling, the `pr/8-review` line in item 6, and the
+  closing paragraph, which keeps the cut after the two remaining field
+  legs). Measured for it at 56847a8:
+  `git rev-list --first-parent --merges --count v1.1.27..56847a8` = 60;
+  `git rev-list --count origin/develop..56847a8` = 29;
+  `python tools/validate_release_manifest.py` 63 FAIL lines, 34 of them
+  artifact pins; the contract hash unchanged since efe9b34. The line "sixteen
+  first-parent merges since v1.1.26" in the v1.1.27 cut paragraph was
+  checked with `git rev-list --first-parent --merges --count
+  v1.1.26..v1.1.27` = 16, and stands. Step 10, a prose read of
+  `docs/zmeta_change_governance.md` against the code, found no factual
+  drift to fix without changing process or meaning: every path and command
+  it names holds, and its three mismatches (the patch definition against
+  `spec/versioning.md:44`, the order of the release notes and the package
+  build, and where the tests live) are put to the maintainer as questions.
+  Gates on the branch: see the commit body.
 - **2026-11-26 (the ingress template's pack loader finds a pack through
   its `pack.json`, and three small documentation corrections).** Branch
   `wave/audit-leftovers-2026-11`, from the week's documentation audit
