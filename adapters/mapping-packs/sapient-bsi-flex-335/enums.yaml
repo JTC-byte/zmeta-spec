@@ -12,7 +12,7 @@ enums:
     SYSTEM_WARNING: DEGRADED
     SYSTEM_ERROR: DEGRADED
     SYSTEM_GOODBYE: OFFLINE
-    SYSTEM_UNSPECIFIED: REFUSE            # mandatory field unset => malformed report
+    SYSTEM_UNSPECIFIED: UNKNOWN           # unset or unrecognized System => UNKNOWN (fault-class status[] entries still force DEGRADED); the SENSOR_STATUS event is still emitted
 
   status_type_forces_degraded:
     # StatusReport.Status.status_type entries that force payload.state to
@@ -56,11 +56,12 @@ enums:
     # carries no resolvable signal[] block. A signal[] block whose
     # registration-declared units resolve makes the observation RF
     # regardless of node type. NO_OBSERVATION rows still emit inference
-    # events (model identity permitting) — see README branch-evidence
+    # events when model identity is known and the caller supplies based_on
+    # parents (no observation exists to cite); see README branch-evidence
     # item 1 for the queued RADAR-family modality contracts.
     NODE_TYPE_CAMERA: EO
     NODE_TYPE_ACOUSTIC: ACOUSTIC
-    NODE_TYPE_PASSIVE_RF: RF
+    NODE_TYPE_PASSIVE_RF: NO_OBSERVATION # RF only through a resolvable signal[] block (above)
     NODE_TYPE_CYBER: NETWORK
     NODE_TYPE_RADAR: NO_OBSERVATION
     NODE_TYPE_LIDAR: NO_OBSERVATION

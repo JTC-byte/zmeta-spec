@@ -3046,3 +3046,54 @@ def test_detection_events_pass_the_real_gateway_pipeline_not_schema_only():
     assert obs["source"]["node_role"] == "EDGE"
     for inference in (classification, behaviour, existence):
         assert inference["source"]["node_role"] == "GATEWAY"
+
+
+# ---------------------------------------------------------------------------
+# The mapping pack's tests/expected.json is the adapter's real output
+# ---------------------------------------------------------------------------
+
+_PACK_TESTS = _ROOT / "adapters" / "mapping-packs" / "sapient-bsi-flex-335" / "tests"
+
+
+def _pack_case():
+    raw = json.loads((_PACK_TESTS / "input.json").read_text(encoding="utf-8"))
+    expected = json.loads((_PACK_TESTS / "expected.json").read_text(encoding="utf-8"))
+    store = RegistrationStore()
+    assert translate(raw["registration"], SCHEMA_ID, registration=store) == []
+    events = translate(raw["detection"], SCHEMA_ID, registration=store)
+    return events, expected
+
+
+def test_pack_expected_json_is_the_adapters_output():
+    # The pack README (Tests) says expected.json is the adapter's output on
+    # input.json with one substitution: event ids are placeholders, and the
+    # inference's based_on points at the observation's placeholder. Every
+    # other field must be equal, timing_quality included. The file once said
+    # "confidence" inside native_classification and EDGE on the inference,
+    # two fixes behind the adapter, and no test compared it.
+    events, expected = _pack_case()
+    assert len(events) == len(expected)
+
+    placeholders = {
+        actual["event"]["event_id"]: pinned["event"]["event_id"]
+        for actual, pinned in zip(events, expected)
+    }
+    normalized = []
+    for event in events:
+        assert event["payload"]["timing_quality"]["est_error_ms"] == 60_500.0
+        copy_ = json.loads(json.dumps(event))
+        copy_["event"]["event_id"] = placeholders[copy_["event"]["event_id"]]
+        if "based_on" in copy_["payload"]:
+            copy_["payload"]["based_on"] = [placeholders[i] for i in copy_["payload"]["based_on"]]
+        if "lineage" in copy_:
+            copy_["lineage"]["based_on"] = [placeholders[i] for i in copy_["lineage"]["based_on"]]
+        normalized.append(copy_)
+    assert normalized == expected
+
+
+def test_pack_expected_json_passes_the_gateway_pipeline():
+    # A pinned event that the gateway would reject documents nothing.
+    _events, expected = _pack_case()
+    for event in expected:
+        _assert_valid(event)
+        _assert_gateway_valid(event)

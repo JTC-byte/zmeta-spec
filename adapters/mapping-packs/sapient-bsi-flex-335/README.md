@@ -40,18 +40,27 @@ treats registration capture as a first-class component
 - `Registration` / `RegistrationAck` / `AlertAck` produce **no events**.
   Registration feeds the per-node RegistrationStore only.
 - Registration-declared units (`units.yaml`) gate canonical mapping of
-  `signal[]` and `enu_velocity`. **No captured registration means no
-  canonical mapping**, and those blocks are preserved verbatim in the
-  vendor extension and the canonical features are omitted, never guessed
-  (contract 6.7).
+  `signal[]` and `enu_velocity`. When the registration declares no
+  resolvable unit for a block, that block is preserved verbatim in the
+  observation's vendor extension and the canonical features are omitted,
+  never guessed (contract 6.7). A detection from a node with **no
+  captured registration** is refused whole: it has no modality, no units
+  and no model identity, so no observation and no inference event is
+  emitted. The one exception is the fusion-node promotion path, which a
+  caller-supplied `promotion` dict opens for a node the store does not
+  know.
 - Inference events require the registration model identity
   (`"<manufacturer> <model>"` + `software_version`; contract 7.5). No
-  registration means no inference events. The native classification and
-  behaviour lists are always preserved verbatim in the observation's
-  vendor extension (under `native_classification` /
+  registration means no inference events. When an observation is
+  emitted, the native classification and behaviour lists are preserved
+  in its vendor extension under `native_classification` /
   `native_behaviour`, since the literal key `classification` is
-  schema-denylisted on observations); on the no-model path that
-  extension residue is their only carrier.
+  schema-denylisted on observations. Every denylisted key inside an
+  entry is renamed with a `native_` prefix at any depth, so a per-entry
+  `confidence` arrives as `native_confidence`. On the no-model path that
+  extension residue is their only carrier. When no observation is
+  emitted, the lists ride on no event: the inference events carry only
+  `report_id` and `object_id` in their vendor block.
 - Location and range-bearing coordinates are self-describing on the wire
   (inline `coordinate_system`/`datum`), so the registration join governs
   their statistical labeling (`GeometricError` std-dev gate for
@@ -77,7 +86,9 @@ Canonical `geo` is emitted only when ALL of the following hold
 | `coordinate_system` | `LAT_LNG_DEG_M`, or `LAT_LNG_RAD_M` (radians converted to degrees) | `UTM_M` / unspecified: extension-only, `omitted_reason` `UTM_UNSUPPORTED` / `COORDINATE_SYSTEM_UNSPECIFIED` |
 | `datum` | `WGS84_E` (ellipsoid = HAE) | `WGS84_G` geoid: extension-only, `omitted_reason` `GEOID_DATUM`; unspecified: extension-only, `omitted_reason` `DATUM_UNSPECIFIED` |
 | altitude | explicit `z` present | extension-only, `omitted_reason` `NO_ALTITUDE`; never zero-filled |
+| coordinates | numeric `x` and `y` present | extension-only, `omitted_reason` `COORDS_MISSING` |
 | zero-fill | `(lat, lon) != (0, 0)` | extension-only, `omitted_reason` `ZERO_FILL_SUSPECT` |
+| range | latitude in [-90, 90] and longitude in [-180, 180] after any radians conversion | extension-only, `omitted_reason` `RANGE_INVALID` |
 
 An ineligible location is preserved verbatim (native dict plus the
 `omitted_reason` tag) under `payload.extensions."vendor.sapient"`, and
@@ -101,16 +112,16 @@ defaulted into validity.
 | --- | --- |
 | Envelope `timestamp` missing or unparseable | refuse all events |
 | `node_id` null or missing | refuse all events (identity is never fabricated) |
-| Detection from node with no eligible modality and no resolvable signal | no observation (documented degradation); inference events still emitted when model identity is known |
+| Detection from node with no eligible modality and no resolvable signal | no observation (documented degradation); inference events still emitted when model identity is known and the caller supplies `based_on` parents, since no observation exists to cite |
 | Signal units unresolved (no/other registration declaration) | no canonical RF features; whole signal block to vendor extension; subtype falls back to the node-type table |
 | Multiple `signal[]` entries with resolvable units | canonical RF features from `signal[0]` only; `signal[1..]` preserved verbatim as `signal_additional` in the vendor extension (additional emitters are never dropped) |
 | Geo ineligible (matrix above) | no canonical geo; raw location + `omitted_reason` to vendor extension |
 | Bearing datum not TRUE | no canonical bearing; `bearing_native_*` features |
-| No registration model identity | no inference events (natives preserved in vendor extension) |
+| No registration model identity | no inference events (natives preserved in the observation's vendor extension, when one is emitted) |
 | Classification/behaviour entry without confidence | that entry refused (contract 8.1) |
 | Fusion-node detection without caller `promotion` evidence | refuse (contract 4.5.1; never silently downgraded to observation) |
 | Fusion-node `promotion` without caller `loop_status` | refuse (the reflection check is the caller's verification; the adapter never self-asserts its verdict) |
-| Fusion-node detection without `detection_confidence` or eligible geo | refuse promotion (STATE requires confidence and geo; never invented, never increased) |
+| Fusion-node detection without caller `based_on`, `detection_confidence`, a non-empty `object_id`, or eligible geo | refuse promotion (STATE requires lineage, confidence, a track id and geo; never invented, never increased) |
 | Alert without model identity, confidence, or caller `based_on` parents | refuse (InferencePayload requires model, confidence, and real parent lineage) |
 | TaskAck `task_id` not resolvable via caller `task_index` | refuse (`original_event_id` correlation is never fabricated) |
 | TaskAck `TASK_STATUS_UNSPECIFIED` | refuse |
@@ -179,17 +190,22 @@ event list for the detection happy path: one RF observation with
 registration-resolved signal units plus one classification inference
 with registration model identity.
 
-Following the `example-vendor-pack` convention, the expected file pins
-the *stable mapped fields* only:
+The expected file is the adapter's output on `tests/input.json`, with
+one substitution:
 
 - `event.event_id` values are fixed UUIDv7-shaped placeholders (the
   adapter mints fresh ids per emission); the inference `based_on` /
   `lineage.based_on` reference the observation's placeholder id and are
   equally dynamic at runtime.
-- `payload.timing_quality` is a contract obligation added by the
-  adapter, not part of the declarative mapping, and is omitted here. On
-  real output it carries the degraded fallback widened by the
-  registration `maximum_latency` (+500 ms for this fixture's node).
+
+`payload.timing_quality` is pinned as emitted: the degraded fallback
+widened by the registration `maximum_latency` (+500 ms for this
+fixture's node, so `est_error_ms` is 60500). The colocated test
+`test_pack_expected_json_is_the_adapters_output` in
+`adapters/ingress/sapient/test_sapient_ingress.py` compares the two, and
+`test_pack_expected_json_passes_the_gateway_pipeline` runs the pinned
+events through the gateway's producer-authority, role and semantics
+checks.
 
 ## Validation
 
