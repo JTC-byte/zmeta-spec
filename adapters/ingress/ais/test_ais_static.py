@@ -113,8 +113,8 @@ class TestTheMergedReport:
             if key not in ("ais_draught_m", "ais_destination"):
                 assert type(f[key]) is int, key
 
-    def test_the_adapter_version_moved_for_the_new_keys(self):
-        assert ADAPTER_VERSION == "1.2.0"
+    def test_the_adapter_version_moved_for_the_unaged_drop(self):
+        assert ADAPTER_VERSION == "1.3.0"
 
     def test_the_input_key_itself_is_not_carried(self):
         f = features()
@@ -140,19 +140,16 @@ class TestTheReceiptTime:
         assert not any(k in f for k in R2_KEYS)
         assert "ais_static_rx_ts" not in f
 
-    def test_no_receipt_time_leaves_the_three_settled_names_as_shipped(self):
-        """M5 is the maintainer's: on a report with no receipt time the name,
-        call sign and ship type ride as they always have, with no age."""
+    def test_no_receipt_time_drops_the_three_names_on_a_type_1(self):
+        """M5, answered 2026-11-25: a merged name, call sign or ship type of
+        unknown age is dropped (fail-safe)."""
         f = features(static_rxtime=_ABSENT)
-        assert f["ais_shipname"] == "ZMETA SHIP"
-        assert f["ais_callsign"] == "Q0XX"
-        assert f["ais_shiptype_code"] == 70
+        assert static_keys(f) == set()
 
     def test_a_receipt_time_holding_none_is_the_absent_case(self):
         f = features(static_rxtime=None)
-        assert not any(k in f for k in R2_KEYS)
-        assert "ais_static_rx_ts" not in f
-        assert f["ais_shipname"] == "ZMETA SHIP"
+        assert static_keys(f) == set()
+        assert features(static_rxtime=None, type=19)["ais_shipname"] == "ZMETA SHIP"
 
     @pytest.mark.parametrize("bad", [
         "2026073111450", "202607311145000", "2026-07-31T11:45:00Z", "2026073111450x",
@@ -346,6 +343,70 @@ class TestEta:
             month, day, hour, minute)
 
 
+class TestNoReceiptTime:
+    """M5 of the AIS static ruling, answered by the maintainer on 2026-11-25:
+    with no `static_rxtime`, a name, call sign or ship type rides only where
+    the report carries that field of its own (message 19: the name and the
+    ship type). Anywhere else it is a merged claim of unknown age and is
+    dropped. Each drop has a control in which the same input rides."""
+
+    @pytest.mark.parametrize("msg_type", [1, 2, 3, 18, 19, 27])
+    def test_control_every_type_carries_the_three_names_with_a_receipt_time(self, msg_type):
+        f = features(type=msg_type)
+        assert (f["ais_shipname"], f["ais_callsign"], f["ais_shiptype_code"]) == ("ZMETA SHIP", "Q0XX", 70)
+        assert f["ais_static_rx_ts"] == "2026-07-31T11:45:00.000Z"
+
+    @pytest.mark.parametrize("msg_type", [1, 2, 3, 18, 27])
+    def test_a_type_with_no_static_field_of_its_own_drops_all_three(self, msg_type):
+        assert static_keys(features(type=msg_type, static_rxtime=_ABSENT)) == set()
+
+    def test_a_message_19_keeps_its_own_name_and_ship_type_and_drops_a_call_sign(self):
+        f = features(type=19, static_rxtime=_ABSENT)
+        assert f["ais_shipname"] == "ZMETA SHIP"
+        assert f["ais_shiptype_code"] == 70
+        assert "ais_callsign" not in f
+        assert "ais_static_rx_ts" not in f
+        assert not any(k in f for k in R2_KEYS)
+
+    def test_a_message_19_with_only_a_call_sign_carries_no_static_field(self):
+        f = features(type=19, static_rxtime=_ABSENT, shipname=_ABSENT, shiptype=_ABSENT)
+        assert static_keys(f) == set()
+
+    def test_a_message_19_with_an_unusable_receipt_time_carries_no_static_field(self):
+        """An unusable receipt time is a merge of unknown age: nothing static
+        rides, a message 19's own name and ship type included."""
+        assert static_keys(features(type=19, static_rxtime="20260731120001")) == set()
+
+    def test_control_a_typeless_record_carries_the_names_with_a_receipt_time(self):
+        event = translate_message(merged(type=_ABSENT, transceiver_class="B"), **BASE)
+        f = event["payload"]["features"]
+        assert f["ais_transceiver_class"] == "B"
+        assert f["ais_shipname"] == "ZMETA SHIP"
+        assert f["ais_static_rx_ts"] == "2026-07-31T11:45:00.000Z"
+
+    def test_a_typeless_record_drops_all_three_with_no_receipt_time(self):
+        """It may be a message 19, but no type is inferred, so its name and
+        ship type are dropped as well."""
+        event = translate_message(merged(type=_ABSENT, transceiver_class="B", static_rxtime=_ABSENT), **BASE)
+        f = event["payload"]["features"]
+        assert f["ais_transceiver_class"] == "B"
+        assert static_keys(f) == set()
+
+    def test_a_report_dated_by_timestamp_with_no_receipt_time(self):
+        """The absent case on another clock channel: a type 1 drops all three,
+        a message 19 keeps its own two."""
+        type_1 = translate_message(merged(rxtime=_ABSENT, timestamp=1785499200, static_rxtime=_ABSENT), **BASE)
+        assert static_keys(type_1["payload"]["features"]) == set()
+        type_19 = translate_message(merged(type=19, rxtime=_ABSENT, timestamp=1785499200, static_rxtime=_ABSENT),
+                                    **BASE)
+        assert static_keys(type_19["payload"]["features"]) == {"ais_shipname", "ais_shiptype_code"}
+
+    def test_the_report_itself_still_rides(self):
+        event = translate_message(merged(static_rxtime=_ABSENT), **BASE)
+        assert event["payload"]["geo"]["lat"] == 33.7405
+        assert event["payload"]["features"]["ais_mmsi"] == 366123456
+
+
 class TestShipTypeBound:
     """The ship type field is eight bits (refutation N12)."""
 
@@ -358,8 +419,10 @@ class TestShipTypeBound:
         assert "ais_shiptype_code" not in features(shiptype=bad)
 
     def test_the_bound_holds_with_no_receipt_time_too(self):
-        assert "ais_shiptype_code" not in features(shiptype=256, static_rxtime=_ABSENT)
-        assert features(shiptype=255, static_rxtime=_ABSENT)["ais_shiptype_code"] == 255
+        """On a message 19, whose ship type is its own and rides with no
+        receipt time."""
+        assert "ais_shiptype_code" not in features(type=19, shiptype=256, static_rxtime=_ABSENT)
+        assert features(type=19, shiptype=255, static_rxtime=_ABSENT)["ais_shiptype_code"] == 255
 
 
 class TestEveryPathAndSchema:

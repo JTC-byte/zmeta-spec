@@ -2,13 +2,15 @@
 
 ## Current Resume Note
 
-- Last updated: 2026-11-25 (six more adapter READMEs corrected against
-  their code; five adapter READMEs and two code comments corrected against
-  their code; the quickstart's Docker steps say where the container
-  forwards and repeat the service's install; three entry documents
-  corrected against the tools and the tags; the compact mapping's Profile
-  L size tips no longer list `payload.data_ref` or `payload.data_refs` for
-  a STATE; the ASTERIX CAT062 egress leaves I062/500 out
+- Last updated: 2026-11-25 (the AIS ingress adapter drops a merged name,
+  call sign or ship type that comes with no receipt time; six more adapter
+  READMEs corrected against their code; five adapter READMEs and two code
+  comments corrected against their code; the quickstart's Docker steps say
+  where the container forwards and repeat the service's install; three
+  entry documents corrected against the tools and the tags; the compact
+  mapping's Profile L size tips no longer list `payload.data_ref` or
+  `payload.data_refs` for a STATE; the ASTERIX CAT062 egress leaves
+  I062/500 out
   for an ellipse large against its distance from the Earth's axis;
   2026-11-24: the AIS ingress adapter carries merged static
   and voyage data with its receipt time; AIS fixtures carry a made-up
@@ -85,6 +87,24 @@
   carried-list records pass; heading_deg defined; records pass after 7.6;
   2026-10-02: the reference gateway keeps a bounded event index;
   2026-10-01: the reference gateway holds a command's `task_id` for its whole validity)
+- **2026-11-25 (the AIS ingress adapter drops a merged name, call sign or
+  ship type that comes with no receipt time).** Built on
+  `wave/ais-unaged-static-drop-2026-11` from item M5 of the AIS static
+  ruling of 2026-11-18 (adopted with corrections on 2026-11-24; the
+  refutation's C8), on the maintainer's answer of 2026-11-25 to the lane's
+  Q3: the fail-safe option. `_static_features` reads, with no
+  `static_rxtime`, only the fields a report carries of its own
+  (`OWN_STATIC_INPUTS`: message 19's name and ship type); a typeless
+  record infers no type and keeps none. Adapter 1.3.0. Eight tests that
+  pinned the old behaviour moved, and nine test functions (18 cases)
+  were added, with a control beside each drop; against
+  develop's module the AIS tests fail 13, against the branch's they pass
+  291. A battery of 15 mutants of the module, with develop's module as
+  M00, ran under the estate heavy-run lock; its result goes with the
+  lane's hand-back. Named for the cut in the CHANGELOG. Not changed: on a
+  message 19 with a usable `static_rxtime`, `ais_static_rx_ts` also dates
+  the report's own name and ship type, overstating their age, as the
+  README already says.
 - **2026-11-25 (six more adapter READMEs corrected against their code).**
   Branch `wave/audit-adapter-readmes-b4-2026-11`, Docs/advisory, from step
   6 of the week's documentation audit (session zmeta-11-audit), batch B4.

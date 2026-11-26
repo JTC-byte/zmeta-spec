@@ -137,14 +137,19 @@ is left, no receipt time rides either. On a message 19, whose name and ship
 type are its own, the receipt time dates them as older than they are, which
 overstates their age and never understates it.
 
-**With no `static_rxtime`, the name, call sign and ship type ride as they
-always have, with no receipt time.** A report that carries no static fields
-of its own (types 1, 2, 3, 18 and 27, and a record with no message type)
-then carries a merged name whose age the event does not show. Whether such a
-field is dropped or marked of unknown age changes shipped behaviour, and it
-is the maintainer's question; this adapter leaves it as it is. A consumer
-therefore does not read the absence of `ais_static_rx_ts` as a sign that a
-name, call sign or ship type is fresh.
+**With no `static_rxtime`, a name, call sign or ship type rides only where
+the report carries that field of its own.** Message 19 carries a name and a
+ship type of its own, so on a message 19 those two ride, dated by the event
+like the rest of the report, and a call sign does not. Types 1, 2, 3, 18 and
+27, and a record with no message type, carry none of the three of their own:
+there any of them can only have been merged in, its age is unknown, and it
+is dropped. A record with no message type may be a message 19, and its name
+and ship type are dropped all the same, because the adapter does not infer
+a type. This is the fail-safe direction: the adapter drops a claim it cannot
+date and never invents an age for it (the maintainer's answer of 2026-11-25
+to item M5 of the AIS static ruling, as adopted on 2026-11-24). Adapter
+version 1.3.0. On the output, a name, call sign or ship type without
+`ais_static_rx_ts` is therefore either a message 19's own field or absent.
 
 The receipt time is part of the claim it dates. A filter or projection that
 keeps any merged static field keeps `ais_static_rx_ts` with it.
@@ -352,11 +357,11 @@ v1.0 event.
 | `ais_lat_deg` / `ais_lon_deg` | the broadcast position, carried natively on both branches regardless of what canonical geo says |
 | `ais_sog_kt` / `ais_cog_deg_true` / `ais_heading_deg_true` | motion, sentinels removed |
 | `ais_nav_status_code` | declared navigation status, as a code |
-| `ais_shiptype_code` | declared ship type, as a code, 1 to 255 |
+| `ais_shiptype_code` | declared ship type, as a code, 1 to 255; a message 19's own, or merged with a usable `static_rxtime` |
 | `ais_position_accuracy_high` | the one-bit accuracy declaration; still has no canonical home |
 | `ais_second_of_minute` / `ais_second_status` | the `second` field, split by meaning |
 | `ais_signal_power_db` | receiver-relative power, never `power_dbm` |
-| `ais_shipname` / `ais_callsign` | text, `@` padding stripped |
+| `ais_shipname` / `ais_callsign` | text, `@` padding stripped; a message 19's own name, or merged with a usable `static_rxtime` |
 | `ais_imo` | declared IMO number, merged static data, seven digits |
 | `ais_to_bow_m` / `ais_to_stern_m` / `ais_to_port_m` / `ais_to_starboard_m` | declared dimensions from the reference point, merged static data, all four or none; top values are lower bounds |
 | `ais_draught_m` | declared draught in metres, merged static data; 25.5 is a lower bound |
@@ -402,7 +407,7 @@ RF; that is a later refinement, not something to fake here.
 | Position sentinels on a typed message | event without a position; the emitter was still decoded |
 | Non-finite number in any field | that field dropped |
 | A speed or course the field cannot encode | that field dropped |
-| Merged static fields with no `static_rxtime` | the IMO number, dimensions, draught, destination and ETA dropped; the name, call sign and ship type carried as before |
+| Merged static fields with no `static_rxtime` | the IMO number, dimensions, draught, destination and ETA dropped; the name, call sign and ship type dropped too, except a message 19's own name and ship type |
 | A `static_rxtime` that is present but not AIS-catcher's `rxtime` shape, not a calendar moment, later than the report's `rxtime`, or on a report not dated by its own `rxtime` | every merged static field dropped, the name, call sign and ship type included; the report is still translated |
 
 Reception time is trusted only when it can be a moment: `rxtime` must parse as
