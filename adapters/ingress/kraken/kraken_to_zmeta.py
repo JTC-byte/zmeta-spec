@@ -16,7 +16,7 @@ import math
 from adapters.ingress.time_utils import coerce_timing_quality, epoch_ms_to_utc_z, utc_now_z
 from zmeta_uuid import uuid7
 
-ADAPTER_VERSION = "1.3.0"
+ADAPTER_VERSION = "1.4.0"
 SCHEMA_ID = "krakensdr-doa"
 DEFAULT_SENSOR_ID = "krakensdr_rf"
 
@@ -267,6 +267,11 @@ def translate_csv_row(
     return event
 
 
+# 2000-01-01T00:00:00Z in epoch milliseconds; the JSON path refuses an
+# earlier timestamp_ms (adapters/AUTHORING.md, epoch floor).
+JSON_EPOCH_FLOOR_MS = 946_684_800_000
+
+
 def translate_json(
     raw,
     *,
@@ -318,11 +323,24 @@ def translate_json(
         ``features.angular_error_deg`` and ``quality.measurement_error``
         entirely (both are schema-optional; an error bound is never
         invented). ``snr_db`` and ``bearing_confidence`` follow the same
-        optional-field rule.
+        optional-field rule. ``timestamp_ms`` is required: a missing, null,
+        boolean, non-numeric or non-finite value, or one below 2000-01-01,
+        returns None; the adapter's clock is never used in its place.
     """
-    import time
-
-    ts_ms = int(raw.get("timestamp_ms", int(time.time() * 1000)))
+    # event.ts is the observation time (contract 5.1), never the adapter's
+    # clock: a replay translates long after the capture, and the record's own
+    # timing_quality would then ride on a time it never described. A missing,
+    # null, boolean, non-numeric or non-finite timestamp_ms is refused, and so
+    # is one below 2000-01-01, which is not plausibly epoch milliseconds
+    # (adapters/AUTHORING.md, epoch floor; the AIS and ADS-B adapters use the
+    # same floor). Fail closed: None, never an exception on wire data.
+    ts_ms = _finite(raw.get("timestamp_ms"))
+    if ts_ms is None or ts_ms < JSON_EPOCH_FLOOR_MS:
+        return None
+    try:
+        ts_iso = epoch_ms_to_utc_z(ts_ms)
+    except (ValueError, OverflowError, OSError):
+        return None
     doa_deg_raw = _finite(raw.get("bearing_deg"))
     if doa_deg_raw is None:
         return None
@@ -338,8 +356,6 @@ def translate_json(
     snr = _finite(raw.get("snr_db"))
     conf = _finite(raw.get("bearing_confidence"))
     meta = raw.get("metadata", {})
-
-    ts_iso = epoch_ms_to_utc_z(ts_ms)
 
     geo, preserved_alt_m, needs_1_1_0 = _resolve_sensor_geo(sensor_geo)
     sid = sensor_id or meta.get("zmeta_sensor_id", DEFAULT_SENSOR_ID)

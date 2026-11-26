@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+- 2026-11-26 — **The Kraken JSON path refuses an unusable `timestamp_ms`,
+  and the bladeRF `validate()` checks an event against its own schema
+  branch** (Runtime/reference adapter behaviour; the week's documentation
+  audit, questions Q-N-e and Q-N-d, each kept by an Opus refutation and
+  decided by the documents). Kraken ingress 1.4.0: `translate_json`
+  returns `None` when `timestamp_ms` is missing, null, a boolean, not a
+  number (a numeric string included), non-finite, or below 2000-01-01.
+  Before, a missing value was stamped with the adapter's clock, so a
+  record's own timing claim rode on a time it never described, a null or
+  non-finite value raised, and a boolean, zero, negative or
+  seconds-scale value dated the event near 1970. `event.ts` is the
+  observation time (contract 5.1); `adapters/AUTHORING.md` requires failing
+  closed and an epoch floor on every time channel. bladeRF ingress:
+  `validate()` loaded only the v1.0 schema and failed the adapter's own
+  1.1.0 output on the declared 2-D geo branch; it now chooses the schema by
+  `zmeta_version` and fails an unsupported version, as the SAPIENT
+  adapter's does. No emitted bladeRF event changes.
+
 - 2026-11-26 — **The handoff's current state names develop at 56847a8 and
   the merges of 2026-11-24 to 2026-11-26** (`docs/zmeta_refinement_handoff.md`;
   Docs/advisory). The CURRENT STATE heading read "2026-10-27: v1.1.27 CUT

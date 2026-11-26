@@ -321,3 +321,77 @@ def test_declared_hae_sensor_geo_maps_to_canonical_alt_m():
         assert event["payload"]["quality"]["geo_status"] == "AVAILABLE"
         assert event["zmeta_version"] == "1.0"
         VALIDATOR.validate(event)
+
+
+# --------------------------------------------------------------------------
+# JSON timestamp_ms: required, never the adapter's clock (Fail closed)
+# --------------------------------------------------------------------------
+# translate_json once stamped the adapter's clock when timestamp_ms was
+# missing, and raised on a null, non-finite or non-numeric value. event.ts is
+# the observation time (contract 5.1), and AUTHORING's epoch floor refuses a
+# value that cannot be epoch milliseconds.
+
+
+def _json_with_timestamp(value, **raw_extra):
+    raw = dict(JSON_RAW)
+    if value is _ABSENT:
+        del raw["timestamp_ms"]
+    else:
+        raw["timestamp_ms"] = value
+    raw.update(raw_extra)
+    return translate_json(raw, platform_id="rf-node-1")
+
+
+_ABSENT = object()
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        _ABSENT,
+        None,
+        float("nan"),
+        float("inf"),
+        float("-inf"),
+        True,
+        False,
+        "abc",
+        "1737127200123",
+        [1737127200123],
+        0,
+        -5,
+        1737127200,  # epoch seconds under a millisecond key
+        946_684_799_999,  # one millisecond before the floor
+        1e20,
+    ],
+    ids=lambda v: "absent" if v is _ABSENT else repr(v),
+)
+def test_json_refuses_an_unusable_timestamp_ms(value):
+    assert _json_with_timestamp(value) is None
+
+
+def test_json_missing_timestamp_is_refused_even_with_a_locked_timing_claim():
+    # The record's own timing_quality would otherwise ride on the adapter's
+    # clock, a time it never described.
+    locked = {
+        "time_source": "GPS_PPS",
+        "sync_state": "LOCKED",
+        "est_error_ms": 1,
+        "last_sync_ts": "2025-01-17T15:20:00Z",
+    }
+    assert _json_with_timestamp(_ABSENT, timing_quality=locked) is None
+
+
+@pytest.mark.parametrize(
+    "value, ts",
+    [
+        (1737127200123, "2025-01-17T15:20:00.123Z"),
+        (1.5e12, "2017-07-14T02:40:00.000Z"),
+        (946_684_800_000, "2000-01-01T00:00:00.000Z"),
+    ],
+)
+def test_json_usable_timestamp_ms_still_emits(value, ts):
+    event = _json_with_timestamp(value)
+    assert event is not None
+    assert event["event"]["ts"] == ts
+    VALIDATOR.validate(event)
