@@ -70,18 +70,18 @@ parent ids are available.
 2. Implement `detect` / `translate` / `validate` per `adapters/AUTHORING.md`.
 3. Diff your translator output against `tests/<case>/expected.json` (ignore
    generated `event_id` if you mint new UUIDv7s at runtime).
-
-Reference implementation: `adapters/ingress/bladerf/` carries out this
-mapping as runnable adapter code (colocated tests reproduce both expected
-outputs exactly; harness fixtures are the `bladerf-` entries in
-`conformance/adapter-harness/must-pass.jsonl`). Diff your own adapter
-against it the way `adapters/ingress/example-vendor/` pairs with its pack.
 4. Validate expected events:
 
 ```powershell
 python tools\validate.py --file adapters\mapping-packs\edge-comms-bladerf\tests\case-01-vhf-orbit\expected.json --profile H
 python tools\validate.py --file adapters\mapping-packs\edge-comms-bladerf\tests\case-02-cband-fft\expected.json --profile H
 ```
+
+Reference implementation: `adapters/ingress/bladerf/` carries out this
+mapping as runnable adapter code (colocated tests reproduce both expected
+outputs exactly; harness fixtures are the `bladerf-` entries in
+`conformance/adapter-harness/must-pass.jsonl`). Diff your own adapter
+against it the way `adapters/ingress/example-vendor/` pairs with its pack.
 
 `platform_id` is deployment-supplied; fixtures use `uav-believer-01-bladerf`
 from the flight identity. Expected events use producer `rf-sensor-bladerf`
