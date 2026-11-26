@@ -2,6 +2,28 @@
 
 ## [Unreleased]
 
+- 2026-11-26 — **The SAPIENT ingress and mapping-pack documents
+  corrected against the adapter, and the pack's expected events
+  regenerated** (Docs/advisory with test data and one new test; the
+  week's documentation audit, findings kept by two Opus refutations; no
+  behaviour changes). Ingress README: the vendor block is on every event
+  except a `SCHEMA_VIOLATION` with no echoed `packet`, and a table gives
+  each event's keys, adding `location_errors`, `colour`, the status, alert
+  and task-ack keys and `packet`; a detection report's raw blocks ride on
+  the observation only, so with no observation they reach no event; a
+  promotion is also refused without a non-empty `object_id`. Pack README:
+  a detection from an unregistered node is refused whole; native lists are
+  renamed with a `native_` prefix and carried only on an emitted
+  observation; inference without an observation needs caller `based_on`;
+  the geo matrix adds `COORDS_MISSING` and `RANGE_INVALID`. `enums.yaml`:
+  `SYSTEM_UNSPECIFIED` maps to `UNKNOWN`, `NODE_TYPE_PASSIVE_RF` gives no
+  observation without a resolvable signal block. `mapping.yaml`: node
+  role, timing quality and lineage per event family, the bandwidth
+  sentinel, the inference parent fallback, the inference, platform, status
+  and alert vendor keys. `tests/expected.json` is the adapter's output on
+  `tests/input.json` (`native_confidence`, `GATEWAY` on the inference,
+  `timing_quality` pinned), and a colocated test compares the two and runs
+  the pinned events through the gateway's checks.
 - 2026-11-25 — **The AIS ingress adapter drops a merged name, call sign or
   ship type that comes with no receipt time** (`adapters/ingress/ais/`;
   Class C, adapter runtime behaviour; adapter version 1.3.0). **For the

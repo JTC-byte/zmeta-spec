@@ -44,10 +44,10 @@ thing a consumer sees.
 
 Preservation is driven by PRESENCE, not by whether a value was mappable:
 anything the producer put on the wire that reaches no canonical field stays
-in ``payload.extensions["vendor.sapient"]``. A declared value that is
-simply deleted reads downstream exactly like one the producer never sent,
-and telling those two apart is the whole job of a provenance block.
-See README for the full mapping and refusal matrix.
+in ``payload.extensions["vendor.sapient"]``, for a detection report on the
+observation when one is emitted. A declared value that is deleted reads
+downstream like one the producer never sent, and telling those two apart is
+the job of a provenance block. See README for the mapping and refusal matrix.
 """
 
 import json

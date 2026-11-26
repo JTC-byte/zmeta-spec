@@ -2,7 +2,9 @@
 
 ## Current Resume Note
 
-- Last updated: 2026-11-25 (the AIS ingress adapter drops a merged name,
+- Last updated: 2026-11-26 (the SAPIENT ingress and mapping-pack documents
+  corrected against the adapter, and the pack's expected events
+  regenerated; 2026-11-25: the AIS ingress adapter drops a merged name,
   call sign or ship type that comes with no receipt time; six more adapter
   READMEs corrected against their code; five adapter READMEs and two code
   comments corrected against their code; the quickstart's Docker steps say
@@ -87,6 +89,28 @@
   carried-list records pass; heading_deg defined; records pass after 7.6;
   2026-10-02: the reference gateway keeps a bounded event index;
   2026-10-01: the reference gateway holds a command's `task_id` for its whole validity)
+- **2026-11-26 (the SAPIENT ingress and mapping-pack documents corrected
+  against the adapter, and the pack's expected events regenerated).**
+  Branch `wave/audit-sapient-docs-2026-11`, Docs/advisory with test data
+  and one new test, from the week's documentation audit (sessions
+  zmeta-11-audit and zmeta-12-audit), findings B3-02 to B3-11, NEW-3 and
+  N-a to N-c. Two Opus refutations kept them: the second of 2026-11-25 for
+  the B3 findings, and one of 2026-11-26 for N-a (every `INFERENCE_EVENT`
+  is `GATEWAY`), N-b (bandwidth is never omitted on the RF path; the 0.0
+  sentinel stands in) and N-c (the inference parent falls back to the
+  caller's `based_on` only when no observation is emitted), which also
+  found the lineage, timing-quality and refusal lines of `mapping.yaml`
+  short of the code. The provenance promise is narrowed to the
+  observation, when one is emitted (question Q-NEW2, option (a)); option
+  (b), carrying raw provenance on inference events, is a behaviour change
+  and is not built. `tests/expected.json` is regenerated from the adapter;
+  the new test `test_pack_expected_json_is_the_adapters_output` and its
+  gateway companion fail on develop's file (`OBSERVATION_HAS_IDENTITY`,
+  and a field mismatch) and pass on the branch; `tools/validate.py
+  --profile H` now passes the file 2/2, where develop's failed it four
+  times. The README lines 259-269 that `tools/validation_guidance.yaml`
+  cites are left in place; the new key table follows them. Not
+  manifest-listed.
 - **2026-11-25 (the AIS ingress adapter drops a merged name, call sign or
   ship type that comes with no receipt time).** Built on
   `wave/ais-unaged-static-drop-2026-11` from item M5 of the AIS static

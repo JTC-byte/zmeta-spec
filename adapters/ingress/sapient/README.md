@@ -198,13 +198,13 @@ An observation is emitted only when an honest modality exists:
 | Amplitude not declared dBm | never `power_dbm`; no RF observation |
 | Geo ineligible (datum/units/z/zero-fill/range) | geo omitted; raw + reason in extension |
 | Non-TRUE bearing datum | no canonical bearing; named native features |
-| Classification/behaviour entry without confidence | that entry refused (inference confidence is required, contract 8.1); raw entry stays in the vendor extension |
+| Classification/behaviour entry without confidence | that entry refused (inference confidence is required, contract 8.1); raw entry stays in the observation's vendor extension, when one is emitted |
 | No model identity | no inference events; native claims extension-only |
 | No observation emitted and no caller `based_on` | no inference events (mandatory lineage is never invented, contract 4.8) |
 | Alert without model / confidence / caller `based_on` | refused |
 | Fusion-node detection without `promotion` kwarg | refused; never silently downgraded to an observation |
 | Promotion without caller-supplied `promotion["loop_status"]` | refused; the reflection check is a verification the adapter never performs, so its verdict is never self-asserted |
-| Promotion without caller `based_on`, `detection_confidence`, or full canonical geo | refused |
+| Promotion without caller `based_on`, `detection_confidence`, a non-empty `object_id`, or full canonical geo | refused |
 | Promotion dict carrying any key outside the enumerated promotion vocabulary | refused; promotion metadata never smuggles raw measurements or unenumerated keys into STATE (contract 4.5.1) |
 | `task_index` entry present but null/empty | refused; the TaskAck correlation is never fabricated (no `str(None)` coercion) |
 | Non-finite (NaN/inf) value on the wire | refused at the guard (canonical fields) or omitted from native pass-through blocks; never emitted |
@@ -213,7 +213,7 @@ An observation is emitted only when an honest modality exists:
 | Registration `Duration` whose scaled value is non-finite | treated as an unresolvable declaration (`None`), same as unknown units; never a non-finite `est_error_ms` on every event from that node |
 | Registration `maximum_latency` that is unresolvable for ANY reason | the event's timing degrades to `UNKNOWN`/`UNSYNCED` with the **wider** of the normally-widened bound and the unknown-clock fallback. The widen happens first, so the resolvable latency of the node's *other* modes is never discarded and a broken declaration can only ever widen the published `est_error_ms`, never tighten it (see Timing above) |
 | Integer literal with no float64 form (e.g. a 400-digit number) anywhere on the wire | that field refuses like any other unmappable value; `translate()` and `RegistrationStore.ingest()` never raise; `math.isfinite` raises `OverflowError` on such an int, and wire data must never crash the ingest loop |
-| Any value the producer DECLARED that reaches no canonical field | the raw block is preserved in the vendor extension, whatever the reason it did not map (non-numeric, no float64 form, unresolvable units, an overflowing product, an elevation with no azimuth, an error term with no canonical carrier). Presence drives preservation, not numeric-ness: a declared value that is deleted is indistinguishable from one the producer never sent, and that is the one thing provenance exists to prevent |
+| Any value the producer DECLARED that reaches no canonical field | the raw block is preserved in the vendor extension (for a detection report, on the observation, when one is emitted), whatever the reason it did not map (non-numeric, no float64 form, unresolvable units, an overflowing product, an elevation with no azimuth, an error term with no canonical carrier). Presence drives preservation, not numeric-ness: a declared value that is deleted is indistinguishable from one the producer never sent, and that is the one thing provenance exists to prevent |
 | Non-finite dict KEY inside a verbatim vendor block | that entry is dropped from the provenance block; the event and every canonical field it resolved are still emitted; a defect confined to a pass-through blob never destroys the geo, bearing, RF features or classification around it |
 | Any non-finite surviving to the emit boundary | that event refused, and the refusal CASCADES to events citing it as `based_on`; a dependent must never assert lineage to an event that was not emitted (contract 4.8) |
 | TaskAck with unresolvable `task_id` (no `task_index` entry) | refused; the `original_event_id` correlation is never fabricated |
@@ -247,16 +247,16 @@ sensor node splits normally even when a `promotion` dict is supplied.
 
 ### Vendor extension block
 
-Every payload-bearing event carries
-`payload.extensions["vendor.sapient"]` with the native ids/fields actually
-present (absent keys omitted): `report_id`, `object_id` (a
-NON-authoritative correlation hint, never a `track_id`), `task_id`,
-`state`, `id`, `detection_confidence`, `prediction_location`,
-`associated_detection`, `derived_detection`, `associated_file`,
-`track_info`, `object_info`, plus unmappable blocks (`signal`,
-`signal_additional` (entries past the first when canonical RF features
-were mapped from `signal[0]`), `enu_velocity`, `location`,
-`range_bearing`, `node_location`, `coverage`, `obscuration`). Native classification/behaviour lists are preserved as
+Every event carries `payload.extensions["vendor.sapient"]` except a
+`SCHEMA_VIOLATION` whose `Error` echoes no `packet`. The block holds the
+native ids/fields actually present (absent keys omitted), and its keys
+depend on the event, as the table after this paragraph gives. On the
+observation they are `report_id`, `object_id` (a NON-authoritative
+correlation hint, never a `track_id`), `task_id`, `state`, `id`,
+`detection_confidence` and the other native fields the table lists, plus
+unmappable blocks such as `signal`, `enu_velocity`, `location` and
+`range_bearing`, which ride on the observation only.
+On the observation, native classification/behaviour lists are preserved as
 `native_classification` / `native_behaviour`, and every observation
 denylist name found inside each entry is also renamed to a `native_`-prefixed
 key, recursively through any nested taxonomy such as `sub_class`. This is
@@ -267,6 +267,22 @@ and an interop run found the verbatim per-entry copy failing
 `OBSERVATION_HAS_IDENTITY` while every top-level extension key looked
 clean. Extensions are safe to ignore: nothing load-bearing lives only in
 the vendor block.
+
+| Event | Vendor keys |
+|---|---|
+| `OBSERVATION_EVENT` | `report_id`, `object_id`, `task_id`, `state`, `id`, `detection_confidence`, `prediction_location`, `associated_detection`, `derived_detection`, `associated_file`, `track_info`, `object_info`, `native_classification`, `native_behaviour`, plus unmappable blocks: `signal`, `signal_additional` (entries past the first when canonical RF features were mapped from `signal[0]`), `enu_velocity`, `location` (an ineligible location with its `omitted_reason`), `location_errors` (the declared `x_error`/`y_error`/`z_error` when canonical geo resolved), `range_bearing`, and `colour` (on an observation other than EO or IR) |
+| `INFERENCE_EVENT` from a detection | `report_id`, `object_id` only |
+| `INFERENCE_EVENT`/`ANOMALY` from an alert | `alert_id`, `status`, `priority`, `ranking`, `associated_file`, `associated_detection`, `additional_information`, `location` (ineligible, with its `omitted_reason`), `range_bearing` |
+| `STATE_EVENT` promotion | `report_id`, `object_id`, `task_id`, `state`, `detection_confidence` (compact native ids only, contract 7.7) |
+| `SENSOR_STATUS` | `report_id`, `active_task_id`, `info`, `status`, `field_of_view` (when it does not map to `fov_deg`), `power` (when it maps to no `PLATFORM_STATUS` metric), `node_location`, `coverage`, `obscuration` |
+| `PLATFORM_STATUS` | `power` |
+| `TASK_ACK` | `task_id`, `associated_file` |
+| `SCHEMA_VIOLATION` | `packet`, when the `Error` echoes one; otherwise no extension |
+
+A detection report's raw blocks ride on the observation only. When no
+observation is emitted, the inference events carry `report_id` and
+`object_id` alone, so the native lists, the signal block and the other
+raw blocks reach no event.
 
 ### StatusReport mapping
 

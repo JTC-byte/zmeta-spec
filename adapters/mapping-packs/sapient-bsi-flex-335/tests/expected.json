@@ -28,12 +28,18 @@
       "quality": {
         "geo_status": "AVAILABLE"
       },
+      "timing_quality": {
+        "time_source": "UNKNOWN",
+        "sync_state": "UNSYNCED",
+        "est_error_ms": 60500.0,
+        "last_sync_ts": "2026-03-01T12:00:00Z"
+      },
       "extensions": {
         "vendor.sapient": {
           "report_id": "01HZY3T5S8B7GJNZ2C4D6E8F9G",
           "object_id": "01HZY3T5S8B7GJNZ2C4D6E8F9H",
           "native_classification": [
-            {"type": "Human", "confidence": 0.82}
+            {"type": "Human", "native_confidence": 0.82}
           ]
         }
       }
@@ -49,7 +55,7 @@
     },
     "source": {
       "platform_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-      "node_role": "EDGE",
+      "node_role": "GATEWAY",
       "producer": "sapient-ingress",
       "sensor_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
     },
@@ -63,6 +69,12 @@
         "version": "3.1.4"
       },
       "based_on": ["019c4a10-0000-7000-8000-000000000001"],
+      "timing_quality": {
+        "time_source": "UNKNOWN",
+        "sync_state": "UNSYNCED",
+        "est_error_ms": 60500.0,
+        "last_sync_ts": "2026-03-01T12:00:00Z"
+      },
       "extensions": {
         "vendor.sapient": {
           "report_id": "01HZY3T5S8B7GJNZ2C4D6E8F9G",

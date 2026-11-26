@@ -15,10 +15,10 @@ envelope:
   event.ts: message.timestamp                # RFC3339 or protobuf Timestamp; missing/unparseable => REFUSE all events
   source.platform_id: message.node_id        # null/missing => REFUSE all events (identity is never fabricated)
   source.sensor_id: message.node_id
-  source.node_role: EDGE                     # GATEWAY only on the fusion-node promotion path
+  source.node_role: EDGE                     # OBSERVATION_EVENT and SYSTEM_EVENT; GATEWAY on every INFERENCE_EVENT (detection and alert; policy/roles.yaml) and on the fusion-node promotion STATE_EVENT
   source.producer: sapient-ingress
-  payload.timing_quality: caller timing_quality via coerce_timing_quality(); est_error_ms widened by registration maximum_latency (README timing doctrine)
-  lineage: caller based_on only, transform "translate:vendor:sapient_bsi335:v2@1.0.0"; omitted entirely without real parents
+  payload.timing_quality: caller timing_quality via coerce_timing_quality(); est_error_ms widened by registration maximum_latency (README timing doctrine); on OBSERVATION_EVENT, INFERENCE_EVENT and STATE_EVENT only, never on SYSTEM_EVENT payloads
+  lineage: observation and TASK_ACK take caller based_on only, transform "translate:vendor:sapient_bsi335:v2@1.0.0", omitted entirely without real parents; detection inferences cite the observation (inference_events below); alert inference requires caller based_on; promotion uses transform "promote:sapient@1.0.0:<policy_id>"; SENSOR_STATUS, PLATFORM_STATUS and SCHEMA_VIOLATION carry no lineage
 
 registration:
   events: none                               # feeds the RegistrationStore only: model identity, mode latencies, declared units, taxonomy evidence
@@ -58,7 +58,7 @@ detection_report:
     # features map from signal[0] ONLY; signal[1..] (additional emitters)
     # ride the vendor extension as signal_additional, never dropped.
     payload.features.center_freq_hz: signal[0].centre_frequency
-    payload.features.bandwidth_hz: signal[0].stop_frequency - signal[0].start_frequency  # omitted unless both present
+    payload.features.bandwidth_hz: signal[0].stop_frequency - signal[0].start_frequency  # when both edges resolve and stop >= start; otherwise the 0.0 "not measured" sentinel, and a declared edge that did not resolve also keeps signal[] in the extension
     payload.features.power_dbm: signal[0].amplitude  # dBm-declared only; other amplitude units NEVER map to power_dbm
     payload.features.velocity_enu_mps: enu_velocity x registration velocity factor (units.yaml); unknown factor => EXTENSION
     payload.features.colour: detection_report.colour  # EO/IR observations only; otherwise EXTENSION
@@ -81,9 +81,12 @@ detection_report:
       signal: unresolved-units signal[] verbatim
       signal_additional: signal[1..] verbatim when canonical RF features were mapped from signal[0]
       enu_velocity: unresolved-factor velocity verbatim
-      native_classification: classification[] verbatim when present; the literal key "classification" is schema-denylisted on observations, and without model identity this is the only carrier (no inference emitted)
-      native_behaviour: behaviour[] verbatim when present, same rule
-  inference_events:                          # 0..n; zmeta_version "1.0"; REFUSE all when registration model identity is unknown (contract 7.5)
+      native_classification: classification[] when present, with every observation-denylist key inside each entry renamed to a native_ prefix at any depth (confidence -> native_confidence); the literal key "classification" is schema-denylisted on observations, and without model identity this is the only carrier (no inference emitted)
+      native_behaviour: behaviour[] when present, same renaming and same rule
+    # This vendor block rides on the observation only. When no observation
+    # is emitted, the inference events below carry report_id and object_id
+    # alone, so these raw blocks reach no event.
+  inference_events:                          # 0..n; zmeta_version "1.0"; REFUSE all when registration model identity is unknown (contract 7.5), or when no observation is emitted and the caller gives no based_on (contract 4.8)
     event.event_type: INFERENCE_EVENT
     event.event_subtype: CLASSIFICATION per classification[] entry, BEHAVIOR per behaviour[] entry, CLASSIFICATION object-present claim from detection_confidence
     payload.inference_type: same value as event_subtype
@@ -91,16 +94,13 @@ detection_report:
     payload.claim.sub_class: classification[n].sub_class    # full nested sub-class path, verbatim taxonomy strings
     payload.model.name: registration "<manufacturer> <model>"
     payload.model.version: registration software_version
-    payload.based_on: observation event_id from the same translate() call
-    confidence: classification[n].confidence  # entry without confidence => REFUSE that entry (contract 8.1)
-    lineage.based_on: observation event_id from the same translate() call
+    payload.based_on: observation event_id from the same translate() call; else the caller based_on when no observation is emitted (caller ids are never added beside an observation)
+    confidence: classification[n].confidence  # entry without a finite confidence, without a non-empty type, or with a non-finite value inside sub_class => REFUSE that entry (contract 8.1)
+    lineage.based_on: same list as payload.based_on
     lineage.transform: translate:vendor:sapient_bsi335:v2@1.0.0
     'payload.extensions."vendor.sapient"':
       report_id: detection_report.report_id
       object_id: detection_report.object_id
-      task_id: detection_report.task_id
-      state: detection_report.state
-      detection_confidence: detection_report.detection_confidence
     # detection_confidence additionally yields one INFERENCE_EVENT with
     # claim {"claim_type": "object_present"} and confidence =
     # detection_confidence, only when model identity is known AND an
@@ -139,6 +139,8 @@ status_report:
       active_task_id: status_report.active_task_id
       info: status_report.info
       status: status_report.status[] verbatim
+      field_of_view: status_report.field_of_view verbatim when it does not map to fov_deg
+      power: status_report.power verbatim when it maps to no PLATFORM_STATUS metric (no PLATFORM_STATUS is emitted then)
       node_location: status_report.node_location  # no kernel home
       coverage: status_report.coverage
       obscuration: status_report.obscuration
@@ -150,8 +152,7 @@ status_report:
     payload.metrics.battery_pct: power.level  # int 0-100
     payload.metrics.power_state: power.source via enums.yaml power_source_to_power_state; unmapped sources omit power_state
     'payload.extensions."vendor.sapient"':
-      report_id: status_report.report_id
-      power: status_report.power verbatim
+      power: status_report.power verbatim   # the only key; report_id rides on the SENSOR_STATUS event
 
 alert:
   anomaly_inference:                         # zmeta_version "1.0"
@@ -180,6 +181,9 @@ alert:
       ranking: alert.ranking
       associated_file: alert.associated_file
       associated_detection: alert.associated_detection
+      additional_information: alert.additional_information
+      location: ineligible alert location verbatim + omitted_reason tag
+      range_bearing: alert.range_bearing verbatim
 
 task_ack:
   task_ack_event:                            # zmeta_version "1.0"
