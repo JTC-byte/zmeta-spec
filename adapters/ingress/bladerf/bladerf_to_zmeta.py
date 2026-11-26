@@ -404,18 +404,29 @@ def translate(
 
 
 def validate(zmeta_event):
-    """Validate one event against the locked v1.0 schema.
+    """Validate one event against its declared schema branch.
 
-    Returns ``("pass", [])`` or ``("fail", [violation strings])``.
+    The schema is chosen by the event's ``zmeta_version``: the locked v1.0
+    schema for ``"1.0"``, the v1.1.0 extension schema for ``"1.1.0"``. This
+    adapter emits both: the declared 2-D geo branch is stamped 1.1.0 (see
+    ``_resolve_geo``), and checking it against v1.0 failed the adapter's own
+    valid output. Any other version fails as unsupported. Returns
+    ``("pass", [])`` or ``("fail", [violation strings])``.
     """
     import json
     from pathlib import Path
 
     import jsonschema
 
-    schema_path = (
-        Path(__file__).resolve().parents[3] / "schema" / "zmeta-event-1.0.schema.json"
-    )
+    schema_files = {
+        "1.0": "zmeta-event-1.0.schema.json",
+        "1.1.0": "zmeta-event-1.1.0.schema.json",
+    }
+    version = zmeta_event.get("zmeta_version") if isinstance(zmeta_event, dict) else None
+    filename = schema_files.get(version) if isinstance(version, str) else None
+    if filename is None:
+        return ("fail", [f"zmeta_version: unsupported version {version!r}"])
+    schema_path = Path(__file__).resolve().parents[3] / "schema" / filename
     schema = json.loads(schema_path.read_text(encoding="utf-8"))
     # No format_checker is installed. `date-time` is the only `format`
     # assertion in the ZMeta schemas, and jsonschema registers no `date-time`

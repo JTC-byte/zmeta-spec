@@ -161,6 +161,25 @@ def test_real_sensor_position_emits_declared_2d_geo():
     assert event["payload"]["quality"]["geo_status"] == "VERTICAL_UNAVAILABLE"
     assert event["zmeta_version"] == "1.1.0"
     VALIDATOR_1_1_0.validate(event)
+    # The module's own validate() chooses the schema by zmeta_version. It
+    # once loaded only the v1.0 schema and failed this valid 1.1.0 event
+    # three times (zmeta_version, dimensionality, alt_m).
+    assert validate(event) == ("pass", [])
+
+
+@pytest.mark.parametrize("version", ["9.9", None, 1.0, ["1.0"]])
+def test_validate_refuses_an_unsupported_zmeta_version(version):
+    event, _ = _translate_case("case-02-cband-fft")
+    event = copy.deepcopy(event)
+    event["zmeta_version"] = version
+    assert validate(event) == ("fail", [f"zmeta_version: unsupported version {version!r}"])
+
+
+def test_validate_refuses_a_non_object():
+    assert validate(["not", "an", "event"]) == (
+        "fail",
+        ["zmeta_version: unsupported version None"],
+    )
 
 
 def test_deployment_asserted_hae_regains_canonical_alt_m():

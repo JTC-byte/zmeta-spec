@@ -2,7 +2,9 @@
 
 ## Current Resume Note
 
-- Last updated: 2026-11-25 (the AIS ingress adapter drops a merged name,
+- Last updated: 2026-11-26 (the Kraken JSON path refuses an unusable
+  `timestamp_ms`, and the bladeRF `validate()` checks an event against its
+  own schema branch; 2026-11-25: the AIS ingress adapter drops a merged name,
   call sign or ship type that comes with no receipt time; six more adapter
   READMEs corrected against their code; five adapter READMEs and two code
   comments corrected against their code; the quickstart's Docker steps say
@@ -87,6 +89,27 @@
   carried-list records pass; heading_deg defined; records pass after 7.6;
   2026-10-02: the reference gateway keeps a bounded event index;
   2026-10-01: the reference gateway holds a command's `task_id` for its whole validity)
+- **2026-11-26 (the Kraken JSON path refuses an unusable `timestamp_ms`,
+  and the bladeRF `validate()` checks an event against its own schema
+  branch).** Branch `wave/audit-adapter-failclosed-2026-11`,
+  Runtime/reference, from the week's documentation audit (sessions
+  zmeta-11-audit and zmeta-12-audit), questions Q-N-e and Q-N-d, which the
+  documents decide (`adapters/AUTHORING.md` "Fail closed" and its epoch
+  floor; contract 5.1 on `event.ts`). An Opus refutation of each at
+  d1055b5 kept them. For Q-N-e it found the claim stronger than stated: a
+  record without `timestamp_ms` but with a LOCKED timing claim was emitted
+  at the adapter's clock with a 1 ms bound, and a boolean, zero, negative
+  or seconds-scale value dated the event near 1970 instead of raising. The
+  refusal set therefore adds the epoch floor (946684800000 ms, as the AIS
+  and ADS-B adapters) and numeric strings, and the Kraken adapter goes to
+  1.4.0. For Q-N-d it reproduced three violations from `validate()` on the
+  adapter's own 2-D 1.1.0 event. New tests fail on develop's modules
+  (Kraken 16 failed, bladeRF 6 failed) and pass on the branch. Booked, not
+  built: the Kraken CSV path's floor is `> 0` only, and the moth
+  (`moth_to_zmeta.py:214`, `:286`, `:398`, `:495`) and SignalHunter
+  (`signalhunter_to_zmeta.py:375`) adapters show the same timestamp
+  fallback class. Behaviour change for the cut case: Kraken JSON inputs
+  that were emitted or raised now return `None`. Not manifest-listed.
 - **2026-11-25 (the AIS ingress adapter drops a merged name, call sign or
   ship type that comes with no receipt time).** Built on
   `wave/ais-unaged-static-drop-2026-11` from item M5 of the AIS static

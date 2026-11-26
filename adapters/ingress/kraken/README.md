@@ -60,6 +60,13 @@ adapter versions fabricated it from RSSI; that is removed as of 1.1.0).
 The CSV path refuses (returns `None`) any row it cannot parse. The JSON path
 applies the same honesty rule per field class rather than defaulting:
 
+- **`timestamp_ms` missing or unusable: refused** -- `translate_json`
+  returns `None` when `timestamp_ms` is missing, null, a boolean, not a
+  number (a numeric string included), non-finite, or below 2000-01-01
+  (946684800000 ms), which is not plausibly epoch milliseconds
+  (`adapters/AUTHORING.md`, epoch floor). `event.ts` is the observation time
+  (contract 5.1); earlier adapter versions stamped the adapter's clock for a
+  missing value and raised on a null or non-finite one. Refused as of 1.4.0.
 - **`bearing_deg` missing: refused** -- `translate_json` returns `None`;
   there is no bearing to report.
 - **`center_freq_hz` or `power_dbm` missing: refused** -- `translate_json`

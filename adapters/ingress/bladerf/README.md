@@ -28,7 +28,10 @@ pattern), `node_role: EDGE`. `platform_id` is deployment-supplied;
   based_on=None, timing_quality=None) -> list[dict]` -- returns `[event]` or
   `[]` (fail-closed refusal). Harness-facing entry point.
 - `translate_detection(...) -> dict | None` -- single-record worker.
-- `validate(zmeta_event) -> ("pass"|"fail", violations)`.
+- `validate(zmeta_event) -> ("pass"|"fail", violations)` -- checks the event
+  against its declared schema branch, chosen by `zmeta_version` (`1.0` or
+  `1.1.0`, the stamp of the declared 2-D geo below); any other version fails
+  as unsupported.
 
 ### Bearing frame (convert-or-omit) -- the load-bearing decision
 
