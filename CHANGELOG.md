@@ -2,6 +2,27 @@
 
 ## [Unreleased]
 
+- 2026-11-26 — **The Kraken CSV path and the moth adapter refuse an
+  unusable time instead of dating the event near 1970 or at the adapter's
+  clock** (Runtime/reference adapter behaviour; the documentation audit's
+  booked fail-closed items, kept by an Opus refutation and decided by
+  `adapters/AUTHORING.md` "Fail closed" and its epoch floor, and contract
+  5.1). Kraken ingress 1.4.1: `translate_csv_row` refuses an `epoch_sec`
+  before 2000-01-01, and one the platform cannot convert, which raised
+  before and ended `translate_http_body` for the whole body. Moth ingress
+  1.4.0: `translate_json_replay` refuses a missing, null, boolean,
+  non-numeric, non-finite, pre-2000 or unconvertible `timestamp_ms`, as the
+  Kraken JSON path does, where it stamped the adapter's clock for a missing
+  one; the serial, TUNNEL and custom MAVLink paths refuse such a value when
+  the caller supplies it (a supplied `0` was read as absent). A live reading
+  with no supplied time keeps the adapter's clock under the degraded
+  `UNKNOWN`/`UNSYNCED` fallback, pending the maintainer's ruling. The
+  SAPIENT ingress README's refusal row for a non-finite claim says the raw
+  entry stays in the observation's `native_classification` when an
+  observation is emitted. The SignalHunter adapter, whose input carries no
+  time, is unchanged: refusing would stop it emitting, which needs his
+  ruling.
+
 - 2026-11-26 — **The Kraken JSON path refuses an unusable `timestamp_ms`,
   and the bladeRF `validate()` checks an event against its own schema
   branch** (Runtime/reference adapter behaviour; the week's documentation

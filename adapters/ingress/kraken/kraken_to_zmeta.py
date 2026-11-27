@@ -16,7 +16,7 @@ import math
 from adapters.ingress.time_utils import coerce_timing_quality, epoch_ms_to_utc_z, utc_now_z
 from zmeta_uuid import uuid7
 
-ADAPTER_VERSION = "1.4.0"
+ADAPTER_VERSION = "1.4.1"
 SCHEMA_ID = "krakensdr-doa"
 DEFAULT_SENSOR_ID = "krakensdr_rf"
 
@@ -155,7 +155,9 @@ def translate_csv_row(
 
     Args:
         fields: List of string values from one CSV row. Minimum 5 columns:
-            [0] epoch seconds (float, or 13-digit ms)
+            [0] epoch seconds (float), or epoch ms when above 1e12; a value
+                before 2000-01-01, or one the platform cannot convert,
+                refuses the row
             [1] DOA azimuth degrees (array-relative)
             [2] confidence 0-99
             [3] RSSI dB
@@ -211,11 +213,18 @@ def translate_csv_row(
         ts_ms = int(ts_raw)
     else:
         ts_ms = int(ts_raw * 1000)
-    if ts_ms <= 0:
+    # A value below 2000-01-01 is not plausibly an epoch timestamp
+    # (adapters/AUTHORING.md, epoch floor): refused rather than dating the
+    # event near 1970. A value the platform cannot convert is refused too,
+    # never raised, so one bad row cannot end translate_http_body's body.
+    if ts_ms < EPOCH_FLOOR_MS:
+        return None
+    try:
+        ts_iso = epoch_ms_to_utc_z(ts_ms)
+    except (ValueError, OverflowError, OSError):
         return None
 
     err_deg = _confidence_to_error_deg(conf)
-    ts_iso = epoch_ms_to_utc_z(ts_ms)
 
     geo, preserved_alt_m, needs_1_1_0 = _resolve_sensor_geo(sensor_geo)
     sid = sensor_id or DEFAULT_SENSOR_ID
@@ -267,9 +276,9 @@ def translate_csv_row(
     return event
 
 
-# 2000-01-01T00:00:00Z in epoch milliseconds; the JSON path refuses an
-# earlier timestamp_ms (adapters/AUTHORING.md, epoch floor).
-JSON_EPOCH_FLOOR_MS = 946_684_800_000
+# 2000-01-01T00:00:00Z in epoch milliseconds; both paths refuse an earlier
+# timestamp (adapters/AUTHORING.md, epoch floor).
+EPOCH_FLOOR_MS = 946_684_800_000
 
 
 def translate_json(
@@ -335,7 +344,7 @@ def translate_json(
     # (adapters/AUTHORING.md, epoch floor; the AIS and ADS-B adapters use the
     # same floor). Fail closed: None, never an exception on wire data.
     ts_ms = _finite(raw.get("timestamp_ms"))
-    if ts_ms is None or ts_ms < JSON_EPOCH_FLOOR_MS:
+    if ts_ms is None or ts_ms < EPOCH_FLOOR_MS:
         return None
     try:
         ts_iso = epoch_ms_to_utc_z(ts_ms)

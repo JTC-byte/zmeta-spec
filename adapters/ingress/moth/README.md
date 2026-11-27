@@ -37,6 +37,14 @@ with UAS heading during yaw scans.
   replay inputs without bearing data omit bearing and angular error fields.
 - All events include `features.sensor_hw = "moth"` and `features.source_format`
   to indicate the input transport.
+- The serial, TUNNEL and custom MAVLink wire formats carry no time. A
+  caller-supplied `timestamp_ms` (epoch milliseconds) becomes `event.ts`
+  and must be a finite int or float at or after 2000-01-01, or the reading
+  is refused (`None`, as of 1.4.0; earlier versions read `0` as absent and
+  raised on a non-finite value). Without one, the adapter's clock at
+  translation stands in, labelled only by the degraded `UNKNOWN`/`UNSYNCED`
+  timing fallback; whether that should refuse instead is open for the
+  maintainer.
 
 ### Bandwidth sentinel
 
@@ -71,6 +79,7 @@ pattern.)
 
 | Missing input field | Behavior |
 |---------------------|----------|
+| `timestamp_ms` missing, null, a boolean, not a number (a numeric string included), non-finite, before 2000-01-01, or unconvertible | Refused -- returns `None` (as of 1.4.0); `event.ts` is the observation time (contract 5.1), never the adapter's clock, and earlier versions stamped the clock for a missing value, raised on a null or non-finite one, and dated a boolean, zero, negative or seconds-scale one near 1970 |
 | `frequency.center_hz` | Refused -- returns `None` |
 | `power.rssi_dbm` | Refused -- returns `None` |
 | `frequency.bandwidth_hz` | Emitted with the documented 0.0 sentinel (above) |

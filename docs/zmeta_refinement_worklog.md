@@ -2,7 +2,8 @@
 
 ## Current Resume Note
 
-- Last updated: 2026-11-26 (the Kraken JSON path refuses an unusable
+- Last updated: 2026-11-26 (the Kraken CSV path and the moth adapter
+  refuse an unusable time; the Kraken JSON path refuses an unusable
   `timestamp_ms`, and the bladeRF `validate()` checks an event against its
   own schema branch; the handoff's current state names develop at 56847a8
   and the merges of 2026-11-24 to 2026-11-26; the ingress template's pack
@@ -94,6 +95,25 @@
   carried-list records pass; heading_deg defined; records pass after 7.6;
   2026-10-02: the reference gateway keeps a bounded event index;
   2026-10-01: the reference gateway holds a command's `task_id` for its whole validity)
+- **2026-11-26 (the Kraken CSV path and the moth adapter refuse an
+  unusable time).** Branch `wave/adapter-clock-fallbacks-2026-11` from
+  80b19ea, Runtime/reference, from the documentation audit's booked
+  fail-closed items (session zmeta-12-audit, the lane's next piece of
+  18:57). One Opus 5.5 refutation at max kept items 1 and 2a whole and 2b
+  and 3 in part. Item 1, Kraken CSV: pre-2000 `epoch_sec` values dated
+  1970 or 1999 events, and unconvertible ones raised `OSError` on this
+  host. Item 2a, moth replay: the Kraken JSON defect exactly. Item 2b, moth
+  live paths: no wire format carries a time; a supplied value is a time
+  channel and is now validated, while refusing an absent value is left
+  open (contract 5.5 and 5.8 allow an `UNSYNCED` node clock; the bladeRF
+  pack labels adapter receive time; doctrine F4-03 leaves the label to the
+  maintainer). Item 3, SignalHunter: its `.bin` input carries no time, so
+  refusing would make a Production adapter emit nothing; not built, put to
+  the lane as a question. Versions follow the adapters' precedent: Kraken
+  1.4.0 to 1.4.1 (1.4.0 exists only on develop, as MAVLink 1.3.0 did before
+  1.3.1), moth 1.3.0 to 1.4.0; the step discipline itself is open
+  (doctrine H1-01). New tests fail on develop's modules (Kraken 10, moth
+  51) and pass on the branch. Not manifest-listed.
 - **2026-11-26 (the Kraken JSON path refuses an unusable `timestamp_ms`,
   and the bladeRF `validate()` checks an event against its own schema
   branch).** Branch `wave/audit-adapter-failclosed-2026-11`,
