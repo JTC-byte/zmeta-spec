@@ -57,7 +57,10 @@ adapter versions fabricated it from RSSI; that is removed as of 1.1.0).
 
 ### Missing-input behavior (JSON path)
 
-The CSV path refuses (returns `None`) any row it cannot parse. The JSON path
+The CSV path refuses (returns `None`) any row it cannot parse. As of 1.4.1 it
+also refuses a row whose `epoch_sec` falls before 2000-01-01 or cannot be
+converted on the platform; earlier versions dated such a row near 1970 or
+raised, and a raise ended `translate_http_body` for the whole body. The JSON path
 applies the same honesty rule per field class rather than defaulting:
 
 - **`timestamp_ms` missing or unusable: refused** -- `translate_json`

@@ -366,3 +366,89 @@ def test_events_validate_against_v1_0_schema():
         translate_json_replay(dict(REPLAY_WITHOUT_BEARING), platform_id="uav-01"),
     ):
         VALIDATOR.validate(event)
+
+
+# --------------------------------------------------------------------------
+# Time channels: the replay timestamp is required; a supplied live time is
+# validated (adapters/AUTHORING.md epoch floor and Fail closed)
+# --------------------------------------------------------------------------
+# translate_json_replay stamped the adapter's clock for a missing
+# timestamp_ms, and the three live paths read a supplied 0 as absent; null,
+# non-finite and non-numeric values raised, and booleans, negatives and
+# seconds-scale values dated the event near 1970.
+
+_ABSENT = object()
+_BAD_TIMES = [
+    None,
+    float("nan"),
+    float("inf"),
+    True,
+    False,
+    "abc",
+    "1737127200123",
+    [TS_MS],
+    0,
+    -5,
+    1737127200,  # epoch seconds under a millisecond key
+    946_684_799_999,  # one millisecond before the floor
+    1e20,
+]
+
+
+def _replay(value, **extra):
+    raw = dict(REPLAY_WITHOUT_BEARING)
+    if value is _ABSENT:
+        del raw["timestamp_ms"]
+    else:
+        raw["timestamp_ms"] = value
+    raw.update(extra)
+    return translate_json_replay(raw, platform_id="uav-01")
+
+
+@pytest.mark.parametrize("value", [_ABSENT] + _BAD_TIMES, ids=repr)
+def test_replay_refuses_an_unusable_timestamp_ms(value):
+    assert _replay(value) is None
+
+
+def test_replay_missing_timestamp_is_refused_even_with_a_locked_timing_claim():
+    locked = {
+        "time_source": "GPS_PPS",
+        "sync_state": "LOCKED",
+        "est_error_ms": 1,
+        "last_sync_ts": "2025-01-17T15:20:00Z",
+    }
+    assert _replay(_ABSENT, timing_quality=locked) is None
+
+
+def test_replay_usable_timestamp_still_emits():
+    event = _replay(946_684_800_000)
+    assert event["event"]["ts"] == "2000-01-01T00:00:00.000Z"
+    assert _replay(TS_MS)["event"]["ts"] == "2025-01-17T15:20:00.123Z"
+
+
+_LIVE_PATHS = {
+    "serial": lambda ts: translate_serial_line("2437.0,-45.2", platform_id="uav-01", timestamp_ms=ts),
+    "tunnel": lambda ts: translate_tunnel_payload(TUNNEL_BYTES, platform_id="uav-01", timestamp_ms=ts),
+    "custom": lambda ts: translate_custom_mavlink(CUSTOM_FRAME, platform_id="uav-01", timestamp_ms=ts),
+}
+
+
+@pytest.mark.parametrize("path", sorted(_LIVE_PATHS))
+@pytest.mark.parametrize("value", [v for v in _BAD_TIMES if v is not None], ids=repr)
+def test_live_paths_refuse_an_unusable_supplied_timestamp(path, value):
+    assert _LIVE_PATHS[path](value) is None
+
+
+@pytest.mark.parametrize("path", sorted(_LIVE_PATHS))
+def test_live_paths_use_a_usable_supplied_timestamp(path):
+    assert _LIVE_PATHS[path](TS_MS)["event"]["ts"] == "2025-01-17T15:20:00.123Z"
+
+
+@pytest.mark.parametrize("path", sorted(_LIVE_PATHS))
+def test_live_paths_without_a_timestamp_keep_the_clock_fallback(path):
+    # Unchanged pending the maintainer's ruling (doctrine F4-03): no wire
+    # format here carries a time, so the adapter's clock stands in, under the
+    # degraded UNKNOWN/UNSYNCED fallback.
+    event = _LIVE_PATHS[path](None)
+    assert event is not None
+    assert event["payload"]["timing_quality"]["sync_state"] == "UNSYNCED"

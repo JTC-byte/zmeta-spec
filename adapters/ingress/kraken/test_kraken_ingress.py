@@ -395,3 +395,52 @@ def test_json_usable_timestamp_ms_still_emits(value, ts):
     assert event is not None
     assert event["event"]["ts"] == ts
     VALIDATOR.validate(event)
+
+
+# --------------------------------------------------------------------------
+# CSV epoch_sec: the same 2000-01-01 floor, and no raise on wire data
+# --------------------------------------------------------------------------
+# translate_csv_row refused only ts_ms <= 0, so a seconds value before 2000
+# dated the event near 1970, and a value the platform cannot convert raised
+# out of translate_csv_row and ended translate_http_body for the whole body.
+
+
+def _csv_with_epoch(epoch):
+    return translate_csv_row([epoch] + CSV_FIELDS[1:], platform_id="rf-node-1")
+
+
+@pytest.mark.parametrize("epoch", ["1.0", "0.001", "86400", "946684799", "946684799.999"])
+def test_csv_refuses_an_epoch_before_2000(epoch):
+    assert _csv_with_epoch(epoch) is None
+
+
+@pytest.mark.parametrize("epoch", ["999999999999", "1e12", "1e15", "1000000000000"])
+def test_csv_refuses_an_unconvertible_epoch_without_raising(epoch):
+    # Read as seconds by the > 1e12 test, these land past year 3000, which
+    # datetime.fromtimestamp cannot represent on Windows (OSError) and past
+    # year 9999 elsewhere for the larger ones (ValueError/OverflowError).
+    assert _csv_with_epoch(epoch) is None
+
+
+def test_http_body_keeps_good_rows_beside_an_unconvertible_one():
+    good = ",".join(CSV_FIELDS)
+    bad = ",".join(["999999999999"] + CSV_FIELDS[1:])
+    body = "\n".join([good, bad, ""])
+    events = translate_http_body(body, platform_id="rf-node-1")
+    assert len(events) == 1
+    assert events[0]["event"]["ts"] == "2025-01-17T15:20:00.123Z"
+
+
+@pytest.mark.parametrize(
+    "epoch, ts",
+    [
+        ("946684800", "2000-01-01T00:00:00.000Z"),
+        ("1000000000001", "2001-09-09T01:46:40.001Z"),
+        ("1737127200.123", "2025-01-17T15:20:00.123Z"),
+    ],
+)
+def test_csv_usable_epoch_still_emits(epoch, ts):
+    event = _csv_with_epoch(epoch)
+    assert event is not None
+    assert event["event"]["ts"] == ts
+    VALIDATOR.validate(event)

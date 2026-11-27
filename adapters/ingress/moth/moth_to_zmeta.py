@@ -22,11 +22,12 @@ Source: Z-ISR edge/edge/sensors/moth_rf.py and edge/edge/zmeta_builder.py
 
 import math
 import struct
+import time
 
 from adapters.ingress.time_utils import coerce_timing_quality, epoch_ms_to_utc_z, utc_now_z
 from zmeta_uuid import uuid7
 
-ADAPTER_VERSION = "1.3.0"
+ADAPTER_VERSION = "1.4.0"
 SCHEMA_ID_SERIAL = "moth-serial"
 SCHEMA_ID_MAVLINK = "moth-mavlink"
 SCHEMA_ID_TUNNEL = "moth-tunnel"
@@ -47,6 +48,44 @@ _MOTH_CUSTOM_STRUCT = struct.Struct("<fh")
 
 def _utc_now():
     return utc_now_z()
+
+
+# 2000-01-01T00:00:00Z in epoch milliseconds. A time below it is not
+# plausibly epoch milliseconds (adapters/AUTHORING.md, epoch floor).
+EPOCH_FLOOR_MS = 946_684_800_000
+
+
+def _epoch_ms_to_ts(value):
+    """UTC-Z for a usable epoch-millisecond value, else None.
+
+    Refused: a boolean, anything that is not an int or float (a numeric
+    string included), a non-finite value, a value before 2000-01-01, and a
+    value the platform cannot convert. Fail closed: None, never an exception
+    on wire or caller data (adapters/AUTHORING.md).
+    """
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    if not math.isfinite(value) or value < EPOCH_FLOOR_MS:
+        return None
+    try:
+        return epoch_ms_to_utc_z(value)
+    except (ValueError, OverflowError, OSError):
+        return None
+
+
+def _live_ts(timestamp_ms):
+    """event.ts for the three live paths, whose wire formats carry no time.
+
+    A caller-supplied ``timestamp_ms`` is a time channel and must pass
+    ``_epoch_ms_to_ts`` or the reading is refused (None). When the caller
+    supplies none, the adapter's clock at translation stands in, labelled
+    only by the degraded UNKNOWN/UNSYNCED timing fallback. Whether an absent
+    value should refuse instead is open for the maintainer (doctrine F4-03),
+    so that fallback is kept unchanged.
+    """
+    if timestamp_ms is None:
+        return epoch_ms_to_utc_z(int(time.time() * 1000))
+    return _epoch_ms_to_ts(timestamp_ms)
 
 
 def _assert_true_north_bearing_frame(bearing_frame):
@@ -174,8 +213,6 @@ def translate_serial_line(line, *, platform_id, sensor_geo=None, sensor_id=None,
     Returns:
         ZMeta event dict, or None if unparseable.
     """
-    import time
-
     line = line.strip()
     if not line:
         return None
@@ -211,8 +248,9 @@ def translate_serial_line(line, *, platform_id, sensor_geo=None, sensor_id=None,
         if not math.isfinite(value):
             return None
 
-    ts_ms = timestamp_ms or int(time.time() * 1000)
-    ts_iso = epoch_ms_to_utc_z(ts_ms)
+    ts_iso = _live_ts(timestamp_ms)
+    if ts_iso is None:
+        return None
 
     geo, preserved_alt_m, needs_1_1_0 = _resolve_sensor_geo(sensor_geo)
     sid = sensor_id or DEFAULT_SENSOR_ID
@@ -274,8 +312,6 @@ def translate_tunnel_payload(payload_bytes, *, platform_id, sensor_geo=None,
     Returns:
         ZMeta event dict, or None if payload is invalid.
     """
-    import time
-
     if len(payload_bytes) < _TUNNEL_STRUCT.size:
         return None
 
@@ -283,8 +319,9 @@ def translate_tunnel_payload(payload_bytes, *, platform_id, sensor_geo=None,
     values = _TUNNEL_STRUCT.unpack_from(payload_bytes)
     raw = dict(zip(_TUNNEL_FIELDS, values))
 
-    ts_ms = timestamp_ms or int(time.time() * 1000)
-    ts_iso = epoch_ms_to_utc_z(ts_ms)
+    ts_iso = _live_ts(timestamp_ms)
+    if ts_iso is None:
+        return None
 
     geo, preserved_alt_m, needs_1_1_0 = _resolve_sensor_geo(sensor_geo)
     sid = sensor_id or DEFAULT_SENSOR_ID
@@ -375,8 +412,6 @@ def translate_custom_mavlink(frame_bytes, *, platform_id, sensor_geo=None,
     Returns:
         ZMeta event dict, or None if frame is invalid.
     """
-    import time
-
     if len(frame_bytes) < 12:
         return None
     payload_len = frame_bytes[1]
@@ -395,8 +430,9 @@ def translate_custom_mavlink(frame_bytes, *, platform_id, sensor_geo=None,
     if freq_mhz <= 0 or freq_mhz > 10000 or power_dbm > 10 or power_dbm < -200:
         return None
 
-    ts_ms = timestamp_ms or int(time.time() * 1000)
-    ts_iso = epoch_ms_to_utc_z(ts_ms)
+    ts_iso = _live_ts(timestamp_ms)
+    if ts_iso is None:
+        return None
 
     geo, preserved_alt_m, needs_1_1_0 = _resolve_sensor_geo(sensor_geo)
     sid = sensor_id or DEFAULT_SENSOR_ID
@@ -479,8 +515,6 @@ def translate_json_replay(raw, *, platform_id, sensor_geo=None, sensor_id=None,
         ZMeta event dict, or None if a schema-required RF measurement
         (frequency.center_hz or power.rssi_dbm) is missing.
     """
-    import time
-
     bearing_frame = _assert_true_north_bearing_frame(bearing_frame)
     bearing_obj = raw.get("bearing", {})
     freq_obj = raw.get("frequency", {})
@@ -492,9 +526,12 @@ def translate_json_replay(raw, *, platform_id, sensor_geo=None, sensor_id=None,
     if center_freq_hz is None or power_dbm is None:
         return None
 
-    ts_ms = raw.get("timestamp_ms", int(time.time() * 1000))
-
-    ts_iso = epoch_ms_to_utc_z(ts_ms)
+    # event.ts is the observation time (contract 5.1): a replay record
+    # without a usable timestamp_ms is refused, never stamped with the
+    # adapter's clock, on which the record's own timing claim would ride.
+    ts_iso = _epoch_ms_to_ts(raw.get("timestamp_ms"))
+    if ts_iso is None:
+        return None
 
     # Canonical geo is all-or-nothing (contract 6.8) and datum-gated
     # (contract 6.2, doctrine C1-01): the caller's sensor_geo takes
