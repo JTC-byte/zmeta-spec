@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+- 2026-11-30 — **The professional overview draws the adapter authoring path
+  as one compact figure** (Docs/advisory). `docs/img/g6-adapter-path.svg`
+  replaces the overview's Mermaid flowchart of the `adapters/AUTHORING.md`
+  path, which GitHub rendered as one narrow column about 1,570 pixels tall:
+  four preparation steps, the build, and the five-rung validation ladder
+  climbed from rung 1 to done, with `tools/check_adapter.py` across rungs 2
+  to 4, `PRODUCER_NOT_ALLOWED`, and the loop from a failed rung back to the
+  build. `docs/diagrams/generate_figures.py` checks the guide's headings,
+  ladder lines, the statements the figure repeats, and the ladder tools each
+  time it draws g6, and does not draw it if any of them has moved.
 - 2026-11-30 — **The professional overview shows each event family next to
   the source it came from, every family at every profile, the adapter
   creation path, and how to run and size ZMeta at the edge, with five

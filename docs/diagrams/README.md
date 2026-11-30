@@ -42,6 +42,7 @@ Outputs are written to `docs/img/`:
 | `g3-profile-bytes.svg` | Bytes per event family at each profile | `examples/zmeta-profile-{H,M,L}-examples.jsonl`, `policy/profiles.yaml` + repo encoders |
 | `g4-link-budget.svg` | Events per second a link's payload rate carries | the same examples; the 236-byte budget of the `Makefile` `measure-packets` target |
 | `g5-edge-footprint.svg` | Gateway CPU per event, memory, and a quarter-core run | `edge_footprint.json` |
+| `g6-adapter-path.svg` | The adapter authoring path and its validation ladder | `adapters/AUTHORING.md`: its headings, ladder lines, the statements the figure repeats, and the ladder tools, checked at generation time |
 
 The architecture, sequence, and flow diagrams in the overview are inline
 [Mermaid](https://mermaid.js.org/) blocks (rendered by GitHub), not files in this
@@ -67,5 +68,9 @@ directory.
   the example events or encoders change.
 - A figure that draws an event schema-checks it first and refuses to draw an
   event the stack would refuse.
+- A figure that summarizes a document checks it when drawn: g6 is not drawn
+  if `adapters/AUTHORING.md` no longer has a heading, ladder line, statement,
+  or tool the figure shows. Change the figure's lists in the generator with
+  the guide.
 - Keep figures vendor-neutral; program- or vendor-specific evidence does not
   belong in the public spec overview.

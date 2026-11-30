@@ -986,9 +986,12 @@ Open, in order of proximity:
    rather than placed by proximity so that the item numbers the worklog
    and the CHANGELOG cite stay as they are.
 9. **The overview's edge figures and their two data files** (branch
-   `wave/edge-overview-2026-11`, 2026-11-30). Figures g1 to g5 in
+   `wave/edge-overview-2026-11`, 2026-11-30). Figures g1 to g6 in
    `docs/zmeta_professional_overview.md` come from
-   `docs/diagrams/generate_figures.py`. g1 and g2 run the reference adapters
+   `docs/diagrams/generate_figures.py`. g6 draws the adapter authoring path
+   and is not drawn if `adapters/AUTHORING.md` loses a heading, ladder line,
+   repeated statement or ladder tool it shows; change the figure's lists in
+   the generator with the guide. g1 and g2 run the reference adapters
    and the two projection validators at generation time, so the generator
    now needs `requirements.txt` installed; a change to an adapter's output,
    the projection catalog or the precision policy shows up as a redrawn
