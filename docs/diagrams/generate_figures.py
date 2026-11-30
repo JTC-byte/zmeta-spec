@@ -30,10 +30,13 @@ Outputs (written to docs/img/):
     g3-profile-bytes.svg        Bytes per event family at each profile
     g4-link-budget.svg          Events per second a link's payload rate carries
     g5-edge-footprint.svg       Gateway CPU per event and memory, from edge_footprint.json
+    g6-adapter-path.svg         The adapter authoring path and validation ladder, held to adapters/AUTHORING.md
 
 The B through F figures use the standard library only. The G figures run the
 reference adapters on the made-up inputs in raw_inputs.json and schema-check
-every event, so they need the runtime requirements (requirements.txt).
+every event, so they need the runtime requirements (requirements.txt). g6
+reads adapters/AUTHORING.md and is not drawn if the guide no longer has a
+heading, ladder rung, statement or tool the figure shows.
 """
 
 from __future__ import annotations
@@ -2044,6 +2047,156 @@ def figure_edge_footprint() -> None:
           f"rss={steady['samples'][-1]['rss']}")
 
 
+# --------------------------------------------------------------------------- #
+# G6: the adapter authoring path, checked against adapters/AUTHORING.md
+# --------------------------------------------------------------------------- #
+AUTHORING = ROOT / "adapters" / "AUTHORING.md"
+# The guide headings the figure's boxes summarize. The figure is not drawn if
+# one has been renamed or removed, so it cannot drift from the guide unseen.
+AUTHORING_HEADINGS = [
+    "## 0. Orient",
+    "## 1. Know ZMeta's Input Floor",
+    "## 2. Choose The Layer",
+    "## 3. The Non-Negotiables",
+    "## Start From A Mapping Pack, Not A Blank File",
+    "## 4. Build",
+    "## 5. Validate: The Ladder",
+    "## 7. Producer Authority Is Deployment Policy",
+    "## 8. Definition Of Done",
+]
+# (the rung's name in the figure, the guide's line for it, the command as shown, shortened)
+LADDER_RUNGS = [
+    ("unit tests", "# 1. Your colocated unit tests", "pytest adapters/ingress/<yours>"),
+    ("schema and policy", "# 2. Schema + policy validation of emitted events",
+     "validate.py --profile H --strict"),
+    ("compatibility pre-check", "# 3. Migration / semantic-honesty pre-check",
+     "check_compat.py --target <tag>"),
+    ("harness fixtures", "# 4. Harness fixtures that call your adapter and pin its outputs",
+     "validate_adapter_conformance.py"),
+    ("kernel gate", "# 5. Full kernel gate (prove nothing else regressed)",
+     "validate_conformance.py --kernel-gate"),
+]
+# Statements of the guide the figure repeats, matched with whitespace collapsed.
+AUTHORING_CLAIMS = [
+    "runs the tool-based steps 2-4",
+    "ladder steps 2-4 fail with `PRODUCER_NOT_ALLOWED`",
+    "renaming your producer is the supported move",
+    "The validation ladder is green, including the full kernel gate.",
+]
+LADDER_TOOLS = ["tools/validate.py", "tools/check_compat.py", "tools/validate_adapter_conformance.py",
+                "tools/validate_conformance.py", "tools/check_adapter.py"]
+
+
+def _check_authoring(guide: Path = AUTHORING) -> None:
+    """Refuse to draw g6 unless the guide still has each heading, rung, claim and tool the figure shows."""
+    text = guide.read_text(encoding="utf-8")
+    lines = [ln.rstrip() for ln in text.splitlines()]
+    flat = " ".join(text.split())
+    problems = [f"heading {h!r}" for h in AUTHORING_HEADINGS if h not in lines]
+    rungs = [ln for ln in lines if re.match(r"# [1-9]\. ", ln)]
+    if rungs != [r[1] for r in LADDER_RUNGS]:
+        problems.append(f"ladder {rungs!r}")
+    problems += [f"claim {c!r}" for c in AUTHORING_CLAIMS if c not in flat]
+    problems += [f"tool {t}" for t in LADDER_TOOLS if not (ROOT / t).is_file() or t not in flat]
+    if problems:
+        raise RuntimeError("g6 not drawn; adapters/AUTHORING.md no longer matches it: " + "; ".join(problems))
+
+
+def figure_adapter_path() -> None:
+    _check_authoring()
+    good, bad = FAMILY["FUSION_EVENT"], FAMILY["COMMAND_EVENT"]
+    s = Svg(1000, 532, "Building an adapter: four preparation steps, the build, then a five-rung validation "
+                       "ladder climbed from rung 1 until every rung is green")
+    s.text(26, 34, "Building an adapter, in the order of the authoring guide", size=21, weight="700")
+    s.text(26, 56, "Steps from adapters/AUTHORING.md, its section numbers in grey. Prepare from the top, build, "
+                   "then climb the ladder from rung 1.", size=12.5, fill=MUTED)
+
+    # Prepare: four steps down the left. The last step, the build and rung 1 share one line.
+    prep = [
+        ("Orient", "§0", "pin a release tag, read the rules"),
+        ("Know the input floor", "§1", "decoded output, not raw signal"),
+        ("Choose the layer", "§2", "emit what the input is"),
+        ("Start from a mapping pack", "", "or the nearest reference adapter"),
+    ]
+    px, pw, ph, pitch, py0 = 26, 240, 58, 94, 113
+    s.text(px, py0 - 10, "PREPARE", size=11.5, weight="700", fill=MUTED)
+    for i, (title, sec, detail) in enumerate(prep):
+        y = py0 + i * pitch
+        s.rect(px, y, pw, ph, fill=PANEL, stroke=PANEL_STROKE, rx=8)
+        s.text(px + 14, y + 23, title, size=13.5, weight="700")
+        if sec:
+            s.text(px + pw - 12, y + 23, sec, size=11.5, fill=MUTED, anchor="end")
+        s.text(px + 14, y + 43, detail, size=12)
+        if i < len(prep) - 1:
+            s.arrow(px + pw / 2, y + ph + 2, px + pw / 2, y + pitch - 2, color=MUTED, sw=1.8, head=7)
+    flow_y = py0 + 3 * pitch + ph / 2
+
+    # Build.
+    bx, bw, by = 296, 200, py0 + 2 * pitch
+    bh = py0 + 3 * pitch + ph - by
+    s.rect(bx, by, bw, bh, fill=PANEL, stroke=PANEL_STROKE, rx=8)
+    s.text(bx + 14, by + 23, "Build", size=13.5, weight="700")
+    s.text(bx + bw - 12, by + 23, "§3, §4", size=11.5, fill=MUTED, anchor="end")
+    s.text(bx + 14, by + 48, "translate_<subject>()", size=11.5, family=MONO)
+    for j, line in enumerate(["returns events, or refuses", "with [] or None", "UTC Z time, units, lineage",
+                              "never invents a measurement"]):
+        s.text(bx + 14, by + 68 + j * 19, line, size=12)
+    s.arrow(px + pw + 2, flow_y, bx - 2, flow_y, color=INK, sw=1.8, head=7)
+
+    # The ladder, climbed from rung 1 at the bottom.
+    xl, xr, rung_pitch, rh = 536, 806, 52, 40
+    centers = [flow_y - k * rung_pitch for k in range(len(LADDER_RUNGS))]
+    top, bottom = centers[-1] - rh / 2 - 10, centers[0] + rh / 2 + 12
+    s.line(xl, top, xl, bottom, stroke=SOURCE_GREY, sw=4)
+    s.line(xr, top, xr, bottom, stroke=SOURCE_GREY, sw=4)
+    for k, ((name, _, cmd), yc) in enumerate(zip(LADDER_RUNGS, centers)):
+        s.rect(xl + 12, yc - rh / 2, xr - xl - 20, rh, fill=PANEL, stroke=PANEL_STROKE, rx=6)
+        s.circle(xl, yc, 10.5, fill=INK)
+        s.text(xl, yc + 4.5, str(k + 1), size=12, fill="#ffffff", anchor="middle", weight="700")
+        s.text(xl + 24, yc - 3, name, size=12.5, weight="700")
+        s.text(xl + 24, yc + 13, cmd, size=10.5, family=MONO, fill=MUTED)
+    s.arrow(bx + bw + 2, flow_y, xl - 12, flow_y, color=INK, sw=1.8, head=7)
+    s.text(xl - 16, centers[-1] - 4, "VALIDATION LADDER  §5", size=11.5, weight="700", fill=MUTED, anchor="end")
+    s.text(xl - 16, centers[-1] + 12, "climb from rung 1", size=11.5, fill=MUTED, anchor="end")
+
+    # Done, above the top rung.
+    dy, dh = 94, 82
+    s.rect(xl, dy, xr - xl, dh, fill="#eaf5f0", stroke=good, sw=1.5, rx=8)
+    s.text(xl + 14, dy + 22, "Done", size=15, weight="700", fill=good)
+    s.text(xr - 12, dy + 22, "§8", size=11.5, fill=MUTED, anchor="end")
+    for j, line in enumerate(["every rung green, the kernel gate too;", "fixtures pin the semantics that matter;",
+                              "claims cite the tag and contract hashes"]):
+        s.text(xl + 14, dy + 42 + j * 15.5, line, size=11.5)
+    s.arrow((xl + xr) / 2, centers[-1] - rh / 2 - 2, (xl + xr) / 2, dy + dh + 2, color=good, sw=2, head=7)
+
+    # check_adapter.py and PRODUCER_NOT_ALLOWED both concern rungs 2 to 4.
+    b_top, b_bot = centers[3] - rh / 2, centers[1] + rh / 2
+    s.line(xr + 8, b_top, xr + 14, b_top, stroke=MUTED, sw=1.5)
+    s.line(xr + 14, b_top, xr + 14, b_bot, stroke=MUTED, sw=1.5)
+    s.line(xr + 8, b_bot, xr + 14, b_bot, stroke=MUTED, sw=1.5)
+    nx = xr + 24
+    s.text(nx, b_top + 14, "check_adapter.py", size=11.5, weight="700", family=MONO)
+    s.text(nx, b_top + 30, "runs rungs 2 to 4", size=11.5)
+    s.text(nx, b_top + 45, "in one command", size=11.5)
+    s.text(nx, b_top + 74, "PRODUCER_NOT_ALLOWED", size=11, weight="700", family=MONO, fill=bad)
+    for j, line in enumerate(["on rungs 2 to 4 means", "renaming the producer", "to an allowed pattern"]):
+        s.text(nx, b_top + 90 + j * 15, line, size=11.5)
+    s.text(nx, b_top + 135, "guide §7", size=11.5, fill=MUTED)
+
+    # A failed rung goes back to the build.
+    lx, ly, back_x = (xl + xr) / 2, bottom + 32, bx + bw / 2
+    s.line(lx, bottom + 2, lx, ly, stroke=bad, sw=1.8, dash="5 4")
+    s.line(lx, ly, back_x, ly, stroke=bad, sw=1.8, dash="5 4")
+    s.arrow(back_x, ly, back_x, by + bh + 2, color=bad, sw=1.8, head=7, dash="5 4")
+    s.text((lx + back_x) / 2, ly - 7, "a rung fails: fix the build and climb again", size=12, fill=bad,
+           anchor="middle")
+
+    s.text(26, 518, "Commands shortened; AUTHORING.md section 5 gives them in full. The worked example, "
+                    "adapters/ingress/example-vendor/, passes rungs 1 to 4.", size=12, fill=INK)
+    s.save(IMG_DIR / "g6-adapter-path.svg")
+    print("  wrote g6-adapter-path.svg  checked against adapters/AUTHORING.md")
+
+
 def main() -> None:
     IMG_DIR.mkdir(parents=True, exist_ok=True)
     print(f"Writing figures to {IMG_DIR}")
@@ -2068,6 +2221,7 @@ def main() -> None:
         figure_profile_bytes,
         figure_link_budget,
         figure_edge_footprint,
+        figure_adapter_path,
     ):
         try:
             fn()

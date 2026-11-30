@@ -2,9 +2,10 @@
 
 ## Current Resume Note
 
-- Last updated: 2026-11-30 (the professional overview's raw-versus-ZMeta,
-  adapter, edge-running and footprint sections, figures g1 to g5 and
-  `tools/sim/footprint.py`; 2026-11-26: the Kraken CSV path and the moth adapter
+- Last updated: 2026-11-30 (the overview's adapter path drawn as figure g6
+  and checked against the authoring guide; the professional overview's
+  raw-versus-ZMeta, adapter, edge-running and footprint sections, figures g1
+  to g5 and `tools/sim/footprint.py`; 2026-11-26: the Kraken CSV path and the moth adapter
   refuse an unusable time; the Kraken JSON path refuses an unusable
   `timestamp_ms`, and the bladeRF `validate()` checks an event against its
   own schema branch; the handoff's current state names develop at 56847a8
@@ -97,6 +98,28 @@
   carried-list records pass; heading_deg defined; records pass after 7.6;
   2026-10-02: the reference gateway keeps a bounded event index;
   2026-10-01: the reference gateway holds a command's `task_id` for its whole validity)
+- **2026-11-30 (the overview's adapter path as figure g6).** Branch
+  `wave/edge-overview-2026-11` after its merge into develop at 7be2d22,
+  Docs/advisory. On GitHub the overview's Mermaid flowchart of the
+  `adapters/AUTHORING.md` path rendered as one narrow column 1,574 pixels
+  tall in a 1,006-pixel content column, because GitHub wraps Mermaid labels
+  narrowly. `docs/img/g6-adapter-path.svg` (1000 by 532) replaces it: four
+  preparation steps, the build, and the five-rung ladder climbed from rung 1
+  to done, with `tools/check_adapter.py` across rungs 2 to 4,
+  `PRODUCER_NOT_ALLOWED`, and the loop from a failed rung back to the build.
+  `generate_figures.py` checks the guide's nine headings, its five ladder
+  lines, four statements the figure repeats and the five ladder tools each
+  time it draws g6. Negative controls, each seen to refuse: a renamed
+  section 5 heading, a removed rung, and changed producer, wrapper and done
+  statements. The figure's 53 text elements were measured in headless Edge:
+  none leaves its box or the canvas and none overlaps another (a planted
+  overlong command was flagged); the tightest, the kernel-gate command,
+  keeps 11 percent spare width. Rendered on GitHub's light and dark page
+  colours. Gates on the branch: the kernel gate red only in its two release
+  stages (the stale manifest pins), examples 51/51, roadmap ok,
+  `python -m pytest -q` 3,190 passed, 5 skipped and 5 failed (the
+  release-pin tests), `git diff --check` clean. No manifest-listed file
+  changes, so the release pins are unaffected.
 - **2026-11-30 (the professional overview's raw-versus-ZMeta, adapter,
   edge-running and footprint sections).** Branch
   `wave/edge-overview-2026-11` from 92b7185, Docs/advisory plus a

@@ -1129,22 +1129,7 @@ written for a human developer or an AI coding agent building a new adapter
 against a pinned release. It adds no rules of its own and defers to the
 contract, the schemas, and the policy pack. Its path, in the guide's order:
 
-```mermaid
-flowchart TD
-  O["Orient<br/>pin a release tag, read the mapping rules"]
-  F["Know the input floor<br/>decoded output in, raw signal stays upstream"]
-  L["Choose the layer<br/>emit what the input is"]
-  P["Start from a mapping pack<br/>or the nearest reference adapter"]
-  B["Build the translate entry points<br/>UTC Z time, units, lineage, fail closed"]
-  V{"Validation ladder<br/>green?"}
-  N["Rename the producer<br/>to match the policy allowlist"]
-  D["Definition of done<br/>fixtures pin semantics; claims cite tag and hashes"]
-  O --> F --> L --> P --> B --> V
-  V -->|"no: fix the adapter"| B
-  V -->|"no: PRODUCER_NOT_ALLOWED"| N
-  N --> V
-  V -->|"yes"| D
-```
+![Four preparation steps down the left (orient, know the input floor, choose the layer, start from a mapping pack), then the build of the translate entry points, then a five-rung validation ladder climbed from rung 1 (unit tests, schema and policy, compatibility pre-check, harness fixtures, kernel gate) to done. check_adapter.py runs rungs 2 to 4; PRODUCER_NOT_ALLOWED on those rungs means renaming the producer; a failed rung goes back to the build.](img/g6-adapter-path.svg)
 
 1. **Orient and pin.** Check out a release tag, read `adapters/README.md` and
    `adapters/ingress/template/README.md`, then the contract sections for the

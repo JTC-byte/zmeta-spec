@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="532" viewBox="0 0 1000 532" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" role="img" aria-label="Building an adapter: four preparation steps, the build, then a five-rung validation ladder climbed from rung 1 until every rung is green">
+<rect x="0.0" y="0.0" width="1000.0" height="532.0" rx="0" fill="#ffffff" stroke="none" stroke-width="1.0"/>
+<text x="26.0" y="34.0" font-size="21" fill="#1b2330" text-anchor="start" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Building an adapter, in the order of the authoring guide</text>
+<text x="26.0" y="56.0" font-size="12.5" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Steps from adapters/AUTHORING.md, its section numbers in grey. Prepare from the top, build, then climb the ladder from rung 1.</text>
+<text x="26.0" y="103.0" font-size="11.5" fill="#5b6b7b" text-anchor="start" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">PREPARE</text>
+<rect x="26.0" y="113.0" width="240.0" height="58.0" rx="8" fill="#f3f6fa" stroke="#cdd8e3" stroke-width="1.0"/>
+<text x="40.0" y="136.0" font-size="13.5" fill="#1b2330" text-anchor="start" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Orient</text>
+<text x="254.0" y="136.0" font-size="11.5" fill="#5b6b7b" text-anchor="end" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">§0</text>
+<text x="40.0" y="156.0" font-size="12" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">pin a release tag, read the rules</text>
+<line x1="146.0" y1="173.0" x2="146.0" y2="198.0" stroke="#5b6b7b" stroke-width="1.8"/>
+<polygon points="146.0,205.0 143.0,198.7 149.0,198.7" fill="#5b6b7b" stroke="none" stroke-width="1.0"/>
+<rect x="26.0" y="207.0" width="240.0" height="58.0" rx="8" fill="#f3f6fa" stroke="#cdd8e3" stroke-width="1.0"/>
+<text x="40.0" y="230.0" font-size="13.5" fill="#1b2330" text-anchor="start" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Know the input floor</text>
+<text x="254.0" y="230.0" font-size="11.5" fill="#5b6b7b" text-anchor="end" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">§1</text>
+<text x="40.0" y="250.0" font-size="12" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">decoded output, not raw signal</text>
+<line x1="146.0" y1="267.0" x2="146.0" y2="292.0" stroke="#5b6b7b" stroke-width="1.8"/>
+<polygon points="146.0,299.0 143.0,292.7 149.0,292.7" fill="#5b6b7b" stroke="none" stroke-width="1.0"/>
+<rect x="26.0" y="301.0" width="240.0" height="58.0" rx="8" fill="#f3f6fa" stroke="#cdd8e3" stroke-width="1.0"/>
+<text x="40.0" y="324.0" font-size="13.5" fill="#1b2330" text-anchor="start" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Choose the layer</text>
+<text x="254.0" y="324.0" font-size="11.5" fill="#5b6b7b" text-anchor="end" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">§2</text>
+<text x="40.0" y="344.0" font-size="12" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">emit what the input is</text>
+<line x1="146.0" y1="361.0" x2="146.0" y2="386.0" stroke="#5b6b7b" stroke-width="1.8"/>
+<polygon points="146.0,393.0 143.0,386.7 149.0,386.7" fill="#5b6b7b" stroke="none" stroke-width="1.0"/>
+<rect x="26.0" y="395.0" width="240.0" height="58.0" rx="8" fill="#f3f6fa" stroke="#cdd8e3" stroke-width="1.0"/>
+<text x="40.0" y="418.0" font-size="13.5" fill="#1b2330" text-anchor="start" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Start from a mapping pack</text>
+<text x="40.0" y="438.0" font-size="12" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">or the nearest reference adapter</text>
+<rect x="296.0" y="301.0" width="200.0" height="152.0" rx="8" fill="#f3f6fa" stroke="#cdd8e3" stroke-width="1.0"/>
+<text x="310.0" y="324.0" font-size="13.5" fill="#1b2330" text-anchor="start" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Build</text>
+<text x="484.0" y="324.0" font-size="11.5" fill="#5b6b7b" text-anchor="end" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">§3, §4</text>
+<text x="310.0" y="349.0" font-size="11.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">translate_&lt;subject&gt;()</text>
+<text x="310.0" y="369.0" font-size="12" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">returns events, or refuses</text>
+<text x="310.0" y="388.0" font-size="12" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">with [] or None</text>
+<text x="310.0" y="407.0" font-size="12" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">UTC Z time, units, lineage</text>
+<text x="310.0" y="426.0" font-size="12" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">never invents a measurement</text>
+<line x1="268.0" y1="424.0" x2="287.0" y2="424.0" stroke="#1b2330" stroke-width="1.8"/>
+<polygon points="294.0,424.0 287.7,427.0 287.7,421.0" fill="#1b2330" stroke="none" stroke-width="1.0"/>
+<line x1="536.0" y1="186.0" x2="536.0" y2="456.0" stroke="#8a97a6" stroke-width="4"/>
+<line x1="806.0" y1="186.0" x2="806.0" y2="456.0" stroke="#8a97a6" stroke-width="4"/>
+<rect x="548.0" y="404.0" width="250.0" height="40.0" rx="6" fill="#f3f6fa" stroke="#cdd8e3" stroke-width="1.0"/>
+<circle cx="536.0" cy="424.0" r="10.5" fill="#1b2330" stroke="none" stroke-width="1.0"/>
+<text x="536.0" y="428.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">1</text>
+<text x="560.0" y="421.0" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">unit tests</text>
+<text x="560.0" y="437.0" font-size="10.5" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">pytest adapters/ingress/&lt;yours&gt;</text>
+<rect x="548.0" y="352.0" width="250.0" height="40.0" rx="6" fill="#f3f6fa" stroke="#cdd8e3" stroke-width="1.0"/>
+<circle cx="536.0" cy="372.0" r="10.5" fill="#1b2330" stroke="none" stroke-width="1.0"/>
+<text x="536.0" y="376.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">2</text>
+<text x="560.0" y="369.0" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">schema and policy</text>
+<text x="560.0" y="385.0" font-size="10.5" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">validate.py --profile H --strict</text>
+<rect x="548.0" y="300.0" width="250.0" height="40.0" rx="6" fill="#f3f6fa" stroke="#cdd8e3" stroke-width="1.0"/>
+<circle cx="536.0" cy="320.0" r="10.5" fill="#1b2330" stroke="none" stroke-width="1.0"/>
+<text x="536.0" y="324.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">3</text>
+<text x="560.0" y="317.0" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">compatibility pre-check</text>
+<text x="560.0" y="333.0" font-size="10.5" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">check_compat.py --target &lt;tag&gt;</text>
+<rect x="548.0" y="248.0" width="250.0" height="40.0" rx="6" fill="#f3f6fa" stroke="#cdd8e3" stroke-width="1.0"/>
+<circle cx="536.0" cy="268.0" r="10.5" fill="#1b2330" stroke="none" stroke-width="1.0"/>
+<text x="536.0" y="272.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">4</text>
+<text x="560.0" y="265.0" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">harness fixtures</text>
+<text x="560.0" y="281.0" font-size="10.5" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">validate_adapter_conformance.py</text>
+<rect x="548.0" y="196.0" width="250.0" height="40.0" rx="6" fill="#f3f6fa" stroke="#cdd8e3" stroke-width="1.0"/>
+<circle cx="536.0" cy="216.0" r="10.5" fill="#1b2330" stroke="none" stroke-width="1.0"/>
+<text x="536.0" y="220.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">5</text>
+<text x="560.0" y="213.0" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">kernel gate</text>
+<text x="560.0" y="229.0" font-size="10.5" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">validate_conformance.py --kernel-gate</text>
+<line x1="498.0" y1="424.0" x2="517.0" y2="424.0" stroke="#1b2330" stroke-width="1.8"/>
+<polygon points="524.0,424.0 517.7,427.0 517.7,421.0" fill="#1b2330" stroke="none" stroke-width="1.0"/>
+<text x="520.0" y="212.0" font-size="11.5" fill="#5b6b7b" text-anchor="end" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">VALIDATION LADDER  §5</text>
+<text x="520.0" y="228.0" font-size="11.5" fill="#5b6b7b" text-anchor="end" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">climb from rung 1</text>
+<rect x="536.0" y="94.0" width="270.0" height="82.0" rx="8" fill="#eaf5f0" stroke="#2e8b6f" stroke-width="1.5"/>
+<text x="550.0" y="116.0" font-size="15" fill="#2e8b6f" text-anchor="start" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Done</text>
+<text x="794.0" y="116.0" font-size="11.5" fill="#5b6b7b" text-anchor="end" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">§8</text>
+<text x="550.0" y="136.0" font-size="11.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">every rung green, the kernel gate too;</text>
+<text x="550.0" y="151.5" font-size="11.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">fixtures pin the semantics that matter;</text>
+<text x="550.0" y="167.0" font-size="11.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">claims cite the tag and contract hashes</text>
+<line x1="671.0" y1="194.0" x2="671.0" y2="185.0" stroke="#2e8b6f" stroke-width="2"/>
+<polygon points="671.0,178.0 674.0,184.3 668.0,184.3" fill="#2e8b6f" stroke="none" stroke-width="1.0"/>
+<line x1="814.0" y1="248.0" x2="820.0" y2="248.0" stroke="#5b6b7b" stroke-width="1.5"/>
+<line x1="820.0" y1="248.0" x2="820.0" y2="392.0" stroke="#5b6b7b" stroke-width="1.5"/>
+<line x1="814.0" y1="392.0" x2="820.0" y2="392.0" stroke="#5b6b7b" stroke-width="1.5"/>
+<text x="830.0" y="262.0" font-size="11.5" fill="#1b2330" text-anchor="start" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">check_adapter.py</text>
+<text x="830.0" y="278.0" font-size="11.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">runs rungs 2 to 4</text>
+<text x="830.0" y="293.0" font-size="11.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">in one command</text>
+<text x="830.0" y="322.0" font-size="11" fill="#b5483d" text-anchor="start" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">PRODUCER_NOT_ALLOWED</text>
+<text x="830.0" y="338.0" font-size="11.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">on rungs 2 to 4 means</text>
+<text x="830.0" y="353.0" font-size="11.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">renaming the producer</text>
+<text x="830.0" y="368.0" font-size="11.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">to an allowed pattern</text>
+<text x="830.0" y="383.0" font-size="11.5" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">guide §7</text>
+<line x1="671.0" y1="458.0" x2="671.0" y2="488.0" stroke="#b5483d" stroke-width="1.8" stroke-dasharray="5 4"/>
+<line x1="671.0" y1="488.0" x2="396.0" y2="488.0" stroke="#b5483d" stroke-width="1.8" stroke-dasharray="5 4"/>
+<line x1="396.0" y1="488.0" x2="396.0" y2="462.0" stroke="#b5483d" stroke-width="1.8" stroke-dasharray="5 4"/>
+<polygon points="396.0,455.0 399.0,461.3 393.0,461.3" fill="#b5483d" stroke="none" stroke-width="1.0"/>
+<text x="533.5" y="481.0" font-size="12" fill="#b5483d" text-anchor="middle" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">a rung fails: fix the build and climb again</text>
+<text x="26.0" y="518.0" font-size="12" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Commands shortened; AUTHORING.md section 5 gives them in full. The worked example, adapters/ingress/example-vendor/, passes rungs 1 to 4.</text>
+</svg>
