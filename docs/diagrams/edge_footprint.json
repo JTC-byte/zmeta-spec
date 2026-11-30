@@ -1,0 +1,606 @@
+{
+ "note": "Runs of tools/sim/footprint.py against the reference gateway at develop 92b7185. Load: the Profile H RF observation from examples/zmeta-profile-H-examples.jsonl, a fresh event_id per send, JSON in and compact CBOR out, CoT off. Runs named *_long last 480 s, past the gateway's 300 s event_id dedupe window and, at 150/s, past the 65,536-entry lineage index; their samples are taken every 30 s and their steady_* fields cover the samples from 330 s on. The other runs are short and measure a gateway that has just started. The host run is Windows 11 on a desktop x86-64 CPU with Python 3.14.0. Container runs are Linux on the same CPU under Docker, Python 3.12.16 on Debian slim with jsonschema 4.26.0, referencing 0.37.0 and PyYAML 6.0.3, and no cbor2, so CBOR goes through the repository's zmeta_cbor; cpus and memory are the docker run --cpus and --memory (equal to --memory-swap) limits.",
+ "commands": {
+  "host": "python tools/sim/footprint.py --events 3000 --rate 150 --stages --json",
+  "container": "docker run --rm --network none --cpus=<cpus> --memory=<memory> --memory-swap=<memory> -v <repo>:/zmeta:ro -w /zmeta <python image with requirements.txt> python tools/sim/footprint.py <args> --json",
+  "long": "python tools/sim/footprint.py --events <rate x 480> --rate <rate> --json"
+ },
+ "runs": [
+  {
+   "run": "host_150",
+   "platform": "win32",
+   "python": "3.14.0",
+   "cbor2_installed": true,
+   "profile": "H",
+   "output_encoding": "compact",
+   "template": "OBSERVATION_EVENT/RF",
+   "in_bytes_per_event": 542,
+   "out_bytes_per_event": 315,
+   "offered": 3000,
+   "offered_rate": 150.0,
+   "gateway_received": 3000,
+   "delivered": 3000,
+   "startup_s": 0.31,
+   "python_floor_rss": 11415552,
+   "gateway_idle_rss": 41943040,
+   "gateway_peak_rss": 43409408,
+   "gateway_cpu_s": 7.922,
+   "cpu_us_per_event": 2640.6,
+   "events_per_core_second": 379,
+   "core_busy_pct": 39.6,
+   "stages": [
+    {
+     "stage": "adapter: KrakenSDR CSV row to event",
+     "cpu_us_per_event": 7.5
+    },
+    {
+     "stage": "schema validation, v1.0",
+     "cpu_us_per_event": 930.2
+    },
+    {
+     "stage": "compact encode",
+     "cpu_us_per_event": 88.1
+    },
+    {
+     "stage": "compact decode",
+     "cpu_us_per_event": 35.6
+    }
+   ]
+  },
+  {
+   "run": "c1_150",
+   "cpus": 1,
+   "memory": "256m",
+   "platform": "linux",
+   "python": "3.12.16",
+   "cbor2_installed": false,
+   "profile": "H",
+   "output_encoding": "compact",
+   "template": "OBSERVATION_EVENT/RF",
+   "in_bytes_per_event": 542,
+   "out_bytes_per_event": 315,
+   "offered": 3000,
+   "offered_rate": 150.0,
+   "gateway_received": 3000,
+   "delivered": 3000,
+   "startup_s": 0.4,
+   "python_floor_rss": 8388608,
+   "gateway_idle_rss": 39673856,
+   "gateway_peak_rss": 40722432,
+   "gateway_cpu_s": 8.08,
+   "cpu_us_per_event": 2693.3,
+   "events_per_core_second": 371,
+   "core_busy_pct": 40.4,
+   "stages": [
+    {
+     "stage": "adapter: KrakenSDR CSV row to event",
+     "cpu_us_per_event": 8.1
+    },
+    {
+     "stage": "schema validation, v1.0",
+     "cpu_us_per_event": 1006.0
+    },
+    {
+     "stage": "compact encode",
+     "cpu_us_per_event": 87.0
+    },
+    {
+     "stage": "compact decode",
+     "cpu_us_per_event": 34.6
+    }
+   ]
+  },
+  {
+   "run": "q_60",
+   "cpus": 0.25,
+   "memory": "128m",
+   "platform": "linux",
+   "python": "3.12.16",
+   "cbor2_installed": false,
+   "profile": "H",
+   "output_encoding": "compact",
+   "template": "OBSERVATION_EVENT/RF",
+   "in_bytes_per_event": 542,
+   "out_bytes_per_event": 315,
+   "offered": 1800,
+   "offered_rate": 60.0,
+   "gateway_received": 1800,
+   "delivered": 1800,
+   "startup_s": 0.65,
+   "python_floor_rss": 8650752,
+   "gateway_idle_rss": 39669760,
+   "gateway_peak_rss": 40456192,
+   "gateway_cpu_s": 4.72,
+   "cpu_us_per_event": 2622.2,
+   "events_per_core_second": 381,
+   "core_busy_pct": 15.7
+  },
+  {
+   "run": "q_90",
+   "cpus": 0.25,
+   "memory": "128m",
+   "platform": "linux",
+   "python": "3.12.16",
+   "cbor2_installed": false,
+   "profile": "H",
+   "output_encoding": "compact",
+   "template": "OBSERVATION_EVENT/RF",
+   "in_bytes_per_event": 542,
+   "out_bytes_per_event": 315,
+   "offered": 2400,
+   "offered_rate": 90.0,
+   "gateway_received": 2400,
+   "delivered": 2400,
+   "startup_s": 0.64,
+   "python_floor_rss": 8650752,
+   "gateway_idle_rss": 40120320,
+   "gateway_peak_rss": 40644608,
+   "gateway_cpu_s": 6.22,
+   "cpu_us_per_event": 2591.7,
+   "events_per_core_second": 386,
+   "core_busy_pct": 23.3
+  },
+  {
+   "run": "q_120",
+   "cpus": 0.25,
+   "memory": "128m",
+   "platform": "linux",
+   "python": "3.12.16",
+   "cbor2_installed": false,
+   "profile": "H",
+   "output_encoding": "compact",
+   "template": "OBSERVATION_EVENT/RF",
+   "in_bytes_per_event": 542,
+   "out_bytes_per_event": 315,
+   "offered": 2400,
+   "offered_rate": 120.0,
+   "gateway_received": 2000,
+   "delivered": 2000,
+   "startup_s": 0.66,
+   "python_floor_rss": 8650752,
+   "gateway_idle_rss": 39378944,
+   "gateway_peak_rss": 39641088,
+   "gateway_cpu_s": 5.07,
+   "cpu_us_per_event": 2535.0,
+   "events_per_core_second": 394,
+   "core_busy_pct": 25.3
+  },
+  {
+   "run": "q64_60",
+   "cpus": 0.25,
+   "memory": "64m",
+   "platform": "linux",
+   "python": "3.12.16",
+   "cbor2_installed": false,
+   "profile": "H",
+   "output_encoding": "compact",
+   "template": "OBSERVATION_EVENT/RF",
+   "in_bytes_per_event": 542,
+   "out_bytes_per_event": 315,
+   "offered": 1800,
+   "offered_rate": 60.0,
+   "gateway_received": 1800,
+   "delivered": 1800,
+   "startup_s": 0.65,
+   "python_floor_rss": 8388608,
+   "gateway_idle_rss": 40198144,
+   "gateway_peak_rss": 40722432,
+   "gateway_cpu_s": 4.76,
+   "cpu_us_per_event": 2644.4,
+   "events_per_core_second": 378,
+   "core_busy_pct": 15.9
+  },
+  {
+   "run": "c1_150_long",
+   "cpus": 1,
+   "memory": "256m",
+   "platform": "linux",
+   "python": "3.12.16",
+   "cbor2_installed": false,
+   "profile": "H",
+   "output_encoding": "compact",
+   "template": "OBSERVATION_EVENT/RF",
+   "in_bytes_per_event": 542,
+   "out_bytes_per_event": 315,
+   "offered": 72000,
+   "offered_rate": 150.0,
+   "gateway_received": 72000,
+   "delivered": 72000,
+   "startup_s": 0.4,
+   "python_floor_rss": 8650752,
+   "gateway_idle_rss": 39866368,
+   "gateway_peak_rss": 56438784,
+   "gateway_cpu_s": 224.82,
+   "cpu_us_per_event": 3122.5,
+   "events_per_core_second": 320,
+   "core_busy_pct": 46.8,
+   "steady_window_s": [
+    330.0,
+    450.0
+   ],
+   "steady_cpu_us_per_event": 3320.0,
+   "steady_events_per_core_second": 301,
+   "steady_rss": 56438784,
+   "samples": [
+    {
+     "t": 30.0,
+     "delivered": 4500,
+     "cpu_s": 12.17,
+     "rss": 40652800
+    },
+    {
+     "t": 60.0,
+     "delivered": 9000,
+     "cpu_s": 24.68,
+     "rss": 41439232
+    },
+    {
+     "t": 90.0,
+     "delivered": 13500,
+     "cpu_s": 37.45,
+     "rss": 43012096
+    },
+    {
+     "t": 120.0,
+     "delivered": 18000,
+     "cpu_s": 50.52,
+     "rss": 43536384
+    },
+    {
+     "t": 150.0,
+     "delivered": 22500,
+     "cpu_s": 64.12,
+     "rss": 45867008
+    },
+    {
+     "t": 180.0,
+     "delivered": 27000,
+     "cpu_s": 77.82,
+     "rss": 46391296
+    },
+    {
+     "t": 210.0,
+     "delivered": 31500,
+     "cpu_s": 91.86,
+     "rss": 47702016
+    },
+    {
+     "t": 240.0,
+     "delivered": 35999,
+     "cpu_s": 106.08,
+     "rss": 48226304
+    },
+    {
+     "t": 270.0,
+     "delivered": 40500,
+     "cpu_s": 120.42,
+     "rss": 49012736
+    },
+    {
+     "t": 300.0,
+     "delivered": 45000,
+     "cpu_s": 135.13,
+     "rss": 52506624
+    },
+    {
+     "t": 330.0,
+     "delivered": 49500,
+     "cpu_s": 149.93,
+     "rss": 53030912
+    },
+    {
+     "t": 360.0,
+     "delivered": 54000,
+     "cpu_s": 164.86,
+     "rss": 54079488
+    },
+    {
+     "t": 390.0,
+     "delivered": 58500,
+     "cpu_s": 179.71,
+     "rss": 54865920
+    },
+    {
+     "t": 420.0,
+     "delivered": 63000,
+     "cpu_s": 194.67,
+     "rss": 55652352
+    },
+    {
+     "t": 450.0,
+     "delivered": 67500,
+     "cpu_s": 209.69,
+     "rss": 56438784
+    }
+   ]
+  },
+  {
+   "run": "q_60_long",
+   "cpus": 0.25,
+   "memory": "128m",
+   "platform": "linux",
+   "python": "3.12.16",
+   "cbor2_installed": false,
+   "profile": "H",
+   "output_encoding": "compact",
+   "template": "OBSERVATION_EVENT/RF",
+   "in_bytes_per_event": 542,
+   "out_bytes_per_event": 315,
+   "offered": 28800,
+   "offered_rate": 60.0,
+   "gateway_received": 28800,
+   "delivered": 28800,
+   "startup_s": 0.7,
+   "python_floor_rss": 8650752,
+   "gateway_idle_rss": 40562688,
+   "gateway_peak_rss": 46202880,
+   "gateway_cpu_s": 82.91,
+   "cpu_us_per_event": 2878.8,
+   "events_per_core_second": 347,
+   "core_busy_pct": 17.3,
+   "steady_window_s": [
+    330.0,
+    450.0
+   ],
+   "steady_cpu_us_per_event": 2927.8,
+   "steady_events_per_core_second": 342,
+   "steady_rss": 45940736,
+   "samples": [
+    {
+     "t": 30.0,
+     "delivered": 1800,
+     "cpu_s": 5.03,
+     "rss": 40824832
+    },
+    {
+     "t": 60.0,
+     "delivered": 3600,
+     "cpu_s": 10.09,
+     "rss": 41349120
+    },
+    {
+     "t": 90.0,
+     "delivered": 5400,
+     "cpu_s": 15.08,
+     "rss": 41611264
+    },
+    {
+     "t": 120.0,
+     "delivered": 7200,
+     "cpu_s": 20.2,
+     "rss": 42135552
+    },
+    {
+     "t": 150.0,
+     "delivered": 9000,
+     "cpu_s": 25.31,
+     "rss": 42397696
+    },
+    {
+     "t": 180.0,
+     "delivered": 10800,
+     "cpu_s": 30.5,
+     "rss": 42397696
+    },
+    {
+     "t": 210.0,
+     "delivered": 12600,
+     "cpu_s": 35.75,
+     "rss": 42921984
+    },
+    {
+     "t": 240.0,
+     "delivered": 14400,
+     "cpu_s": 41.04,
+     "rss": 42921984
+    },
+    {
+     "t": 270.0,
+     "delivered": 16200,
+     "cpu_s": 46.31,
+     "rss": 42921984
+    },
+    {
+     "t": 300.0,
+     "delivered": 18000,
+     "cpu_s": 51.55,
+     "rss": 42921984
+    },
+    {
+     "t": 330.0,
+     "delivered": 19800,
+     "cpu_s": 56.8,
+     "rss": 42921984
+    },
+    {
+     "t": 360.0,
+     "delivered": 21600,
+     "cpu_s": 62.09,
+     "rss": 43184128
+    },
+    {
+     "t": 390.0,
+     "delivered": 23400,
+     "cpu_s": 67.35,
+     "rss": 45678592
+    },
+    {
+     "t": 420.0,
+     "delivered": 25200,
+     "cpu_s": 72.62,
+     "rss": 45940736
+    },
+    {
+     "t": 450.0,
+     "delivered": 27000,
+     "cpu_s": 77.88,
+     "rss": 45940736
+    }
+   ]
+  },
+  {
+   "run": "q_90_long",
+   "cpus": 0.25,
+   "memory": "128m",
+   "platform": "linux",
+   "python": "3.12.16",
+   "cbor2_installed": false,
+   "profile": "H",
+   "output_encoding": "compact",
+   "template": "OBSERVATION_EVENT/RF",
+   "in_bytes_per_event": 542,
+   "out_bytes_per_event": 315,
+   "offered": 43200,
+   "offered_rate": 90.0,
+   "gateway_received": 41131,
+   "delivered": 41131,
+   "startup_s": 0.7,
+   "python_floor_rss": 8388608,
+   "gateway_idle_rss": 40194048,
+   "gateway_peak_rss": 49766400,
+   "gateway_cpu_s": 115.0,
+   "cpu_us_per_event": 2795.9,
+   "events_per_core_second": 358,
+   "core_busy_pct": 24.0,
+   "steady_window_s": [
+    330.0,
+    450.0
+   ],
+   "steady_cpu_us_per_event": 2917.5,
+   "steady_events_per_core_second": 343,
+   "steady_rss": 49242112,
+   "samples": [
+    {
+     "t": 30.0,
+     "delivered": 2700,
+     "cpu_s": 7.11,
+     "rss": 41242624
+    },
+    {
+     "t": 60.0,
+     "delivered": 5397,
+     "cpu_s": 14.22,
+     "rss": 41766912
+    },
+    {
+     "t": 90.0,
+     "delivered": 8100,
+     "cpu_s": 21.37,
+     "rss": 42291200
+    },
+    {
+     "t": 120.0,
+     "delivered": 10777,
+     "cpu_s": 28.56,
+     "rss": 42291200
+    },
+    {
+     "t": 150.1,
+     "delivered": 13425,
+     "cpu_s": 35.74,
+     "rss": 43077632
+    },
+    {
+     "t": 180.0,
+     "delivered": 16060,
+     "cpu_s": 42.93,
+     "rss": 43601920
+    },
+    {
+     "t": 210.0,
+     "delivered": 18643,
+     "cpu_s": 50.13,
+     "rss": 44126208
+    },
+    {
+     "t": 240.0,
+     "delivered": 21189,
+     "cpu_s": 57.31,
+     "rss": 44650496
+    },
+    {
+     "t": 270.0,
+     "delivered": 23724,
+     "cpu_s": 64.51,
+     "rss": 47144960
+    },
+    {
+     "t": 300.0,
+     "delivered": 26222,
+     "cpu_s": 71.7,
+     "rss": 47407104
+    },
+    {
+     "t": 330.0,
+     "delivered": 28693,
+     "cpu_s": 78.9,
+     "rss": 47669248
+    },
+    {
+     "t": 360.0,
+     "delivered": 31166,
+     "cpu_s": 86.08,
+     "rss": 48193536
+    },
+    {
+     "t": 390.0,
+     "delivered": 33601,
+     "cpu_s": 93.27,
+     "rss": 48455680
+    },
+    {
+     "t": 420.1,
+     "delivered": 36064,
+     "cpu_s": 100.44,
+     "rss": 48979968
+    },
+    {
+     "t": 450.0,
+     "delivered": 38544,
+     "cpu_s": 107.64,
+     "rss": 49242112
+    }
+   ]
+  }
+ ],
+ "disk": {
+  "method": "Repository files: git cat-file -s at 92b7185, the bytes a Linux checkout writes. Python packages: du -skc jsonschema* referencing* rpds* attrs* yaml* _yaml* typing_extensions* in /usr/local/lib/python3.12/site-packages of the Debian slim image above, without cbor2.",
+  "gateway_runtime_files": {
+   "count": 22,
+   "bytes": 749708,
+   "paths": [
+    "gateway/src/gateway.py",
+    "gateway/src/validators.py",
+    "schema/zmeta-event.schema.json",
+    "schema/zmeta-event-1.0.schema.json",
+    "schema/zmeta-event-1.1.0.schema.json",
+    "zmeta_uuid.py",
+    "zmeta_cbor.py",
+    "zmeta_compact.py",
+    "zmeta_proto.py",
+    "zmeta_decode_guard.py",
+    "spec/semantics-contract.md",
+    "policy/README.md",
+    "policy/command-evidence.yaml",
+    "policy/lineage.yaml",
+    "policy/producer-authority.yaml",
+    "policy/profile-precision.yaml",
+    "policy/profiles.yaml",
+    "policy/roles.yaml",
+    "policy/routing.yaml",
+    "policy/semantics.yaml",
+    "policy/timing-freshness.yaml",
+    "policy/violation-codes.yaml"
+   ]
+  },
+  "one_adapter_krakensdr_with_helpers": {
+   "bytes": 23965,
+   "paths": [
+    "adapters/ingress/time_utils.py",
+    "adapters/ingress/kraken/__init__.py",
+    "adapters/ingress/kraken/kraken_to_zmeta.py"
+   ]
+  },
+  "python_packages_kib": 6300
+ }
+}

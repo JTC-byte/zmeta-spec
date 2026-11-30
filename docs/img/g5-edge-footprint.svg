@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" role="img" aria-label="What the reference gateway costs a node, measured">
+<rect x="0.0" y="0.0" width="1000.0" height="600.0" rx="0" fill="#ffffff" stroke="none" stroke-width="1.0"/>
+<text x="26.0" y="34.0" font-size="21" fill="#1b2330" text-anchor="start" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">What the reference gateway costs a node, measured</text>
+<text x="26.0" y="56.0" font-size="12.5" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">tools/sim/footprint.py: Profile H RF observations in as JSON, compact out; Linux container on a desktop x86-64 CPU, Python 3.12.</text>
+<rect x="26.0" y="80.0" width="470.0" height="430.0" rx="10" fill="#f3f6fa" stroke="#cdd8e3" stroke-width="1.2"/>
+<text x="42.0" y="106.0" font-size="14.5" fill="#1b2330" text-anchor="start" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">CPU per event on one core</text>
+<text x="42.0" y="124.0" font-size="10.5" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">docker run --cpus=1 --memory=256m</text>
+<text x="42.0" y="152.0" font-size="11.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">adapter: KrakenSDR CSV row to event</text>
+<rect x="42.0" y="159.0" width="2.0" height="15.0" rx="3" fill="#2f6f9f" stroke="none" stroke-width="1.0"/>
+<text x="52.0" y="171.0" font-size="11" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">8 us</text>
+<text x="52.0" y="185.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">123,457 per s</text>
+<text x="42.0" y="218.0" font-size="11.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">compact encode</text>
+<rect x="42.0" y="225.0" width="7.6" height="15.0" rx="3" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<text x="57.6" y="237.0" font-size="11" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">87 us</text>
+<text x="57.6" y="251.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">11,494 per s</text>
+<text x="42.0" y="284.0" font-size="11.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">schema validation, v1.0</text>
+<rect x="42.0" y="291.0" width="87.9" height="15.0" rx="3" fill="#6b7785" stroke="none" stroke-width="1.0"/>
+<text x="137.9" y="303.0" font-size="11" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">1,006 us</text>
+<text x="137.9" y="317.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">994 per s</text>
+<text x="42.0" y="350.0" font-size="11.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">full gateway path, first 3,000 events</text>
+<rect x="42.0" y="357.0" width="235.3" height="15.0" rx="3" fill="#2e8b6f" stroke="none" stroke-width="1.0"/>
+<text x="285.3" y="369.0" font-size="11" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">2,693 us</text>
+<text x="285.3" y="383.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">371 per s</text>
+<text x="42.0" y="416.0" font-size="11.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">full gateway path, steady state at 150/s</text>
+<rect x="42.0" y="423.0" width="290.0" height="15.0" rx="3" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<text x="340.0" y="435.0" font-size="11" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">3,320 us</text>
+<text x="340.0" y="449.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">301 per s</text>
+<text x="42.0" y="478.0" font-size="11.5" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Validation is most of the cost. The 300 s dedupe table and the lineage</text>
+<text x="42.0" y="494.0" font-size="11.5" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">index add 23% by steady state at 150/s, more at higher rates.</text>
+<rect x="514.0" y="80.0" width="460.0" height="230.0" rx="10" fill="#f3f6fa" stroke="#cdd8e3" stroke-width="1.2"/>
+<text x="530.0" y="106.0" font-size="14.5" fill="#1b2330" text-anchor="start" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Gateway memory over 480 s at 150/s</text>
+<text x="530.0" y="124.0" font-size="10.5" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">resident memory of the gateway process in MiB, sampled every 30 s</text>
+<line x1="566.0" y1="270.0" x2="946.0" y2="270.0" stroke="#e4ebf2" stroke-width="1"/>
+<text x="558.0" y="274.0" font-size="10" fill="#5b6b7b" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">0</text>
+<line x1="566.0" y1="237.5" x2="946.0" y2="237.5" stroke="#e4ebf2" stroke-width="1"/>
+<text x="558.0" y="241.5" font-size="10" fill="#5b6b7b" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">16</text>
+<line x1="566.0" y1="205.0" x2="946.0" y2="205.0" stroke="#e4ebf2" stroke-width="1"/>
+<text x="558.0" y="209.0" font-size="10" fill="#5b6b7b" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">32</text>
+<line x1="566.0" y1="172.5" x2="946.0" y2="172.5" stroke="#e4ebf2" stroke-width="1"/>
+<text x="558.0" y="176.5" font-size="10" fill="#5b6b7b" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">48</text>
+<line x1="566.0" y1="140.0" x2="946.0" y2="140.0" stroke="#e4ebf2" stroke-width="1"/>
+<text x="558.0" y="144.0" font-size="10" fill="#5b6b7b" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">64</text>
+<line x1="566.0" y1="192.8" x2="589.8" y2="191.2" stroke="#c47f2a" stroke-width="2.2"/>
+<line x1="589.8" y1="191.2" x2="613.5" y2="189.7" stroke="#c47f2a" stroke-width="2.2"/>
+<line x1="613.5" y1="189.7" x2="637.2" y2="186.7" stroke="#c47f2a" stroke-width="2.2"/>
+<line x1="637.2" y1="186.7" x2="661.0" y2="185.7" stroke="#c47f2a" stroke-width="2.2"/>
+<line x1="661.0" y1="185.7" x2="684.8" y2="181.1" stroke="#c47f2a" stroke-width="2.2"/>
+<line x1="684.8" y1="181.1" x2="708.5" y2="180.1" stroke="#c47f2a" stroke-width="2.2"/>
+<line x1="708.5" y1="180.1" x2="732.2" y2="177.6" stroke="#c47f2a" stroke-width="2.2"/>
+<line x1="732.2" y1="177.6" x2="756.0" y2="176.6" stroke="#c47f2a" stroke-width="2.2"/>
+<line x1="756.0" y1="176.6" x2="779.8" y2="175.1" stroke="#c47f2a" stroke-width="2.2"/>
+<line x1="779.8" y1="175.1" x2="803.5" y2="168.3" stroke="#c47f2a" stroke-width="2.2"/>
+<line x1="803.5" y1="168.3" x2="827.2" y2="167.3" stroke="#c47f2a" stroke-width="2.2"/>
+<line x1="827.2" y1="167.3" x2="851.0" y2="165.2" stroke="#c47f2a" stroke-width="2.2"/>
+<line x1="851.0" y1="165.2" x2="874.8" y2="163.7" stroke="#c47f2a" stroke-width="2.2"/>
+<line x1="874.8" y1="163.7" x2="898.5" y2="162.2" stroke="#c47f2a" stroke-width="2.2"/>
+<line x1="898.5" y1="162.2" x2="922.2" y2="160.7" stroke="#c47f2a" stroke-width="2.2"/>
+<circle cx="566.0" cy="192.8" r="2.6" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<circle cx="589.8" cy="191.2" r="2.6" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<circle cx="613.5" cy="189.7" r="2.6" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<circle cx="637.2" cy="186.7" r="2.6" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<circle cx="661.0" cy="185.7" r="2.6" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<circle cx="684.8" cy="181.1" r="2.6" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<circle cx="708.5" cy="180.1" r="2.6" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<circle cx="732.2" cy="177.6" r="2.6" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<circle cx="756.0" cy="176.6" r="2.6" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<circle cx="779.8" cy="175.1" r="2.6" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<circle cx="803.5" cy="168.3" r="2.6" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<circle cx="827.2" cy="167.3" r="2.6" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<circle cx="851.0" cy="165.2" r="2.6" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<circle cx="874.8" cy="163.7" r="2.6" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<circle cx="898.5" cy="162.2" r="2.6" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<circle cx="922.2" cy="160.7" r="2.6" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<line x1="566.0" y1="253.2" x2="946.0" y2="253.2" stroke="#8a97a6" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text x="570.0" y="249.2" font-size="9.5" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">bare interpreter</text>
+<line x1="803.5" y1="140.0" x2="803.5" y2="270.0" stroke="#5b6b7b" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="799.5" y="152.0" font-size="9.5" fill="#5b6b7b" text-anchor="end" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">dedupe window full</text>
+<line x1="922.2" y1="140.0" x2="922.2" y2="270.0" stroke="#5b6b7b" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="918.2" y="192.0" font-size="9.5" fill="#5b6b7b" text-anchor="end" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">index full</text>
+<text x="916.2" y="152.7" font-size="10.5" fill="#1b2330" text-anchor="end" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">53.8 MiB</text>
+<text x="566.0" y="286.0" font-size="10" fill="#5b6b7b" text-anchor="middle" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">0 s</text>
+<text x="756.0" y="286.0" font-size="10" fill="#5b6b7b" text-anchor="middle" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">240 s</text>
+<text x="946.0" y="286.0" font-size="10" fill="#5b6b7b" text-anchor="middle" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">480 s</text>
+<rect x="514.0" y="320.0" width="460.0" height="190.0" rx="10" fill="#f3f6fa" stroke="#cdd8e3" stroke-width="1.2"/>
+<text x="530.0" y="346.0" font-size="14.5" fill="#1b2330" text-anchor="start" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">A quarter of one core, steady state</text>
+<text x="530.0" y="364.0" font-size="10.5" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">--cpus=0.25 --memory=128m: events per second offered, and delivered after 330 s</text>
+<text x="530.0" y="398.0" font-size="11.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">60/s offered</text>
+<rect x="650.0" y="386.0" width="146.7" height="14.0" rx="3" fill="#ffffff" stroke="#8a97a6" stroke-width="1.2"/>
+<rect x="650.0" y="386.0" width="146.7" height="14.0" rx="3" fill="#2e8b6f" stroke="none" stroke-width="1.0"/>
+<text x="804.7" y="398.0" font-size="11" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">60/s (100%)</text>
+<text x="530.0" y="438.0" font-size="11.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">90/s offered</text>
+<rect x="650.0" y="426.0" width="220.0" height="14.0" rx="3" fill="#ffffff" stroke="#8a97a6" stroke-width="1.2"/>
+<rect x="650.0" y="426.0" width="200.7" height="14.0" rx="3" fill="#2e8b6f" stroke="none" stroke-width="1.0"/>
+<text x="878.0" y="438.0" font-size="11" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">82/s (91%)</text>
+<text x="530.0" y="478.0" font-size="11.5" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Gateway peak memory 44.1 and 47.5 MiB in the 128 MiB limit.</text>
+<text x="530.0" y="494.0" font-size="11.5" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">One full core at 150/s was 47% busy over the whole run.</text>
+<text x="26.0" y="540.0" font-size="12" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Start-up took 0.4 s on one core. Throughput is CPU-bound and the dedupe cost grows with the rate, so run a long tools/sim/footprint.py</text>
+<text x="26.0" y="558.0" font-size="12" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">on the target before sizing a deployment. Real-board throughput is still an open item in docs/zmeta_live_test_checklist.md.</text>
+</svg>

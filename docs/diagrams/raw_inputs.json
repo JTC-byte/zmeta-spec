@@ -1,0 +1,81 @@
+{
+  "note": "Made-up inputs in the shapes the reference adapters consume, used by generate_figures.py (G-series) and by the examples in docs/zmeta_professional_overview.md. No identifier, position or time in this file comes from a recorded vessel, aircraft or sensor; the AIS MMSI and the ADS-B address are placeholders.",
+  "kraken_csv": {
+    "adapter": "adapters/ingress/kraken/kraken_to_zmeta.py translate_csv_row",
+    "row": "1767268800.250,212.4,78,-61.5,433920000",
+    "args": {
+      "platform_id": "rf-node-01",
+      "sensor_geo": {"lat": 34.0, "lon": -118.0, "alt_hae_m": 100.0},
+      "platform_heading_deg": 90.0,
+      "array_offset_deg": 0.0,
+      "heading_source": "AHRS_TRUE"
+    }
+  },
+  "ais_catcher": {
+    "adapter": "adapters/ingress/ais/ais_to_zmeta.py translate_stream",
+    "message": {
+      "type": 1, "mmsi": 123456789, "lat": 33.5, "lon": -118.5,
+      "speed": 11.2, "course": 284.0, "heading": 283, "status": 0,
+      "accuracy": true, "second": 15, "signalpower": -28.9,
+      "rxtime": "20260101120015"
+    },
+    "args": {"platform_id": "ais-node-01", "receiver_id": "rtlsdr-01"}
+  },
+  "adsb_aircraft": {
+    "adapter": "adapters/ingress/adsb/adsb_to_zmeta.py translate_aircraft",
+    "aircraft": {
+      "hex": "000000", "lat": 34.2, "lon": -118.3,
+      "alt_geom": 6550, "alt_baro": 6400, "gs": 182.4, "track": 47.9,
+      "nac_p": 9, "sil": 3, "rssi": -21.7, "messages": 311,
+      "seen": 0.2, "seen_pos": 0.4, "squawk": "1200"
+    },
+    "args": {"now_epoch_s": 1767268800.0, "platform_id": "adsb-node-01", "receiver_id": "rtlsdr-01"}
+  },
+  "klv_decoded": {
+    "adapter": "adapters/ingress/klv/klv_to_zmeta_template.py klv_decoded_to_zmeta_observation",
+    "decoded": {"lat": 34.0, "lon": -118.0, "alt_hae_m": 96.0, "sensor_mode": "EO"},
+    "args": {"platform_id": "eo-node-01", "sensor_id": "eo-cam-01", "producer": "klv:misb:0601", "ts": "2026-01-01T12:00:00Z"}
+  },
+  "cv_detection": {
+    "adapter": "adapters/ingress/eo-cv/eo_cv_to_zmeta.py translate",
+    "detection": {
+      "class_name": "vehicle", "confidence": 0.82, "gps": [34.0004, -118.0003],
+      "altitude_hae_m": 96.0, "timestamp": "2026-01-01T12:00:00.400+00:00",
+      "source_event_id": "FROM_KLV_OBSERVATION"
+    },
+    "args": {"platform_id": "eo-node-01"}
+  },
+  "mavlink_link_status": {
+    "adapter": "adapters/ingress/mavlink/mavlink_to_zmeta_template.py translate_link_status",
+    "args": {
+      "platform_id": "uav-01", "latency_ms": 180, "packet_loss_pct": 2.5, "throughput_bps": 57600,
+      "battery_pct": 71, "active_link": "radio-1", "ts": "2026-01-01T12:00:01Z"
+    }
+  },
+  "mavlink_time_status": {
+    "adapter": "adapters/ingress/mavlink/mavlink_to_zmeta_template.py translate_time_status",
+    "args": {
+      "platform_id": "uav-01", "time_source": "GPS_NMEA", "sync_state": "LOCKED", "est_error_ms": 5,
+      "last_sync_ts": "2026-01-01T11:59:58Z", "ts": "2026-01-01T12:00:00Z"
+    }
+  },
+  "signalhunter_capture": {
+    "adapter": "adapters/ingress/signalhunter/signalhunter_to_zmeta.py translate_bin_file",
+    "start": {"lat": 34.0, "lon": -118.0},
+    "sweep_mhz": [2400.0, 2500.0],
+    "frames": [
+      {"psd_peak_dbm": -50.0},
+      {"psd_peak_dbm": -50.0},
+      {"psd_peak_dbm": -50.0},
+      {"gps": [34.001, -118.0]},
+      {"psd_peak_dbm": -45.0}
+    ],
+    "args": {"platform_id": "foot-patrol-01"}
+  },
+  "state_ladder": {
+    "checked_with": "tools/validate_projection.py and tools/validate_precision_policy.py, run by generate_figures.py",
+    "H": {"zmeta_version": "1.0", "event": {"event_id": "019b796e-4b30-7a10-8b2c-3d4e5f600103", "event_type": "STATE_EVENT", "event_subtype": "TRACK_STATE", "ts": "2026-01-01T12:00:30Z"}, "source": {"platform_id": "fusion-node-02", "node_role": "GATEWAY", "producer": "fusion-engine", "sensor_id": "fusion-array-1", "sw_version": "2.4.0"}, "profile": "H", "payload": {"track_id": "track-demo-003", "geo": {"lat": 35.12341, "lon": -117.98762, "alt_m": 100}, "class": "vehicle", "source_summary": ["RF", "EO"], "heading_deg": 270, "speed_mps": 8, "valid_for_ms": 3000, "timing_quality": {"time_source": "GPS_NMEA", "sync_state": "LOCKED", "est_error_ms": 100, "last_sync_ts": "2026-01-01T12:00:29Z"}}, "confidence": 0.81, "lineage": {"based_on": ["019b796e-4748-7a10-8b2c-3d4e5f600102"]}},
+    "M": {"zmeta_version": "1.0", "event": {"event_id": "019b796e-4b30-7a10-8b2c-3d4e5f600103", "event_type": "STATE_EVENT", "event_subtype": "TRACK_STATE", "ts": "2026-01-01T12:00:30Z"}, "source": {"platform_id": "fusion-node-02", "node_role": "GATEWAY", "producer": "fusion-engine"}, "profile": "M", "payload": {"track_id": "track-demo-003", "geo": {"lat": 35.1234, "lon": -117.9876, "alt_m": 100}, "class": "vehicle", "heading_deg": 270, "speed_mps": 8, "valid_for_ms": 3000, "timing_quality": {"time_source": "GPS_NMEA", "sync_state": "LOCKED", "est_error_ms": 100, "last_sync_ts": "2026-01-01T12:00:29Z"}}, "confidence": 0.81, "lineage": {"based_on": ["019b796e-4748-7a10-8b2c-3d4e5f600102"]}},
+    "L": {"zmeta_version": "1.0", "event": {"event_id": "019b796e-4b30-7a10-8b2c-3d4e5f600103", "event_type": "STATE_EVENT", "event_subtype": "TRACK_STATE", "ts": "2026-01-01T12:00:30Z"}, "source": {"platform_id": "fusion-node-02", "node_role": "GATEWAY", "producer": "fusion-engine"}, "profile": "L", "payload": {"track_id": "track-demo-003", "geo": {"lat": 35.123, "lon": -117.988, "alt_m": 100}, "valid_for_ms": 3000, "timing_quality": {"time_source": "GPS_NMEA", "sync_state": "LOCKED", "est_error_ms": 100, "last_sync_ts": "2026-01-01T12:00:29Z"}}, "confidence": 0.8, "lineage": {"based_on": ["019b796e-4748-7a10-8b2c-3d4e5f600102"]}}
+  }
+}

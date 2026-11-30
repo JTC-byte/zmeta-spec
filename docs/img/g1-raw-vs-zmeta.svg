@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="650" viewBox="0 0 1000 650" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" role="img" aria-label="One source record in, one ZMeta event out">
+<rect x="0.0" y="0.0" width="1000.0" height="650.0" rx="0" fill="#ffffff" stroke="none" stroke-width="1.0"/>
+<text x="26.0" y="34.0" font-size="21" fill="#1b2330" text-anchor="start" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">One source record in, one ZMeta event out</text>
+<text x="26.0" y="56.0" font-size="12.5" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Made-up inputs (docs/diagrams/raw_inputs.json) run through each reference adapter; every event schema-checked, bytes measured at generation time.</text>
+<rect x="26.0" y="80.0" width="12.0" height="12.0" rx="3" fill="#8a97a6" stroke="none" stroke-width="1.0"/>
+<text x="44.0" y="90.0" font-size="11.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">source record</text>
+<rect x="145.8" y="80.0" width="12.0" height="12.0" rx="3" fill="#3a7ca5" stroke="none" stroke-width="1.0"/>
+<text x="163.8" y="90.0" font-size="11.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">ZMeta JSON</text>
+<rect x="245.8" y="80.0" width="12.0" height="12.0" rx="3" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<text x="263.8" y="90.0" font-size="11.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">ZMeta compact CBOR</text>
+<rect x="398.6" y="80.0" width="12.0" height="12.0" rx="3" fill="#2e8b6f" stroke="none" stroke-width="1.0"/>
+<text x="416.6" y="90.0" font-size="11.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">ZMeta CBOR</text>
+<rect x="26.0" y="120.0" width="5.0" height="56.0" rx="2" fill="#2f6f9f" stroke="none" stroke-width="1.0"/>
+<text x="40.0" y="134.0" font-size="13" fill="#1b2330" text-anchor="start" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">KrakenSDR DOA CSV row</text>
+<text x="40.0" y="152.0" font-size="10.5" fill="#2f6f9f" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">OBSERVATION_EVENT / RF</text>
+<text x="40.0" y="169.0" font-size="10.5" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">zmeta_version 1.0</text>
+<rect x="360.0" y="120.0" width="18.3" height="15.0" rx="3" fill="#8a97a6" stroke="none" stroke-width="1.0"/>
+<text x="386.3" y="132.0" font-size="10.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">39 B source</text>
+<rect x="360.0" y="139.0" width="437.1" height="15.0" rx="3" fill="#3a7ca5" stroke="none" stroke-width="1.0"/>
+<text x="805.1" y="151.0" font-size="10.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">930 B JSON</text>
+<rect x="360.0" y="158.0" width="300.8" height="15.0" rx="3" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<text x="668.8" y="170.0" font-size="10.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">640 B compact</text>
+<line x1="26.0" y1="198.0" x2="974.0" y2="198.0" stroke="#e4ebf2" stroke-width="1"/>
+<rect x="26.0" y="208.0" width="5.0" height="56.0" rx="2" fill="#2f6f9f" stroke="none" stroke-width="1.0"/>
+<text x="40.0" y="222.0" font-size="13" fill="#1b2330" text-anchor="start" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">AIS-catcher JSON message</text>
+<text x="40.0" y="240.0" font-size="10.5" fill="#2f6f9f" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">OBSERVATION_EVENT / NETWORK</text>
+<text x="40.0" y="257.0" font-size="10.5" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">zmeta_version 1.1.0: compact covers v1.0 only</text>
+<rect x="360.0" y="208.0" width="83.7" height="15.0" rx="3" fill="#8a97a6" stroke="none" stroke-width="1.0"/>
+<text x="451.7" y="220.0" font-size="10.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">178 B source</text>
+<rect x="360.0" y="227.0" width="426.3" height="15.0" rx="3" fill="#3a7ca5" stroke="none" stroke-width="1.0"/>
+<text x="794.3" y="239.0" font-size="10.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">907 B JSON</text>
+<rect x="360.0" y="246.0" width="370.4" height="15.0" rx="3" fill="#2e8b6f" stroke="none" stroke-width="1.0"/>
+<text x="738.4" y="258.0" font-size="10.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">788 B CBOR</text>
+<line x1="26.0" y1="286.0" x2="974.0" y2="286.0" stroke="#e4ebf2" stroke-width="1"/>
+<rect x="26.0" y="296.0" width="5.0" height="56.0" rx="2" fill="#2f6f9f" stroke="none" stroke-width="1.0"/>
+<text x="40.0" y="310.0" font-size="13" fill="#1b2330" text-anchor="start" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">dump1090 aircraft.json entry</text>
+<text x="40.0" y="328.0" font-size="10.5" fill="#2f6f9f" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">OBSERVATION_EVENT / NETWORK</text>
+<text x="40.0" y="345.0" font-size="10.5" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">zmeta_version 1.1.0: compact covers v1.0 only</text>
+<rect x="360.0" y="296.0" width="86.5" height="15.0" rx="3" fill="#8a97a6" stroke="none" stroke-width="1.0"/>
+<text x="454.5" y="308.0" font-size="10.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">184 B source</text>
+<rect x="360.0" y="315.0" width="416.4" height="15.0" rx="3" fill="#3a7ca5" stroke="none" stroke-width="1.0"/>
+<text x="784.4" y="327.0" font-size="10.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">886 B JSON</text>
+<rect x="360.0" y="334.0" width="374.1" height="15.0" rx="3" fill="#2e8b6f" stroke="none" stroke-width="1.0"/>
+<text x="742.1" y="346.0" font-size="10.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">796 B CBOR</text>
+<line x1="26.0" y1="374.0" x2="974.0" y2="374.0" stroke="#e4ebf2" stroke-width="1"/>
+<rect x="26.0" y="384.0" width="5.0" height="56.0" rx="2" fill="#7a5ea8" stroke="none" stroke-width="1.0"/>
+<text x="40.0" y="398.0" font-size="13" fill="#1b2330" text-anchor="start" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">CV detector JSON</text>
+<text x="40.0" y="416.0" font-size="10.5" fill="#7a5ea8" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">INFERENCE_EVENT / CLASSIFICATION</text>
+<text x="40.0" y="433.0" font-size="10.5" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">zmeta_version 1.0</text>
+<rect x="360.0" y="384.0" width="89.8" height="15.0" rx="3" fill="#8a97a6" stroke="none" stroke-width="1.0"/>
+<text x="457.8" y="396.0" font-size="10.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">191 B source</text>
+<rect x="360.0" y="403.0" width="402.3" height="15.0" rx="3" fill="#3a7ca5" stroke="none" stroke-width="1.0"/>
+<text x="770.3" y="415.0" font-size="10.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">856 B JSON</text>
+<rect x="360.0" y="422.0" width="240.6" height="15.0" rx="3" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<text x="608.6" y="434.0" font-size="10.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">512 B compact</text>
+<line x1="26.0" y1="462.0" x2="974.0" y2="462.0" stroke="#e4ebf2" stroke-width="1"/>
+<rect x="26.0" y="472.0" width="5.0" height="56.0" rx="2" fill="#2f6f9f" stroke="none" stroke-width="1.0"/>
+<text x="40.0" y="486.0" font-size="13" fill="#1b2330" text-anchor="start" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">SignalHunter PSD capture</text>
+<text x="40.0" y="504.0" font-size="10.5" fill="#2f6f9f" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">OBSERVATION_EVENT / RF</text>
+<text x="40.0" y="521.0" font-size="10.5" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">zmeta_version 1.0</text>
+<rect x="360.0" y="472.0" width="470.0" height="15.0" rx="3" fill="#8a97a6" stroke="none" stroke-width="1.0"/>
+<line x1="760.0" y1="469.0" x2="767.0" y2="490.0" stroke="#ffffff" stroke-width="3.5"/>
+<line x1="769.0" y1="469.0" x2="776.0" y2="490.0" stroke="#ffffff" stroke-width="3.5"/>
+<text x="838.0" y="484.0" font-size="10.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">17,500 B source</text>
+<text x="748.0" y="483.5" font-size="9.5" fill="#ffffff" text-anchor="end" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">bar cut</text>
+<rect x="360.0" y="491.0" width="444.1" height="15.0" rx="3" fill="#3a7ca5" stroke="none" stroke-width="1.0"/>
+<text x="812.1" y="503.0" font-size="10.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">945 B JSON</text>
+<rect x="360.0" y="510.0" width="308.8" height="15.0" rx="3" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<text x="676.8" y="522.0" font-size="10.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">657 B compact</text>
+<text x="26.0" y="566.0" font-size="12" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">A ZMeta event is larger than a terse record because it states what the record leaves implicit: UTC time and its quality,</text>
+<text x="26.0" y="584.0" font-size="12" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">units, datum and frame, identity, and uncertainty. Raw signal runs the other way: 5 capture frames (17,500 B) become</text>
+<text x="26.0" y="602.0" font-size="12" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">one 945-byte line-of-bearing observation, and the capture stays on the node that recorded it.</text>
+</svg>

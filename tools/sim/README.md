@@ -100,8 +100,44 @@ out. These are a baseline for comparison, not a specification:
 | 600 events/s | 74.5% | node saturates near 422/s |
 | 1000 events/s | 44.4% | `drops=0` throughout, loss is upstream |
 
+## `footprint.py` — what a node pays
+
+Starts one gateway, offers it a fixed number of events at a fixed rate, and
+reads the gateway process's own CPU time and memory from the operating system
+before and after: start-up time, a bare interpreter's resident memory for
+comparison, the gateway's memory after start-up and at its peak, CPU per
+event, and the events per second one fully busy core sustains. `--stages` adds
+the in-process cost of one adapter, schema validation, and the compact
+encoding, the stages an edge node can run without the full gateway.
+
+```
+python tools/sim/footprint.py
+python tools/sim/footprint.py --events 72000 --rate 150 --stages --json
+```
+
+The default run is short and measures a gateway that has just started. The
+gateway keeps every accepted `event_id` for 300 seconds and scans that table
+on each event, and its lineage index grows to 65,536 entries
+(`gateway/README.md`), so CPU per event and memory rise until a run passes 300
+seconds and the index fills. The harness samples the gateway every
+`--sample-sec` seconds (30 by default), and for a run longer than
+`--steady-after` seconds (330 by default) it reports the CPU per event over the
+samples after that point: the steady state at the offered rate. The second
+command above runs for 480 seconds and passes both points. Because the dedupe
+table holds 300 seconds of events, the steady-state cost rises with the rate.
+
+Offer a rate below what the node sustains, or the kernel drops datagrams
+before the gateway sees them; `throughput.py` is the harness for that
+question. Process statistics come from `/proc` on Linux and from the Win32
+process API on Windows; other platforms report delivery only. The runs behind
+the overview's footprint section, with the conditions each was measured
+under, are recorded in `docs/diagrams/edge_footprint.json`.
+`docs/zmeta_live_test_checklist.md` books real-board throughput as the one open
+hardware item; one long run of this harness on the board measures it.
+
 ## Ports
 
-Both harnesses use ports in the 155xx and 169xx range rather than the stock
+The harnesses use ports in the 155xx and 169xx range rather than the stock
 5555/5556/6969, so a rep cannot collide with a running deployment or quietly
-receive its traffic. Override them if those are in use.
+receive its traffic. `footprint.py` uses 15571 and 15572. Override them if
+those are in use.

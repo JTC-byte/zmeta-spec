@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="707" viewBox="0 0 1000 707" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" role="img" aria-label="One track state at Profiles H, M and L">
+<rect x="0.0" y="0.0" width="1000.0" height="707.0" rx="0" fill="#ffffff" stroke="none" stroke-width="1.0"/>
+<text x="26.0" y="34.0" font-size="21" fill="#1b2330" text-anchor="start" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">One track state, three profiles</text>
+<text x="26.0" y="56.0" font-size="12.5" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">The same STATE_EVENT exported at Profile H, M and L. Orange: a value the profile coarsened. Grey: a field the profile dropped.</text>
+<rect x="26.0" y="96.0" width="300.0" height="537.0" rx="10" fill="#f3f6fa" stroke="#cdd8e3" stroke-width="1.2"/>
+<rect x="26.0" y="96.0" width="300.0" height="8.0" rx="4" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<text x="40.0" y="126.0" font-size="15" fill="#1b2330" text-anchor="start" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Profile H</text>
+<text x="40.0" y="143.0" font-size="10.5" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">full fidelity (contract 10.3)</text>
+<text x="40.0" y="166.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">event_id</text>
+<text x="312.0" y="166.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">...5f600103</text>
+<text x="40.0" y="185.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">ts</text>
+<text x="312.0" y="185.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">12:00:30Z</text>
+<text x="40.0" y="204.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">platform_id</text>
+<text x="312.0" y="204.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">fusion-node-02</text>
+<text x="40.0" y="223.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">node_role</text>
+<text x="312.0" y="223.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">GATEWAY</text>
+<text x="40.0" y="242.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">producer</text>
+<text x="312.0" y="242.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">fusion-engine</text>
+<text x="40.0" y="261.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">sensor_id</text>
+<text x="312.0" y="261.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">fusion-array-1</text>
+<text x="40.0" y="280.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">sw_version</text>
+<text x="312.0" y="280.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">2.4.0</text>
+<text x="40.0" y="299.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">track_id</text>
+<text x="312.0" y="299.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">track-demo-003</text>
+<text x="40.0" y="318.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">geo.lat</text>
+<text x="312.0" y="318.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">35.12341</text>
+<text x="40.0" y="337.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">geo.lon</text>
+<text x="312.0" y="337.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">-117.98762</text>
+<text x="40.0" y="356.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">geo.alt_m</text>
+<text x="312.0" y="356.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">100</text>
+<text x="40.0" y="375.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">class</text>
+<text x="312.0" y="375.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">vehicle</text>
+<text x="40.0" y="394.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">source_summary</text>
+<text x="312.0" y="394.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">RF, EO</text>
+<text x="40.0" y="413.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">heading_deg</text>
+<text x="312.0" y="413.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">270</text>
+<text x="40.0" y="432.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">speed_mps</text>
+<text x="312.0" y="432.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">8</text>
+<text x="40.0" y="451.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">valid_for_ms</text>
+<text x="312.0" y="451.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">3000</text>
+<text x="40.0" y="470.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">timing_quality</text>
+<text x="312.0" y="470.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">LOCKED, +/-100 ms</text>
+<text x="40.0" y="489.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">confidence</text>
+<text x="312.0" y="489.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">0.81</text>
+<text x="40.0" y="508.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">lineage.based_on</text>
+<text x="312.0" y="508.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">[...5f600102]</text>
+<line x1="38.0" y1="525.0" x2="314.0" y2="525.0" stroke="#cdd8e3" stroke-width="1"/>
+<text x="40.0" y="541.0" font-size="11" fill="#1b2330" text-anchor="start" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">bytes on the wire</text>
+<text x="40.0" y="562.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">JSON</text>
+<rect x="108.0" y="553.0" width="150.0" height="11.0" rx="2" fill="#3a7ca5" stroke="none" stroke-width="1.0"/>
+<text x="264.0" y="562.5" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">719 B</text>
+<text x="40.0" y="580.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">CBOR</text>
+<rect x="108.0" y="571.0" width="126.2" height="11.0" rx="2" fill="#2e8b6f" stroke="none" stroke-width="1.0"/>
+<text x="240.2" y="580.5" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">605 B</text>
+<text x="40.0" y="598.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">Compact</text>
+<rect x="108.0" y="589.0" width="63.0" height="11.0" rx="2" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<text x="177.0" y="598.5" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">302 B</text>
+<text x="40.0" y="616.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">Protobuf</text>
+<rect x="108.0" y="607.0" width="107.6" height="11.0" rx="2" fill="#7a5ea8" stroke="none" stroke-width="1.0"/>
+<text x="221.6" y="616.5" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">516 B</text>
+<rect x="350.0" y="96.0" width="300.0" height="537.0" rx="10" fill="#f3f6fa" stroke="#cdd8e3" stroke-width="1.2"/>
+<rect x="350.0" y="96.0" width="300.0" height="8.0" rx="4" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<text x="364.0" y="126.0" font-size="15" fill="#1b2330" text-anchor="start" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Profile M</text>
+<text x="364.0" y="143.0" font-size="10.5" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">constrained IP, intermittent backhaul (10.2)</text>
+<text x="364.0" y="166.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">event_id</text>
+<text x="636.0" y="166.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">...5f600103</text>
+<text x="364.0" y="185.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">ts</text>
+<text x="636.0" y="185.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">12:00:30Z</text>
+<text x="364.0" y="204.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">platform_id</text>
+<text x="636.0" y="204.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">fusion-node-02</text>
+<text x="364.0" y="223.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">node_role</text>
+<text x="636.0" y="223.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">GATEWAY</text>
+<text x="364.0" y="242.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">producer</text>
+<text x="636.0" y="242.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">fusion-engine</text>
+<text x="364.0" y="261.0" font-size="10" fill="#a9b4bf" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">sensor_id</text>
+<text x="636.0" y="261.0" font-size="10" fill="#a9b4bf" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">dropped</text>
+<line x1="362.0" y1="257.5" x2="638.0" y2="257.5" stroke="#a9b4bf" stroke-width="1"/>
+<text x="364.0" y="280.0" font-size="10" fill="#a9b4bf" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">sw_version</text>
+<text x="636.0" y="280.0" font-size="10" fill="#a9b4bf" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">dropped</text>
+<line x1="362.0" y1="276.5" x2="638.0" y2="276.5" stroke="#a9b4bf" stroke-width="1"/>
+<text x="364.0" y="299.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">track_id</text>
+<text x="636.0" y="299.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">track-demo-003</text>
+<text x="364.0" y="318.0" font-size="10" fill="#c47f2a" text-anchor="start" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">geo.lat</text>
+<text x="636.0" y="318.0" font-size="10" fill="#c47f2a" text-anchor="end" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">35.1234</text>
+<text x="364.0" y="337.0" font-size="10" fill="#c47f2a" text-anchor="start" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">geo.lon</text>
+<text x="636.0" y="337.0" font-size="10" fill="#c47f2a" text-anchor="end" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">-117.9876</text>
+<text x="364.0" y="356.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">geo.alt_m</text>
+<text x="636.0" y="356.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">100</text>
+<text x="364.0" y="375.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">class</text>
+<text x="636.0" y="375.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">vehicle</text>
+<text x="364.0" y="394.0" font-size="10" fill="#a9b4bf" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">source_summary</text>
+<text x="636.0" y="394.0" font-size="10" fill="#a9b4bf" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">dropped</text>
+<line x1="362.0" y1="390.5" x2="638.0" y2="390.5" stroke="#a9b4bf" stroke-width="1"/>
+<text x="364.0" y="413.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">heading_deg</text>
+<text x="636.0" y="413.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">270</text>
+<text x="364.0" y="432.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">speed_mps</text>
+<text x="636.0" y="432.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">8</text>
+<text x="364.0" y="451.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">valid_for_ms</text>
+<text x="636.0" y="451.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">3000</text>
+<text x="364.0" y="470.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">timing_quality</text>
+<text x="636.0" y="470.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">LOCKED, +/-100 ms</text>
+<text x="364.0" y="489.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">confidence</text>
+<text x="636.0" y="489.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">0.81</text>
+<text x="364.0" y="508.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">lineage.based_on</text>
+<text x="636.0" y="508.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">[...5f600102]</text>
+<line x1="362.0" y1="525.0" x2="638.0" y2="525.0" stroke="#cdd8e3" stroke-width="1"/>
+<text x="364.0" y="541.0" font-size="11" fill="#1b2330" text-anchor="start" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">bytes on the wire</text>
+<text x="364.0" y="562.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">JSON</text>
+<rect x="432.0" y="553.0" width="133.1" height="11.0" rx="2" fill="#3a7ca5" stroke="none" stroke-width="1.0"/>
+<text x="571.1" y="562.5" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">638 B</text>
+<text x="364.0" y="580.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">CBOR</text>
+<rect x="432.0" y="571.0" width="112.9" height="11.0" rx="2" fill="#2e8b6f" stroke="none" stroke-width="1.0"/>
+<text x="550.9" y="580.5" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">541 B</text>
+<text x="364.0" y="598.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">Compact</text>
+<rect x="432.0" y="589.0" width="56.5" height="11.0" rx="2" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<text x="494.5" y="598.5" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">271 B</text>
+<text x="364.0" y="616.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">Protobuf</text>
+<rect x="432.0" y="607.0" width="96.4" height="11.0" rx="2" fill="#7a5ea8" stroke="none" stroke-width="1.0"/>
+<text x="534.4" y="616.5" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">462 B</text>
+<rect x="674.0" y="96.0" width="300.0" height="537.0" rx="10" fill="#f3f6fa" stroke="#cdd8e3" stroke-width="1.2"/>
+<rect x="674.0" y="96.0" width="300.0" height="8.0" rx="4" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<text x="688.0" y="126.0" font-size="15" fill="#1b2330" text-anchor="start" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Profile L</text>
+<text x="688.0" y="143.0" font-size="10.5" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">severe constraint, denied links (10.1)</text>
+<text x="688.0" y="166.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">event_id</text>
+<text x="960.0" y="166.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">...5f600103</text>
+<text x="688.0" y="185.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">ts</text>
+<text x="960.0" y="185.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">12:00:30Z</text>
+<text x="688.0" y="204.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">platform_id</text>
+<text x="960.0" y="204.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">fusion-node-02</text>
+<text x="688.0" y="223.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">node_role</text>
+<text x="960.0" y="223.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">GATEWAY</text>
+<text x="688.0" y="242.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">producer</text>
+<text x="960.0" y="242.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">fusion-engine</text>
+<text x="688.0" y="261.0" font-size="10" fill="#a9b4bf" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">sensor_id</text>
+<text x="960.0" y="261.0" font-size="10" fill="#a9b4bf" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">dropped</text>
+<text x="688.0" y="280.0" font-size="10" fill="#a9b4bf" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">sw_version</text>
+<text x="960.0" y="280.0" font-size="10" fill="#a9b4bf" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">dropped</text>
+<text x="688.0" y="299.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">track_id</text>
+<text x="960.0" y="299.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">track-demo-003</text>
+<text x="688.0" y="318.0" font-size="10" fill="#c47f2a" text-anchor="start" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">geo.lat</text>
+<text x="960.0" y="318.0" font-size="10" fill="#c47f2a" text-anchor="end" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">35.123</text>
+<text x="688.0" y="337.0" font-size="10" fill="#c47f2a" text-anchor="start" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">geo.lon</text>
+<text x="960.0" y="337.0" font-size="10" fill="#c47f2a" text-anchor="end" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">-117.988</text>
+<text x="688.0" y="356.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">geo.alt_m</text>
+<text x="960.0" y="356.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">100</text>
+<text x="688.0" y="375.0" font-size="10" fill="#a9b4bf" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">class</text>
+<text x="960.0" y="375.0" font-size="10" fill="#a9b4bf" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">dropped</text>
+<line x1="686.0" y1="371.5" x2="962.0" y2="371.5" stroke="#a9b4bf" stroke-width="1"/>
+<text x="688.0" y="394.0" font-size="10" fill="#a9b4bf" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">source_summary</text>
+<text x="960.0" y="394.0" font-size="10" fill="#a9b4bf" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">dropped</text>
+<text x="688.0" y="413.0" font-size="10" fill="#a9b4bf" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">heading_deg</text>
+<text x="960.0" y="413.0" font-size="10" fill="#a9b4bf" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">dropped</text>
+<line x1="686.0" y1="409.5" x2="962.0" y2="409.5" stroke="#a9b4bf" stroke-width="1"/>
+<text x="688.0" y="432.0" font-size="10" fill="#a9b4bf" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">speed_mps</text>
+<text x="960.0" y="432.0" font-size="10" fill="#a9b4bf" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">dropped</text>
+<line x1="686.0" y1="428.5" x2="962.0" y2="428.5" stroke="#a9b4bf" stroke-width="1"/>
+<text x="688.0" y="451.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">valid_for_ms</text>
+<text x="960.0" y="451.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">3000</text>
+<text x="688.0" y="470.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">timing_quality</text>
+<text x="960.0" y="470.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">LOCKED, +/-100 ms</text>
+<text x="688.0" y="489.0" font-size="10" fill="#c47f2a" text-anchor="start" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">confidence</text>
+<text x="960.0" y="489.0" font-size="10" fill="#c47f2a" text-anchor="end" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">0.8</text>
+<text x="688.0" y="508.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">lineage.based_on</text>
+<text x="960.0" y="508.0" font-size="10" fill="#1b2330" text-anchor="end" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">[...5f600102]</text>
+<line x1="686.0" y1="525.0" x2="962.0" y2="525.0" stroke="#cdd8e3" stroke-width="1"/>
+<text x="688.0" y="541.0" font-size="11" fill="#1b2330" text-anchor="start" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">bytes on the wire</text>
+<text x="688.0" y="562.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">JSON</text>
+<rect x="756.0" y="553.0" width="122.0" height="11.0" rx="2" fill="#3a7ca5" stroke="none" stroke-width="1.0"/>
+<text x="884.0" y="562.5" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">585 B</text>
+<text x="688.0" y="580.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">CBOR</text>
+<rect x="756.0" y="571.0" width="104.5" height="11.0" rx="2" fill="#2e8b6f" stroke="none" stroke-width="1.0"/>
+<text x="866.5" y="580.5" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">501 B</text>
+<text x="688.0" y="598.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">Compact</text>
+<rect x="756.0" y="589.0" width="53.4" height="11.0" rx="2" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<text x="815.4" y="598.5" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">256 B</text>
+<text x="688.0" y="616.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">Protobuf</text>
+<rect x="756.0" y="607.0" width="85.5" height="11.0" rx="2" fill="#7a5ea8" stroke="none" stroke-width="1.0"/>
+<text x="847.5" y="616.5" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">410 B</text>
+<text x="26.0" y="659.0" font-size="12" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Identity, time, source, track_id, TTL, timing quality and lineage are carried unchanged at every rung; profiles drop cataloged optional</text>
+<text x="26.0" y="677.0" font-size="12" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">fields and coarsen precision under policy/profile-precision.yaml. Each pair passes tools/validate_projection.py and</text>
+<text x="26.0" y="695.0" font-size="12" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">tools/validate_precision_policy.py when this figure is generated.</text>
+</svg>
