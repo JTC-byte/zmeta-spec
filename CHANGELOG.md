@@ -16,8 +16,13 @@
   building an adapter (the `adapters/AUTHORING.md` path and validation
   ladder, run against the worked example); running ZMeta at the edge
   (install, a gateway, a sensor bridge, a listener, the sizing tools,
-  containers); the edge footprint (CPU, memory, disk, storage, the minimum
-  device); and transport, security and versioning at the edge. The profile
+  containers, and the dispatching schema a node needs for the v1.1.0 events
+  of the AIS, ADS-B and projector adapters, which the default v1.0 lane
+  refuses); the edge footprint (CPU and memory measured at steady state over
+  480-second runs, past the gateway's 300-second dedupe window and its
+  65,536-entry lineage index, with disk, storage and the minimum device);
+  and transport, security and versioning at the edge. The envelope example
+  no longer carries `confidence` on an observation (contract 7.1). The profile
   and encoding sections now precede the adapter sections, and the egress
   table adds the TAK Protocol Version 1 and ASTERIX CAT062 adapters, marked
   as on `develop` and not yet released. `docs/diagrams/generate_figures.py`
@@ -31,7 +36,8 @@
   `f1-thin-waist.svg` regenerate again (13 ingress adapters, 7 egress), and
   `e4-proof-surface.svg` is regenerated to the current fixture counts.
   `tools/sim/footprint.py` measures one gateway's CPU per event and memory
-  on the node it runs on, on Linux and Windows. Every identifier, position
+  on the node it runs on, on Linux and Windows, sampling through the run and
+  reporting the steady state of a run longer than 330 seconds. Every identifier, position
   and time in the examples is made up. No schema, policy, contract,
   conformance or manifest-listed file changes.
 

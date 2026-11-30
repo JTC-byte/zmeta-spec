@@ -996,7 +996,12 @@ Open, in order of proximity:
    `docs/diagrams/edge_footprint.json`, a record of `tools/sim/footprint.py`
    runs rather than a generation-time measurement: re-run its commands and
    replace the runs when the gateway's cost may have moved, and the
-   overview's footprint tables with them. The generator also redraws
+   overview's footprint tables with them. Only runs longer than 330 seconds
+   show the steady state, because `EventDedupeCache` keeps 300 seconds of
+   `event_id`s and scans the whole table on every event; the steady-state
+   cost per event therefore rises with the rate (2.93 ms at 60 per second,
+   3.32 ms at 150 per second on the measured core). Whether that scan
+   should change is a runtime question for a gateway wave. The generator also redraws
    `d3-true-today.svg` with current counts, which the ontology reference
    (verified at v1.1.25, prose included) does not yet match; d3 is kept at
    its committed state until that document is refreshed. The overview's

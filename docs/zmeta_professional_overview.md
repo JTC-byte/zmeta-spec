@@ -59,10 +59,11 @@ adapters, gateway, encodings, conformance fixtures, release manifest, and tests
 work together to keep implementations interoperable.
 
 For people running it at the edge, ZMeta is small. The reference gateway is
-Python with four package dependencies, idles in about 40 MiB of memory, starts
-in under a second, and validates a Profile H observation in about 2.7 ms of
-CPU on one desktop core; a Profile L track state crosses the link in 150 bytes
-of compact CBOR. The measurements and the commands behind them are in
+Python with four direct package requirements and starts in under a second on a
+desktop core. Held at 150 Profile H observations per second for eight minutes,
+it settled at 3.3 ms of CPU per event, half of one desktop core, and about 54
+MiB of memory; a Profile L track state crosses the link in 150 bytes of
+compact CBOR. The measurements and the commands behind them are in
 [Edge Footprint: Storage And Compute](#edge-footprint-storage-and-compute).
 
 ## The Problem ZMeta Solves
@@ -266,7 +267,6 @@ A ZMeta event has a stable envelope:
     "sensor_id": "kraken-1"
   },
   "payload": {},
-  "confidence": 0.82,
   "lineage": {
     "based_on": [],
     "transform": "translate:kraken@1.0.0"
@@ -274,6 +274,9 @@ A ZMeta event has a stable envelope:
   "profile": "H"
 }
 ```
+
+An observation carries no top-level `confidence`; inference, fusion, and state
+events must carry one (contract section 7.1).
 
 ![Annotated anatomy of a ZMeta event: zmeta_version, event, source, payload, confidence, lineage, and profile, each labeled with what it guarantees.](img/b1-event-anatomy.svg)
 
@@ -366,9 +369,10 @@ flowchart LR
 ![Bar chart: for five sources, the bytes of one source record next to the bytes of the ZMeta event the reference adapter makes from it, as JSON and as compact CBOR or CBOR.](img/g1-raw-vs-zmeta.svg)
 
 *Figure: bytes in and bytes out for five sources, measured when the figure is
-generated. AIS and ADS-B positions carry no altitude, so their events use the
-declared two-dimensional position of the experimental v1.1.0 branch; the
-compact encoding covers v1.0 events only and refuses them
+generated. The AIS and ADS-B events use fields of the experimental v1.1.0
+branch: AIS reports no altitude, so its position is declared two-dimensional,
+and the ADS-B position carries the error ellipse its NACp value declares. The
+compact encoding covers v1.0 events only and refuses both
 (`spec/compact-binary-mapping.md`), so they travel as CBOR, JSON, or
 protobuf. The SignalHunter bar is cut: the capture is 17,500 bytes.*
 
@@ -416,7 +420,8 @@ leaves implicit:
 - **Uncertainty:** the 0 to 99 confidence becomes a one-sigma angular error
   in degrees, and `calibration_state` stays `UNCALIBRATED` until the
   deployment states otherwise.
-- **Units and position:** frequency in hertz, power in dBm, and the sensor's
+- **Units and position:** frequency in hertz, the array's RSSI reading under
+  `features.power_dbm` as the adapter's README maps it, and the sensor's
   surveyed WGS-84 position with a height above the ellipsoid.
 - **Identity:** a UUIDv7 `event_id`, the platform, the producer, and the
   sensor.
@@ -480,7 +485,8 @@ leaves implicit:
 ```
 
 `bandwidth_hz: 0.0` is the adapter's declared sentinel for "emitter
-bandwidth not measured", not a measurement (`adapters/ingress/kraken/README.md`).
+bandwidth not measured" (`adapters/ingress/kraken/README.md`,
+`adapters/AUTHORING.md` section 3).
 
 </details>
 
@@ -499,8 +505,7 @@ reports no altitude, so the event declares a two-dimensional position
 (`dimensionality: "2D"`, `geo_status: VERTICAL_UNAVAILABLE`) instead of
 inventing a height, and that declaration is v1.1.0 vocabulary. The vessel's
 own claims (identity, speed in knots, course and heading in degrees true)
-travel as named native fields: the receiver heard them, it did not measure
-them.
+travel as named native fields, because the receiver only heard them.
 
 <details>
 <summary>The ZMeta event made from that message (907 bytes as JSON, 788 as CBOR)</summary>
@@ -558,9 +563,11 @@ them.
 
 </details>
 
-The ADS-B adapter does the same for a dump1090 or readsb `aircraft.json`
-entry: 184 bytes in, an 886-byte `OBSERVATION_EVENT` / `NETWORK` out
-(`adapters/ingress/adsb/`). The SignalHunter adapter shows the opposite
+The ADS-B adapter reads a dump1090 or readsb `aircraft.json` entry the same
+way: 184 bytes in, an 886-byte `OBSERVATION_EVENT` / `NETWORK` out, with a
+three-dimensional position from the geometric altitude and the containment
+radius its NACp value declares as an error ellipse, a v1.1.0 field
+(`adapters/ingress/adsb/README.md`). The SignalHunter adapter shows the opposite
 direction: a 17,500-byte capture of four power-spectral-density sweeps and a
 GPS fix becomes one 945-byte line-of-bearing observation, and the sweeps stay
 on the node (`adapters/ingress/signalhunter/`).
@@ -648,7 +655,10 @@ observation above and emits a `FUSION_EVENT` that opens track
 that an operator display can render. The state carries what a display needs
 (track, position, validity window, confidence) and cites the fusion event; the
 fusion event cites the observation. Both are v1.1.0 because the position is
-two-dimensional.
+two-dimensional. The confidence of 0.9 is a deployment setting: a broadcast
+carries no probability that it is true, so the projector refuses to start
+without the operator's stated trust in decoded broadcasts from this receiver
+(`adapters/projector/track/README.md`).
 
 <details>
 <summary>The FUSION_EVENT (780 bytes as JSON) and the STATE_EVENT (681 bytes as JSON)</summary>
@@ -758,8 +768,8 @@ separate deconfliction node translates into MAVLink:
 The 534-byte command becomes a 140-byte intent. The intent keeps the task, its
 validity window, the deconfliction requirement, and the target; the command's
 identity, source, and timing stay in the ZMeta stream for audit. A command
-carries no altitude: the receiving autonomy deconflicts vertically on its own
-(contract section 7.8).
+carries no altitude (contract section 7.8), and the MissionIntent adapter
+refuses one that does (`adapters/egress/mavlink/README.md`).
 
 <details>
 <summary>The ZMeta COMMAND_EVENT (534 bytes as JSON, 217 as compact CBOR)</summary>
@@ -813,9 +823,9 @@ hands them to the MAVLink adapter, which emits `SYSTEM_EVENT` / `LINK_STATUS`
 ```
 
 No link state was supplied, so `LINK_STATUS` reports its state as `UNKNOWN`
-instead of guessing. `TIME_STATUS` is how a node states its clock once for all
-of its events: a Profile L link can then omit per-event timing blocks
-(contract section 5.9).
+instead of guessing. `TIME_STATUS` lets a node state its clock periodically
+instead of in every event, which is how a Profile L link may carry timing
+quality when bandwidth is critical (contract section 5.9).
 
 <details>
 <summary>The LINK_STATUS and TIME_STATUS events</summary>
@@ -943,7 +953,12 @@ framing, IP and UDP headers, and retransmission reduce every number.*
 
 A 9.6 kbit/s link carries about two Profile H observations per second as
 JSON, or eight Profile L track states per second as compact CBOR. The
-repository's reference packet budget for constrained links is 236 bytes, and
+repository's reference packet budget for constrained links is 236 bytes.
+Compact SYSTEM and COMMAND events fit it at every profile (96 to 217 bytes in
+the table above). A compact track state fits when it is as lean as the
+Profile L example, which leaves its timing to `TIME_STATUS` (150 bytes); the
+ladder's Profile L state keeps its timing block and needs 256. Observation,
+inference, and fusion events fit it in no encoding.
 `make measure-packets` (`Makefile`) holds the Profile L examples to it:
 
 ```text
@@ -1112,20 +1127,22 @@ ZMeta semantics.
 The authoring guide, [`adapters/AUTHORING.md`](../adapters/AUTHORING.md), is
 written for a human developer or an AI coding agent building a new adapter
 against a pinned release. It adds no rules of its own and defers to the
-contract, the schemas, and the policy pack. Its path, in its own order:
+contract, the schemas, and the policy pack. Its path, in the guide's order:
 
 ```mermaid
 flowchart TD
-  O["0. Orient<br/>pin a release tag, read the mapping rules"]
-  F["1. Know the input floor<br/>decoded output in, raw signal stays upstream"]
-  L["2. Choose the layer<br/>emit what the input is"]
+  O["Orient<br/>pin a release tag, read the mapping rules"]
+  F["Know the input floor<br/>decoded output in, raw signal stays upstream"]
+  L["Choose the layer<br/>emit what the input is"]
   P["Start from a mapping pack<br/>or the nearest reference adapter"]
-  B["4. Build the translate entry points<br/>UTC Z time, units, lineage, fail closed"]
-  N["7. Name the producer<br/>to match the policy allowlist"]
-  V{"5. Validation ladder<br/>green?"}
-  D["8. Definition of done<br/>fixtures pin semantics; claims cite tag and hashes"]
-  O --> F --> L --> P --> B --> N --> V
-  V -->|"no"| B
+  B["Build the translate entry points<br/>UTC Z time, units, lineage, fail closed"]
+  V{"Validation ladder<br/>green?"}
+  N["Rename the producer<br/>to match the policy allowlist"]
+  D["Definition of done<br/>fixtures pin semantics; claims cite tag and hashes"]
+  O --> F --> L --> P --> B --> V
+  V -->|"no: fix the adapter"| B
+  V -->|"no: PRODUCER_NOT_ALLOWED"| N
+  N --> V
   V -->|"yes"| D
 ```
 
@@ -1138,8 +1155,10 @@ flowchart TD
    bearing solutions, PSD sweeps, decoded telemetry, parsed track reports.
    Raw IQ, SigMF, pcap, CoT XML, MISB 4609, and Link 16 decoding stay
    upstream, and raw captures are referenced, never carried in an event
-   (section 1). Two checks catch most first attempts: `event_subtype` must be
-   a schema token, and `event.ts` must end in `Z` (First Contact).
+   (section 1). The first external replay of archived producer traffic was
+   rejected almost entirely on two checks, so make them first:
+   `event_subtype` must be a schema token, and `event.ts` must end in `Z`
+   (First Contact).
 3. **Choose the layer.** Emit the family that describes what the input is.
    A bearing is an RF observation (copy `ingress/kraken/`); a cooperative
    broadcast is a NETWORK observation (`ingress/adsb/`, `ingress/ais/`); a
@@ -1149,22 +1168,23 @@ flowchart TD
    (section 2).
 4. **Start from a mapping pack.** `adapters/mapping-packs/` holds declarative
    mappings with a `tests/` corpus of input and expected output:
-   `example-vendor-pack` is the teaching pair, `edge-comms-bladerf` and
-   `sapient-bsi-flex-335` are field-proven. Nothing executes `mapping.yaml`
-   at runtime; `python tools/install_mapping_pack.py --pack <dir-or-zip>`
-   installs a new one.
+   `example-vendor-pack` is the teaching pair, `edge-comms-bladerf` ships
+   real flight-recorder RF detections, and `sapient-bsi-flex-335` is
+   validated against the official Dstl Apex tooling; the guide calls
+   building against a pack the field-proven lane. Nothing executes
+   `mapping.yaml` at runtime;
+   `python tools/install_mapping_pack.py --pack <dir-or-zip>` installs a new
+   one.
 5. **Build.** Copy `adapters/ingress/template/adapter_template.py` or the
    nearest reference, implement `translate_<subject>` entry points that
    return events or refuse with `[]` or `None`, declare `ADAPTER_VERSION`,
    stamp `lineage.transform` as `translate:<schema_id>@<adapter_version>`
    when real parents exist, normalize time with
    `adapters/ingress/time_utils.py`, and state timing quality. An adapter
-   never invents a value its source did not give (sections 3 and 4).
-6. **Name the producer for the policy.** `source.producer` must match a
-   reference allowlist pattern such as `rf-sensor-*`, `eo-cv-*`,
-   `classifier-*`, `fusion-*`, or `mavlink-*`; otherwise validation fails
-   with `PRODUCER_NOT_ALLOWED` before any semantic check runs (section 7).
-7. **Climb the validation ladder,** narrowest first (section 5):
+   never invents a measurement: where the schema requires a field the
+   source cannot supply, it uses a documented, declared sentinel such as
+   `bandwidth_hz: 0.0`, or refuses (sections 3 and 4).
+6. **Climb the validation ladder,** narrowest first (section 5):
 
    ```text
    python -m pytest adapters/ingress/<your-adapter> -q
@@ -1177,6 +1197,11 @@ flowchart TD
    `python tools/check_adapter.py --events <your-events>.jsonl --fixtures <your-fixtures>.jsonl`
    runs the middle three in one command and prints each underlying command;
    `--kernel-gate` adds the last.
+7. **Name the producer for the policy.** `source.producer` must match a
+   reference allowlist pattern such as `rf-sensor-*`, `eo-cv-*`,
+   `classifier-*`, `fusion-*`, or `mavlink-*`; otherwise ladder steps 2 to 4
+   fail with `PRODUCER_NOT_ALLOWED` before any semantic check runs. Rename
+   the producer; the policy pack is governed and hash-pinned (section 7).
 8. **Done** means the ladder is green including the kernel gate, the
    fixtures pin the semantics that matter (frame math, omitted fields, one
    refusal per required input field), and any conformance claim cites the
@@ -1279,6 +1304,15 @@ encodes CBOR without it. The reference gateway speaks UDP. Adapters are
 Python functions, so a node runs a short bridge program that reads its
 sensor's output, calls the adapter, and sends each event to the gateway.
 
+The gateway validates against the locked v1.0 schema unless told otherwise,
+and so do the shipped configurations (`configs/edge-config.json`,
+`configs/gateway-config.json`). The AIS and ADS-B adapters and the track
+projector emit v1.1.0 events, which that lane refuses with a
+`SCHEMA_VIOLATION` diagnostic. A node that carries them runs the gateway with
+`--schema-path schema/zmeta-event.schema.json` (or sets `schema_path` to it
+in the configuration), which validates each event against the schema its
+`zmeta_version` names (`gateway/README.md`, Schema lanes).
+
 ```mermaid
 flowchart LR
   subgraph edgeHost ["Edge node"]
@@ -1288,7 +1322,7 @@ flowchart LR
     S --> B
     B -->|"UDP 5555<br/>one JSON event per datagram"| G
   end
-  G -->|"UDP 5556<br/>JSON or compact CBOR"| L["Listener, fusion service,<br/>or the next gateway"]
+  G -->|"UDP forward, JSON or compact CBOR<br/>5556 for a local consumer,<br/>the next node's 5555 across a link"| L["Listener, fusion service,<br/>or the next gateway"]
   G -.->|"CoT XML over UDP<br/>when CoT emission is on"| T["TAK / ATAK / WinTAK"]
 ```
 
@@ -1331,6 +1365,13 @@ schema_hash=...
 policy_hash=...
 semantics_hash=...
 contract_hash=...
+```
+
+For a node that carries v1.1.0 events (AIS, ADS-B, the track projector),
+start the gateway on the dispatching schema instead:
+
+```text
+python tools/run_gateway.py --profile H --schema-path schema/zmeta-event.schema.json
 ```
 
 `tools/run_gateway.py` passes on a subset of the gateway's flags; for the
@@ -1377,7 +1418,8 @@ printf '%s,212.4,78,-61.5,433920000\n' "$(date +%s)" | python kraken_bridge.py
 ```
 
 The other reference adapters plug into the same loop. Each takes the decoded
-form shown in [What The Data Looks Like](#what-the-data-looks-like-raw-versus-zmeta):
+form shown in [What The Data Looks Like](#what-the-data-looks-like-raw-versus-zmeta);
+the AIS, ADS-B, and projector rows need the dispatching schema from step 2:
 
 | Source | Call | Adapter README |
 | --- | --- | --- |
@@ -1386,7 +1428,7 @@ form shown in [What The Data Looks Like](#what-the-data-looks-like-raw-versus-zm
 | dump1090 or readsb `aircraft.json` | `translate_snapshot(snapshot, platform_id=...)` | `adapters/ingress/adsb/` |
 | CV detector JSON | `translate(detection, platform_id=...)` | `adapters/ingress/eo-cv/` |
 | Decoded MAVLink messages | `translate_platform_state`, `translate_link_status`, `translate_time_status` | `adapters/ingress/mavlink/` |
-| ADS-B or AIS observations, to tracks | `TrackProjector(platform_id=...).observe(observation)` | `adapters/projector/track/` |
+| ADS-B or AIS observations, to tracks | `TrackProjector(platform_id=..., confidence=...).observe(observation)`; the confidence is the deployment's stated trust in decoded broadcasts and has no default | `adapters/projector/track/` |
 
 ### 4. Listen
 
@@ -1411,8 +1453,12 @@ while True:
           event["source"]["producer"], payload.get("track_id", ""), flush=True)
 ```
 
-With the replay from step 2 running against a gateway, it prints one line per
-event:
+It binds UDP 5556 like the receiver in step 2, so stop that receiver first.
+The gateway drops an `event_id` it has already accepted in the last 300
+seconds as a duplicate, so restart the gateway before replaying the same file
+again (`deploy/README.md`; the window is `EventDedupeCache` in
+`gateway/src/gateway.py`). Replaying the example chain then prints one line
+per event:
 
 ```text
 2025-01-17T14:30:00Z OBSERVATION_EVENT RF rf-sensor
@@ -1427,15 +1473,18 @@ event:
 python tools/validate.py --file <your-events>.jsonl --profile H --strict
 python tools/measure_packet_size.py --file <your-events>.jsonl --validate
 python tools/convert_encoding.py --from json --to compact --input event.json --output event.bin
-python tools/sim/footprint.py
+python tools/sim/footprint.py --events 72000 --rate 150
 python tools/sim/throughput.py --events 2000 --rate 200
 ```
 
 `validate.py` applies the schema and the policy pack, `measure_packet_size.py`
 reports bytes per encoding, `convert_encoding.py` converts one event between
 encodings, `footprint.py` measures the gateway's CPU and memory on this
-machine, and `throughput.py` measures how much load one gateway sustains and
-where anything missing went (`tools/README.md`, `tools/sim/README.md`).
+machine (the command shown runs for eight minutes and reports the steady
+state), and `throughput.py` measures how much load one gateway sustains and
+where anything missing went (`tools/README.md`, `tools/sim/README.md`). The
+`tools/sim/` harnesses run from a repository clone and are not in the release
+bundles; `footprint.py` is on `develop` and not yet in a published release.
 
 ### 6. Run it in a container
 
@@ -1451,42 +1500,58 @@ docker compose up -d
 docker compose logs -f
 ```
 
-The compose files install `requirements.txt` when the container is created,
-so a node needs package-index access the first time it starts, and a node
-that runs disconnected needs an image with the requirements already
-installed (`deploy/README.md`).
+The compose files run `pip install -r` on the requirements each time the
+container starts (`deploy/edge/docker-compose.yml`), so a node needs
+package-index access when it starts, and a node that runs disconnected needs
+an image with the requirements already installed. Both shipped
+configurations load the v1.0 schema; a containerized node that carries
+v1.1.0 events sets `schema_path` to `../schema/zmeta-event.schema.json`.
 
 ## Edge Footprint: Storage And Compute
 
-Every number in this section is measured with `tools/sim/footprint.py`, which
-starts one reference gateway, offers it Profile H RF observations as JSON at a
-fixed rate, and reads the gateway process's own CPU time and memory from the
-operating system. The runs and their conditions are recorded in
-[`docs/diagrams/edge_footprint.json`](diagrams/edge_footprint.json). Linux runs
-used a container on a desktop x86-64 CPU with Python 3.12, limited with
+The CPU and memory figures in this section are measured with
+`tools/sim/footprint.py`, which starts one reference gateway, offers it Profile
+H RF observations as JSON at a fixed rate, and reads the gateway process's own
+CPU time and memory from the operating system every 30 seconds. A gateway that
+has just started costs less than one that has run for a while: it keeps every
+accepted `event_id` for 300 seconds and scans that table on each event, and its
+lineage index grows to 65,536 entries (`gateway/README.md`). The runs below last
+480 seconds, past the dedupe window and, at 150 events per second, past a full
+index, and their steady-state figures cover the samples from 330 seconds on.
+The runs, their samples, and their conditions are recorded in
+[`docs/diagrams/edge_footprint.json`](diagrams/edge_footprint.json). They ran
+in a Linux container on a desktop x86-64 CPU with Python 3.12, limited with
 `docker run --cpus` and `--memory`.
 
-![Three panels: CPU per event by stage on one core, where schema validation and the full gateway path dominate and the adapter is negligible; resident memory of about 38 MiB against a 64 MiB limit; and a quarter of one core delivering every event at 60 and 90 per second and 83 percent at 120.](img/g5-edge-footprint.svg)
+![Three panels: CPU per event by stage on one core, where schema validation and the full gateway path dominate, the adapter is negligible, and the full path costs more at steady state than in its first events; the gateway's memory rising from 38 to 54 MiB over a 480-second run at 150 events per second; and a quarter of one core delivering every event at 60 per second and 82 of 90 per second at steady state.](img/g5-edge-footprint.svg)
 
 *Figure: drawn from `docs/diagrams/edge_footprint.json` when the figures are
 generated.*
 
 ### Measured
 
-| Measure | One core, 256 MiB (Linux) | Quarter core, 128 MiB (Linux) | Host (Windows, Python 3.14) |
+| Measure | One core, 256 MiB limit, 150 events/s | Quarter core, 128 MiB limit, 60 events/s | Quarter core, 128 MiB limit, 90 events/s offered |
 | --- | ---: | ---: | ---: |
-| CPU per event, full gateway path | 2,693 µs | 2,535 to 2,622 µs | 2,641 µs |
-| Events per second on one busy core | 371 | 381 to 394 | 379 |
-| Delivered at the offered rate | 3,000 of 3,000 at 150/s | 1,800 of 1,800 at 60/s; 2,400 of 2,400 at 90/s; 2,000 of 2,400 at 120/s | 3,000 of 3,000 at 150/s |
-| Start-up to listening | 0.4 s | 0.65 s | 0.31 s |
-| Bare Python interpreter | 8.0 MiB | 8.3 MiB | 10.9 MiB |
-| Gateway after start-up | 37.8 MiB | 37.6 to 38.3 MiB | 40.0 MiB |
-| Gateway peak under load | 38.8 MiB | 37.8 to 38.8 MiB | 41.4 MiB |
+| Events delivered over 480 s | 72,000 of 72,000 | 28,800 of 28,800 | 41,131 of 43,200 |
+| Delivered per second in steady state | 150 | 60 | 82 |
+| CPU per event in steady state | 3,320 µs | 2,928 µs | 2,918 µs |
+| Share of the CPU limit in use over the run | 47% | 69% | 96% |
+| Gateway memory after start-up | 38.0 MiB | 38.7 MiB | 38.3 MiB |
+| Gateway memory at its peak | 53.8 MiB | 44.1 MiB | 47.5 MiB |
+| Bare Python interpreter, for comparison | 8.3 MiB | 8.3 MiB | 8.0 MiB |
+| Start-up to listening | 0.4 s | 0.7 s | 0.7 s |
 
-A quarter core with a 64 MiB limit also delivered 1,800 of 1,800 events at 60
-per second, with the gateway peaking at 38.8 MiB. Above about 100 events per
-second a quarter core saturates, and the kernel drops datagrams before the
-gateway sees them; `tools/sim/throughput.py` reports where that loss happens.
+At 150 events per second one core was half busy at steady state. A quarter of
+the same core kept up with 60 per second and saturated near 82 per second,
+where the kernel dropped the rest before the gateway saw them;
+`tools/sim/throughput.py` reports where such loss happens. Memory rose from 38
+MiB at start-up to 53.8 MiB at the end of the 150-per-second run, when the
+lineage index had just filled. Once full, the index's state moves within about
+3 MB and peaks up to 7 MB above its first-full size (`gateway/README.md`), so
+the gateway process needs about 60 MiB at that rate. A gateway that has just
+started costs less: over its first 3,000 events at 150 per second it used
+2,693 µs per event and stayed under 39 MiB, which is what a short run of
+`footprint.py` reports.
 
 CPU per event by stage, one core (Linux), from `footprint.py --stages`:
 
@@ -1494,33 +1559,41 @@ CPU per event by stage, one core (Linux), from `footprint.py --stages`:
 | --- | ---: | ---: |
 | Adapter: KrakenSDR CSV row to event | 8.1 µs | about 123,000 |
 | Compact CBOR encode | 87 µs | about 11,500 |
-| Compact CBOR decode | 35 µs | about 28,900 |
+| Compact CBOR decode | 34.6 µs | about 28,900 |
 | Schema validation, v1.0 | 1,006 µs | about 990 |
-| Full gateway path: decode, schema, policy, profile, encode, forward | 2,693 µs | 371 |
+| Full gateway path, first 3,000 events | 2,693 µs | 371 |
+| Full gateway path, steady state at 150 events/s | 3,320 µs | 301 |
 
-The adapter is 0.3 percent of the full path. Schema validation and the policy
-pack are most of the cost, which is why the policy role can run on a separate
-node: an edge node that runs only the adapter, schema validation, and compact
-encoding spends about 1.1 ms of CPU per event on the same core, as
+The adapter is 0.2 to 0.3 percent of the full path. Schema validation and the
+policy pack are most of the cost, which is why the policy role can run on a
+separate node: an edge node that runs only the adapter, schema validation,
+and compact encoding spends about 1.1 ms of CPU per event on the same core and
+keeps no dedupe table or index, as
 [Gateway And Containerized Deployment](#gateway-and-containerized-deployment)
 describes.
 
 ### Sizing a node
 
-- **CPU.** A node needs its event rate times the CPU per event. Twenty events
-  per second at 2.7 ms is 54 ms of CPU every second, 5.4 percent of the
-  measured core. Throughput is CPU-bound, so a slower core sustains
-  proportionally fewer events; measure the target board with
-  `python tools/sim/footprint.py`.
-- **Memory.** About 40 MiB for the gateway process, which ran inside a 64 MiB
-  container limit.
+- **CPU.** A node needs its event rate times the CPU per event at that rate.
+  The cost per event rises with the rate, because the dedupe table holds 300
+  seconds of events: 2.9 ms at 60 per second and 3.3 ms at 150 per second on
+  the measured core. At 20 events per second each event costs less than the
+  3.3 ms measured at 150, so the node needs at most 66 ms of CPU each second:
+  6.6 percent of the measured core.
+  Throughput is CPU-bound, so a slower core sustains proportionally fewer
+  events. Measure the target board for at least eight minutes at the rate it
+  will carry:
+  `python tools/sim/footprint.py --events <rate x 480> --rate <rate>`.
+- **Memory.** About 60 MiB for the gateway process at 150 events per second,
+  and 44 to 48 MiB at the quarter-core rates above.
 - **Disk.** About 7 MB: the files the gateway loads (gateway, schemas, policy
-  pack, codecs, and semantic contract: 22 files, 768,028 bytes on this tree),
-  one adapter (the KrakenSDR adapter with its helpers is about 25 KB), and the
-  installed Python packages (6.3 MiB for `jsonschema`, `referencing`, their
-  dependencies, and `pyyaml`, measured on Debian slim without `cbor2`). The
-  edge bundle attached to each release, `zmeta-edge-<release>.zip`, is about
-  1.3 MB and also carries the tests, conformance corpora, and documentation.
+  pack, codecs, and semantic contract: 22 files, 749,708 bytes as checked
+  out), one adapter (the KrakenSDR adapter with its helpers, 23,965 bytes),
+  and the installed Python packages (6.3 MiB for `jsonschema`, `referencing`,
+  their dependencies, and `pyyaml`, without `cbor2`, on Debian slim). The
+  method for each figure is recorded with the runs. The edge bundle attached
+  to each release, `zmeta-edge-<release>.zip`, is about 1.3 MB and also
+  carries the tests, conformance corpora, and documentation.
 - **Storage.** The gateway forwards events and stores none; its optional
   metrics log rotates at 5 MB with 3 backups (`configs/README.md`). What a
   node keeps is what it chooses to record, at the sizes measured above:
@@ -1536,18 +1609,19 @@ describes.
 
 ### The minimum device
 
-Any machine that runs Python 3.11 or newer with about 64 MiB of memory to
-spare and a few megabytes of disk runs the reference gateway; CPU speed sets
+Any machine that runs Python 3.11 or newer with about 64 MiB of memory for the
+gateway and a few megabytes of disk runs the reference gateway; CPU speed sets
 how many events per second it validates. The compose files run unchanged on
 64-bit ARM, which the repository has verified under emulation: the
 dependencies install, the gateway processes the example corpus, and it prints
 the same contract hashes as on x86 (`docs/zmeta_two_node_quickstart.md`).
 Throughput on real board hardware is the one open hardware item in
-`docs/zmeta_live_test_checklist.md`; one run of `tools/sim/footprint.py` on
-the board measures it. A node with less compute emits less, never a stronger
-layer than it can support: thin compute may emit observations and status
-only, and microcontroller-class nodes are a future emergency-mode candidate
-(contract section 12).
+`docs/zmeta_live_test_checklist.md`; one long run of `tools/sim/footprint.py`
+on the board measures it. A node with less compute emits less, never a
+stronger layer than it can support: thin compute may emit observations and
+status, or locally projected state where it holds fusion authority, and
+microcontroller-class nodes are a future emergency-mode candidate (contract
+section 12.1).
 
 ## Transport, Security, And Versioning At The Edge
 
@@ -1602,7 +1676,9 @@ that feed it (`deploy/README.md` names which port each host must reach).
 
 - **Event versions.** `zmeta_version: "1.0"` is locked; `"1.1.0"` is the
   experimental branch. `schema/zmeta-event.schema.json` validates each event
-  by its own stamp, so one stream can carry both.
+  by its own stamp, so a gateway started on it accepts both in one stream;
+  the gateway's default lane and the shipped configurations load the v1.0
+  schema and refuse v1.1.0 events.
 - **Releases.** Patch releases clarify and fix, minor releases add
   backward-compatible extensions, and a major release is the only place a
   breaking change goes (`spec/versioning.md`). The current release is named at
@@ -2129,7 +2205,7 @@ A practical adoption path is:
 | Compact mapping | `spec/compact-binary-mapping.md` | Profile L packet efficiency |
 | Protobuf mapping | `spec/protobuf-encoding.md` | Experimental service projection |
 | Packet sizing | `tools/measure_packet_size.py` | Bytes per event and encoding |
-| Edge footprint | `tools/sim/footprint.py` | Gateway CPU and memory on the target node |
+| Edge footprint | `tools/sim/footprint.py` | Gateway CPU and memory on the target node (on `develop`, not yet released) |
 | Conformance fixtures | `conformance/` | Regression and interoperability evidence |
 | Release manifest | `release/zmeta-release-manifest.yaml` | Governed artifact hashes |
 | Change governance | `docs/zmeta_change_governance.md` | Maintainer and agent process |

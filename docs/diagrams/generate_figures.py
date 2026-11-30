@@ -1916,8 +1916,8 @@ def figure_link_budget() -> None:
     fy = top + row_h * len(rows) + 12
     s.text(26, fy, f"The right-hand column checks each event against the {PACKET_BUDGET_BYTES}-byte reference packet "
                    "budget that the Makefile measure-packets target enforces", size=12, fill=INK)
-    s.text(26, fy + 18, "for the Profile L examples. Only Profile L compact packets fit a packet that small.",
-           size=12, fill=INK)
+    s.text(26, fy + 18, "for the Profile L examples. Of these five events, only the two Profile L compact packets fit "
+                        "one packet that size.", size=12, fill=INK)
     s.save(IMG_DIR / "g4-link-budget.svg")
     print("  wrote g4-link-budget.svg  " + " ".join(f"{r[3]}B" for r in rows))
 
@@ -1927,12 +1927,23 @@ def _footprint_runs() -> Dict[str, Dict[str, Any]]:
     return {r["run"]: r for r in data["runs"]}
 
 
+def _steady_delivery(run: Dict[str, Any], after: float = 330.0) -> Tuple[float, float]:
+    """Offered and delivered events per second over the run's steady-state samples."""
+    samples = [s for s in run.get("samples", []) if s["t"] >= after]
+    if len(samples) < 2:
+        raise ValueError(f"footprint run {run['run']} has no steady-state window")
+    span = samples[-1]["t"] - samples[0]["t"]
+    delivered = (samples[-1]["delivered"] - samples[0]["delivered"]) / span
+    return run["offered_rate"], delivered
+
+
 def figure_edge_footprint() -> None:
     runs = _footprint_runs()
-    one, quarter = runs["c1_150"], [runs["q_60"], runs["q_90"], runs["q_120"]]
-    tight = runs["q64_60"]
-    if any(r["delivered"] != r["offered"] for r in (one, tight, runs["q_60"], runs["q_90"])):
-        raise ValueError("a footprint run below saturation lost events; re-measure before drawing")
+    short, steady = runs["c1_150"], runs["c1_150_long"]
+    quarter = [runs["q_60_long"], runs["q_90_long"]]
+    for run in (short, steady, runs["q_60_long"]):
+        if run["delivered"] != run["offered"]:
+            raise ValueError(f"footprint run {run['run']} lost events below saturation; re-measure before drawing")
 
     s = Svg(1000, 600, "What the reference gateway costs a node, measured")
     s.text(26, 34, "What the reference gateway costs a node, measured", size=21, weight="700")
@@ -1943,74 +1954,94 @@ def figure_edge_footprint() -> None:
     s.rect(26, 80, 470, 430, fill=PANEL, stroke=PANEL_STROKE, sw=1.2, rx=10)
     s.text(42, 106, "CPU per event on one core", size=14.5, weight="700")
     s.text(42, 124, "docker run --cpus=1 --memory=256m", size=10.5, family=MONO, fill=MUTED)
-    stages = {st["stage"]: st["cpu_us_per_event"] for st in one["stages"]}
+    stages = {st["stage"]: st["cpu_us_per_event"] for st in short["stages"]}
     bars = [
-        ("adapter: KrakenSDR CSV row to event", stages["adapter: KrakenSDR CSV row to event"], FAMILY["OBSERVATION_EVENT"]),
+        ("adapter: KrakenSDR CSV row to event", stages["adapter: KrakenSDR CSV row to event"],
+         FAMILY["OBSERVATION_EVENT"]),
         ("compact encode", stages["compact encode"], ENC_COLORS["Compact"]),
         ("schema validation, v1.0", stages["schema validation, v1.0"], FAMILY["SYSTEM_EVENT"]),
-        ("full gateway path: decode, schema, policy,", one["cpu_us_per_event"], FAMILY["FUSION_EVENT"]),
+        (f"full gateway path, first {short['offered']:,} events", short["cpu_us_per_event"], FAMILY["FUSION_EVENT"]),
+        (f"full gateway path, steady state at {steady['offered_rate']:.0f}/s", steady["steady_cpu_us_per_event"],
+         FAMILY["STATE_EVENT"]),
     ]
     max_us = max(b[1] for b in bars)
-    y = 158
+    y = 152
     for label, us, color in bars:
         s.text(42, y, label, size=11.5, fill=INK)
-        if label.startswith("full gateway"):
-            s.text(42, y + 15, "profile, encode and forward", size=11.5, fill=INK)
-            y += 15
         width = max(us / max_us * 290, 2)
-        s.rect(42, y + 8, width, 16, fill=color, rx=3)
-        s.text(42 + width + 8, y + 21, f"{us:,.0f} us", size=11, family=MONO)
-        s.text(42 + width + 8, y + 36, f"{1e6 / us:,.0f} per s", size=10, family=MONO, fill=MUTED)
-        y += 78
-    share = bars[0][1] / one["cpu_us_per_event"] * 100
-    s.text(42, 492, f"Validation is most of the cost; the adapter is {share:.1f}% of the full path.",
+        s.rect(42, y + 7, width, 15, fill=color, rx=3)
+        s.text(42 + width + 8, y + 19, f"{us:,.0f} us", size=11, family=MONO)
+        s.text(42 + width + 8, y + 33, f"{1e6 / us:,.0f} per s", size=10, family=MONO, fill=MUTED)
+        y += 66
+    rise = (steady["steady_cpu_us_per_event"] / short["cpu_us_per_event"] - 1) * 100
+    s.text(42, 478, "Validation is most of the cost. The 300 s dedupe table and the lineage", size=11.5,
+           fill=MUTED)
+    s.text(42, 494, f"index add {rise:.0f}% by steady state at {steady['offered_rate']:.0f}/s, more at higher rates.",
            size=11.5, fill=MUTED)
 
-    # Panel B: resident memory.
-    s.rect(514, 80, 460, 210, fill=PANEL, stroke=PANEL_STROKE, sw=1.2, rx=10)
-    s.text(530, 106, "Resident memory", size=14.5, weight="700")
-    s.text(530, 124, "peak of the gateway process; the whole container also ran under --memory=64m",
-           size=10.5, fill=MUTED)
-    mem_bars = [("bare Python interpreter", one["python_floor_rss"]), ("gateway after start-up", one["gateway_idle_rss"]),
-                ("gateway peak under load", one["gateway_peak_rss"])]
-    scale_mb, bar_w = 64.0, 300
-    y = 150
-    for label, value in mem_bars:
-        mb_value = value / (1024 * 1024)
-        s.text(530, y, label, size=11.5)
-        s.rect(530, y + 7, mb_value / scale_mb * bar_w, 14, fill=FAMILY["STATE_EVENT"], rx=3)
-        s.text(530 + mb_value / scale_mb * bar_w + 8, y + 19, f"{mb_value:.1f} MiB", size=11, family=MONO)
-        y += 42
-    s.line(530 + bar_w, 140, 530 + bar_w, 270, stroke=FAMILY["COMMAND_EVENT"], sw=1.5, dash="5 4")
-    s.text(530 + bar_w + 6, 282, "64 MiB limit", size=10.5, family=MONO, fill=FAMILY["COMMAND_EVENT"])
+    # Panel B: gateway memory over the long run.
+    t_max = steady["offered"] / steady["offered_rate"]
+    s.rect(514, 80, 460, 230, fill=PANEL, stroke=PANEL_STROKE, sw=1.2, rx=10)
+    s.text(530, 106, f"Gateway memory over {t_max:.0f} s at {steady['offered_rate']:.0f}/s", size=14.5,
+           weight="700")
+    s.text(530, 124, "resident memory of the gateway process in MiB, sampled every 30 s", size=10.5, fill=MUTED)
+    gx, gy, gw, gh = 566, 140, 380, 130
+    for mib in (0, 16, 32, 48, 64):
+        yy = gy + gh - mib / 64.0 * gh
+        s.line(gx, yy, gx + gw, yy, stroke=GRID, sw=1)
+        s.text(gx - 8, yy + 4, f"{mib}", size=10, family=MONO, fill=MUTED, anchor="end")
+    pts = [(0.0, steady["gateway_idle_rss"])] + [(smp["t"], smp["rss"]) for smp in steady["samples"]]
+    coords = [(gx + t / t_max * gw, gy + gh - (rss / 1048576) / 64.0 * gh) for t, rss in pts]
+    for (x1, y1), (x2, y2) in zip(coords, coords[1:]):
+        s.line(x1, y1, x2, y2, stroke=FAMILY["STATE_EVENT"], sw=2.2)
+    for x, yy in coords:
+        s.circle(x, yy, 2.6, fill=FAMILY["STATE_EVENT"])
+    floor_y = gy + gh - (steady["python_floor_rss"] / 1048576) / 64.0 * gh
+    s.line(gx, floor_y, gx + gw, floor_y, stroke=SOURCE_GREY, sw=1.2, dash="4 4")
+    s.text(gx + 4, floor_y - 4, "bare interpreter", size=9.5, fill=MUTED)
+    marks = [(300.0, "dedupe window full", gy + 12)]
+    index_t = next((smp["t"] for smp in steady["samples"] if smp["delivered"] >= 65536), None)
+    if index_t is not None:
+        marks.append((index_t, "index full", gy + 52))
+    for mt, label, ly in marks:
+        mx = gx + mt / t_max * gw
+        s.line(mx, gy, mx, gy + gh, stroke=MUTED, sw=1, dash="3 3")
+        s.text(mx - 4, ly, label, size=9.5, fill=MUTED, anchor="end")
+    last_x, last_y = coords[-1]
+    s.text(last_x - 6, last_y - 8, f"{pts[-1][1] / 1048576:.1f} MiB", size=10.5, family=MONO, anchor="end",
+           weight="700")
+    for frac in (0.0, 0.5, 1.0):
+        s.text(gx + frac * gw, gy + gh + 16, f"{frac * t_max:.0f} s", size=10, family=MONO, fill=MUTED,
+               anchor="middle")
 
-    # Panel C: a quarter of one core.
-    s.rect(514, 300, 460, 210, fill=PANEL, stroke=PANEL_STROKE, sw=1.2, rx=10)
-    s.text(530, 326, "A quarter of one core", size=14.5, weight="700")
-    s.text(530, 344, "docker run --cpus=0.25 --memory=128m: events per second offered and delivered",
+    # Panel C: a quarter of one core, steady state.
+    s.rect(514, 320, 460, 190, fill=PANEL, stroke=PANEL_STROKE, sw=1.2, rx=10)
+    s.text(530, 346, "A quarter of one core, steady state", size=14.5, weight="700")
+    s.text(530, 364, "--cpus=0.25 --memory=128m: events per second offered, and delivered after 330 s",
            size=10.5, fill=MUTED)
-    y = 368
+    y = 386
     max_rate = max(r["offered_rate"] for r in quarter)
     for r in quarter:
-        offered = r["offered_rate"]
-        delivered = offered * r["delivered"] / r["offered"]
+        offered, delivered = _steady_delivery(r)
+        delivered = min(delivered, offered)
         s.text(530, y + 12, f"{offered:.0f}/s offered", size=11.5)
-        s.rect(650, y, offered / max_rate * 230, 14, fill="#ffffff", stroke=SOURCE_GREY, sw=1.2, rx=3)
-        s.rect(650, y, delivered / max_rate * 230, 14, fill=FAMILY["FUSION_EVENT"], rx=3)
-        pct = 100.0 * r["delivered"] / r["offered"]
-        s.text(650 + offered / max_rate * 230 + 8, y + 12, f"{delivered:.0f}/s ({pct:.0f}%)", size=11,
-               family=MONO)
+        s.rect(650, y, offered / max_rate * 220, 14, fill="#ffffff", stroke=SOURCE_GREY, sw=1.2, rx=3)
+        s.rect(650, y, delivered / max_rate * 220, 14, fill=FAMILY["FUSION_EVENT"], rx=3)
+        s.text(650 + offered / max_rate * 220 + 8, y + 12, f"{delivered:.0f}/s ({100 * delivered / offered:.0f}%)",
+               size=11, family=MONO)
         y += 40
-    s.text(530, 494, "Above about 100/s the quarter core saturates and the kernel drops the rest.",
-           size=11.5, fill=MUTED)
+    peaks = " and ".join(f"{r['gateway_peak_rss'] / 1048576:.1f}" for r in quarter)
+    s.text(530, 478, f"Gateway peak memory {peaks} MiB in the 128 MiB limit.", size=11.5, fill=MUTED)
+    s.text(530, 494, f"One full core at {steady['offered_rate']:.0f}/s was {steady['core_busy_pct']:.0f}% busy "
+                     "over the whole run.", size=11.5, fill=MUTED)
 
-    s.text(26, 540, f"Start-up took {one['startup_s']} s on one core and {runs['q_60']['startup_s']} s on a quarter "
-                    "core. Throughput is CPU-bound, so a slower board sustains fewer events per core: run",
-           size=12, fill=INK)
-    s.text(26, 558, "tools/sim/footprint.py on the target before sizing a deployment. Real-board throughput is "
-                    "still an open item in docs/zmeta_live_test_checklist.md.", size=12, fill=INK)
+    s.text(26, 540, f"Start-up took {short['startup_s']} s on one core. Throughput is CPU-bound and the dedupe cost "
+                    "grows with the rate, so run a long tools/sim/footprint.py", size=12, fill=INK)
+    s.text(26, 558, "on the target before sizing a deployment. Real-board throughput is still an open item in "
+                    "docs/zmeta_live_test_checklist.md.", size=12, fill=INK)
     s.save(IMG_DIR / "g5-edge-footprint.svg")
-    print(f"  wrote g5-edge-footprint.svg  cpu={one['cpu_us_per_event']}us peak={one['gateway_peak_rss']}")
+    print(f"  wrote g5-edge-footprint.svg  steady={steady['steady_cpu_us_per_event']}us "
+          f"rss={steady['samples'][-1]['rss']}")
 
 
 def main() -> None:

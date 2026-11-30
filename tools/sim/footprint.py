@@ -14,12 +14,19 @@ and after:
   per-core rate  1 / cpu per event: events per second one fully busy core sustains
   delivered      events that reached the downstream socket / events offered
 
+A short run measures a gateway that has just started. The gateway keeps every
+accepted event_id for 300 seconds and scans that table on each event, and its
+lineage index grows to 65,536 entries (gateway/README.md), so the CPU per event
+and the memory both rise until the run passes 300 seconds and the index fills.
+The harness samples the gateway every --sample-sec seconds, and for a run longer
+than --steady-after seconds it also reports the CPU per event over the samples
+after that point: the steady state, at the offered rate. Because the dedupe
+table holds 300 seconds of events, the steady-state cost rises with the rate.
+
 Offer a rate below what the node sustains, or the kernel drops datagrams before
-the gateway sees them (throughput.py is the harness for that question). CPU per
-event is the gateway's own account, so it does not depend on the rate as long as
-the node keeps up. --stages adds the in-process cost of the stages an edge node
-can run without the full gateway: one adapter, schema validation, and the
-compact encoding.
+the gateway sees them (throughput.py is the harness for that question).
+--stages adds the in-process cost of the stages an edge node can run without
+the full gateway: one adapter, schema validation, and the compact encoding.
 
 Process statistics come from /proc on Linux and from the Win32 process API on
 Windows; other platforms report delivery only. Nothing governed may depend on
@@ -213,7 +220,7 @@ def stage_costs(min_seconds=1.0):
 
 
 def mb(value):
-    return "n/a" if value is None else f"{value / (1024 * 1024):.1f} MB"
+    return "n/a" if value is None else f"{value / (1024 * 1024):.1f} MiB"
 
 
 def parse_args():
@@ -225,6 +232,10 @@ def parse_args():
     p.add_argument("--output-encoding", default="compact", choices=["json", "cbor", "compact", "proto"])
     p.add_argument("--listen", type=int, default=15571)
     p.add_argument("--consumer", type=int, default=15572)
+    p.add_argument("--sample-sec", type=float, default=30.0,
+                   help="seconds between samples of the gateway's CPU time and memory")
+    p.add_argument("--steady-after", type=float, default=330.0,
+                   help="seconds after which samples count as steady state (past the 300 s dedupe window)")
     p.add_argument("--stages", action="store_true", help="also time adapter, schema and compact stages in-process")
     p.add_argument("--json", action="store_true", help="print the result as one JSON object")
     return p.parse_args()
@@ -287,8 +298,10 @@ def main():
         addr = ("127.0.0.1", args.listen)
         interval = 1.0 / args.rate
         wire = 0
+        samples = []
         start = time.perf_counter()
         next_at = start
+        next_sample = start + args.sample_sec
         for _ in range(args.events):
             # A fresh event_id per event, as a real producer mints; a repeated id
             # is deduplicated and would measure dedupe instead of the gateway.
@@ -297,6 +310,13 @@ def main():
             data = json.dumps(event, separators=(",", ":")).encode("utf-8")
             wire += len(data)
             sock.sendto(data, addr)
+            now = time.perf_counter()
+            if now >= next_sample:
+                stats = proc_stats(gw.pid)
+                if stats:
+                    samples.append({"t": round(now - start, 1), "delivered": sink.count,
+                                    "cpu_s": round(stats["cpu_s"], 3), "rss": stats["rss"]})
+                next_sample += args.sample_sec
             next_at += interval
             slack = next_at - time.perf_counter()
             if slack > 0:
@@ -341,6 +361,16 @@ def main():
         result["cpu_us_per_event"] = round(cpu / received * 1e6, 1)
         result["events_per_core_second"] = round(received / cpu) if cpu > 0 else None
         result["core_busy_pct"] = round(100.0 * cpu / elapsed, 1)
+    steady = [s for s in samples if s["t"] >= args.steady_after]
+    if len(steady) >= 2:
+        d_cpu = steady[-1]["cpu_s"] - steady[0]["cpu_s"]
+        d_events = steady[-1]["delivered"] - steady[0]["delivered"]
+        if d_cpu > 0 and d_events > 0:
+            result["steady_window_s"] = [steady[0]["t"], steady[-1]["t"]]
+            result["steady_cpu_us_per_event"] = round(d_cpu / d_events * 1e6, 1)
+            result["steady_events_per_core_second"] = round(d_events / d_cpu)
+            result["steady_rss"] = steady[-1]["rss"]
+    result["samples"] = samples
     if args.stages:
         result["stages"] = stage_costs()
 
@@ -361,6 +391,14 @@ def main():
               f"on one busy core; {result['core_busy_pct']}% of one core at the offered rate")
     else:
         print("cpu per event   not available on this platform")
+    if "steady_cpu_us_per_event" in result:
+        lo, hi = result["steady_window_s"]
+        print(f"steady state    {result['steady_cpu_us_per_event']} us per event = "
+              f"{result['steady_events_per_core_second']} events/s on one busy core, over {lo} s to {hi} s; "
+              f"gateway at {mb(result['steady_rss'])}")
+    elif samples and samples[-1]["t"] < args.steady_after:
+        print(f"steady state    not reached: the run ended before {args.steady_after:.0f} s "
+              "(the gateway keeps 300 s of event ids)")
     for stage in result.get("stages", []):
         print(f"  stage         {stage['stage']:<40} {stage['cpu_us_per_event']:>9} us")
     return EXIT_PASS
