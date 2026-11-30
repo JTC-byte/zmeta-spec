@@ -2,7 +2,9 @@
 
 ## Current Resume Note
 
-- Last updated: 2026-11-26 (the Kraken CSV path and the moth adapter
+- Last updated: 2026-11-30 (the professional overview's raw-versus-ZMeta,
+  adapter, edge-running and footprint sections, figures g1 to g5 and
+  `tools/sim/footprint.py`; 2026-11-26: the Kraken CSV path and the moth adapter
   refuse an unusable time; the Kraken JSON path refuses an unusable
   `timestamp_ms`, and the bladeRF `validate()` checks an event against its
   own schema branch; the handoff's current state names develop at 56847a8
@@ -95,6 +97,37 @@
   carried-list records pass; heading_deg defined; records pass after 7.6;
   2026-10-02: the reference gateway keeps a bounded event index;
   2026-10-01: the reference gateway holds a command's `task_id` for its whole validity)
+- **2026-11-30 (the professional overview's raw-versus-ZMeta, adapter,
+  edge-running and footprint sections).** Branch
+  `wave/edge-overview-2026-11` from 92b7185, Docs/advisory plus a
+  non-governed harness (`tools/sim/footprint.py`). Asked for: each event
+  family next to its source, with bytes for every profile and encoding; the
+  adapter creation process; examples of running ZMeta on a device; and
+  measured storage and compute. The examples use made-up inputs
+  (`docs/diagrams/raw_inputs.json`) rather than the AIS and ADS-B test
+  fixtures, whose MMSI, ICAO address and airline-style call sign have no
+  recorded origin; the overview says its data is made up. Every command and
+  both Python programs on the page were run as written on this host, the
+  programs extracted from the page itself. The adapter ladder ran against
+  `adapters/ingress/example-vendor/`: pytest 14 passed, validation 1/1, the
+  compatibility pre-check one timing warning and no failure, the harness
+  6/6, and `tools/check_adapter.py` PASS on every step. Footprint runs
+  (`docs/diagrams/edge_footprint.json`): the host (Windows, Python 3.14) and
+  a Linux container (Python 3.12, no cbor2) at one core and 256 MiB, at a
+  quarter core and 128 MiB at 60, 90 and 120 events per second, and at a
+  quarter core and 64 MiB. The full gateway path costs 2.5 to 2.7 ms of CPU
+  per Profile H observation, the gateway peaks under 42 MiB, and a quarter
+  core carries about 100 events per second. Negative controls, each seen to
+  refuse: a ladder that raises confidence, a ladder that changes
+  `track_id`, an event with an offset timestamp, and a footprint record
+  that lost events below saturation. Gates on the branch: the kernel gate
+  red only in its two release stages (the stale manifest pins), examples
+  51/51, roadmap ok, `python -m pytest -q` 3,190 passed, 5 skipped and 5
+  failed (the release-pin tests), `git diff --check` clean. No
+  manifest-listed file changes, so the release pins are unaffected. The
+  ontology reference and its `d3-true-today.svg` stay at their v1.1.25
+  snapshot: the generator now redraws d3 with current counts, and d3 is
+  left out of this branch for the ontology reference's own refresh.
 - **2026-11-26 (the Kraken CSV path and the moth adapter refuse an
   unusable time).** Branch `wave/adapter-clock-fallbacks-2026-11` from
   80b19ea, Runtime/reference, from the documentation audit's booked

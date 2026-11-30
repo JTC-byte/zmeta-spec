@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="602" viewBox="0 0 1000 602" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" role="img" aria-label="Bytes per event family at each profile">
+<rect x="0.0" y="0.0" width="1000.0" height="602.0" rx="0" fill="#ffffff" stroke="none" stroke-width="1.0"/>
+<text x="26.0" y="34.0" font-size="21" fill="#1b2330" text-anchor="start" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">What each event family costs on the wire, by profile</text>
+<text x="26.0" y="56.0" font-size="12.5" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">The shipped example for every legal family and profile (examples/zmeta-profile-{H,M,L}-examples.jsonl), encoded with the repo encoders.</text>
+<rect x="26.0" y="76.0" width="12.0" height="12.0" rx="3" fill="#3a7ca5" stroke="none" stroke-width="1.0"/>
+<text x="44.0" y="86.0" font-size="11.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">JSON</text>
+<rect x="86.4" y="76.0" width="12.0" height="12.0" rx="3" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<text x="104.4" y="86.0" font-size="11.5" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">compact CBOR</text>
+<text x="343.0" y="106.0" font-size="14" fill="#1b2330" text-anchor="middle" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Profile H</text>
+<text x="605.0" y="106.0" font-size="14" fill="#1b2330" text-anchor="middle" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Profile M</text>
+<text x="867.0" y="106.0" font-size="14" fill="#1b2330" text-anchor="middle" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Profile L</text>
+<rect x="26.0" y="126.0" width="5.0" height="48.0" rx="2" fill="#2f6f9f" stroke="none" stroke-width="1.0"/>
+<text x="40.0" y="148.0" font-size="11.5" fill="#2f6f9f" text-anchor="start" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">OBSERVATION_EVENT</text>
+<rect x="218.0" y="122.0" width="250.0" height="58.0" rx="8" fill="#f3f6fa" stroke="#cdd8e3" stroke-width="1"/>
+<text x="228.0" y="139.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">RF</text>
+<rect x="228.0" y="146.0" width="141.8" height="10.0" rx="2" fill="#3a7ca5" stroke="none" stroke-width="1.0"/>
+<text x="375.8" y="155.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">542 B</text>
+<rect x="228.0" y="160.0" width="77.2" height="10.0" rx="2" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<text x="311.2" y="169.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">295 B</text>
+<rect x="480.0" y="122.0" width="250.0" height="58.0" rx="8" fill="#f3f6fa" stroke="#cdd8e3" stroke-width="1"/>
+<text x="490.0" y="139.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">RF</text>
+<rect x="490.0" y="146.0" width="141.0" height="10.0" rx="2" fill="#3a7ca5" stroke="none" stroke-width="1.0"/>
+<text x="637.0" y="155.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">539 B</text>
+<rect x="490.0" y="160.0" width="77.2" height="10.0" rx="2" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<text x="573.2" y="169.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">295 B</text>
+<rect x="742.0" y="122.0" width="250.0" height="58.0" rx="8" fill="#ffffff" stroke="#cdd8e3" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="867.0" y="155.0" font-size="10.5" fill="#a9b4bf" text-anchor="middle" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">not exported at Profile L</text>
+<rect x="26.0" y="196.0" width="5.0" height="48.0" rx="2" fill="#7a5ea8" stroke="none" stroke-width="1.0"/>
+<text x="40.0" y="218.0" font-size="11.5" fill="#7a5ea8" text-anchor="start" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">INFERENCE_EVENT</text>
+<rect x="218.0" y="192.0" width="250.0" height="58.0" rx="8" fill="#f3f6fa" stroke="#cdd8e3" stroke-width="1"/>
+<text x="228.0" y="209.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">CLASSIFICATION</text>
+<rect x="228.0" y="216.0" width="170.0" height="10.0" rx="2" fill="#3a7ca5" stroke="none" stroke-width="1.0"/>
+<text x="404.0" y="225.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">650 B</text>
+<rect x="228.0" y="230.0" width="88.7" height="10.0" rx="2" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<text x="322.7" y="239.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">339 B</text>
+<rect x="480.0" y="192.0" width="250.0" height="58.0" rx="8" fill="#ffffff" stroke="#cdd8e3" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="605.0" y="225.0" font-size="10.5" fill="#a9b4bf" text-anchor="middle" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">not exported at Profile M</text>
+<rect x="742.0" y="192.0" width="250.0" height="58.0" rx="8" fill="#ffffff" stroke="#cdd8e3" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="867.0" y="225.0" font-size="10.5" fill="#a9b4bf" text-anchor="middle" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">not exported at Profile L</text>
+<rect x="26.0" y="266.0" width="5.0" height="48.0" rx="2" fill="#2e8b6f" stroke="none" stroke-width="1.0"/>
+<text x="40.0" y="288.0" font-size="11.5" fill="#2e8b6f" text-anchor="start" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">FUSION_EVENT</text>
+<rect x="218.0" y="262.0" width="250.0" height="58.0" rx="8" fill="#f3f6fa" stroke="#cdd8e3" stroke-width="1"/>
+<text x="228.0" y="279.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">TRACK_FUSION</text>
+<rect x="228.0" y="286.0" width="170.0" height="10.0" rx="2" fill="#3a7ca5" stroke="none" stroke-width="1.0"/>
+<text x="404.0" y="295.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">650 B</text>
+<rect x="228.0" y="300.0" width="88.7" height="10.0" rx="2" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<text x="322.7" y="309.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">339 B</text>
+<rect x="480.0" y="262.0" width="250.0" height="58.0" rx="8" fill="#f3f6fa" stroke="#cdd8e3" stroke-width="1"/>
+<text x="490.0" y="279.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">TRACK_FUSION</text>
+<rect x="490.0" y="286.0" width="159.8" height="10.0" rx="2" fill="#3a7ca5" stroke="none" stroke-width="1.0"/>
+<text x="655.8" y="295.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">611 B</text>
+<rect x="490.0" y="300.0" width="84.2" height="10.0" rx="2" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<text x="580.2" y="309.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">322 B</text>
+<rect x="742.0" y="262.0" width="250.0" height="58.0" rx="8" fill="#ffffff" stroke="#cdd8e3" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="867.0" y="295.0" font-size="10.5" fill="#a9b4bf" text-anchor="middle" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">not exported at Profile L</text>
+<rect x="26.0" y="336.0" width="5.0" height="48.0" rx="2" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<text x="40.0" y="358.0" font-size="11.5" fill="#c47f2a" text-anchor="start" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">STATE_EVENT</text>
+<rect x="218.0" y="332.0" width="250.0" height="58.0" rx="8" fill="#f3f6fa" stroke="#cdd8e3" stroke-width="1"/>
+<text x="228.0" y="349.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">TRACK_STATE</text>
+<rect x="228.0" y="356.0" width="150.4" height="10.0" rx="2" fill="#3a7ca5" stroke="none" stroke-width="1.0"/>
+<text x="384.4" y="365.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">575 B</text>
+<rect x="228.0" y="370.0" width="65.4" height="10.0" rx="2" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<text x="299.4" y="379.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">250 B</text>
+<rect x="480.0" y="332.0" width="250.0" height="58.0" rx="8" fill="#f3f6fa" stroke="#cdd8e3" stroke-width="1"/>
+<text x="490.0" y="349.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">TRACK_STATE</text>
+<rect x="490.0" y="356.0" width="150.4" height="10.0" rx="2" fill="#3a7ca5" stroke="none" stroke-width="1.0"/>
+<text x="646.4" y="365.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">575 B</text>
+<rect x="490.0" y="370.0" width="65.4" height="10.0" rx="2" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<text x="561.4" y="379.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">250 B</text>
+<rect x="742.0" y="332.0" width="250.0" height="58.0" rx="8" fill="#f3f6fa" stroke="#cdd8e3" stroke-width="1"/>
+<text x="752.0" y="349.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">TRACK_STATE</text>
+<rect x="752.0" y="356.0" width="119.8" height="10.0" rx="2" fill="#3a7ca5" stroke="none" stroke-width="1.0"/>
+<text x="877.8" y="365.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">458 B</text>
+<rect x="752.0" y="370.0" width="39.2" height="10.0" rx="2" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<text x="797.2" y="379.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">150 B</text>
+<rect x="26.0" y="406.0" width="5.0" height="48.0" rx="2" fill="#b5483d" stroke="none" stroke-width="1.0"/>
+<text x="40.0" y="428.0" font-size="11.5" fill="#b5483d" text-anchor="start" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">COMMAND_EVENT</text>
+<rect x="218.0" y="402.0" width="250.0" height="58.0" rx="8" fill="#f3f6fa" stroke="#cdd8e3" stroke-width="1"/>
+<text x="228.0" y="419.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">GOTO</text>
+<rect x="228.0" y="426.0" width="139.7" height="10.0" rx="2" fill="#3a7ca5" stroke="none" stroke-width="1.0"/>
+<text x="373.7" y="435.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">534 B</text>
+<rect x="228.0" y="440.0" width="56.8" height="10.0" rx="2" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<text x="290.8" y="449.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">217 B</text>
+<rect x="480.0" y="402.0" width="250.0" height="58.0" rx="8" fill="#f3f6fa" stroke="#cdd8e3" stroke-width="1"/>
+<text x="490.0" y="419.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">GOTO</text>
+<rect x="490.0" y="426.0" width="139.7" height="10.0" rx="2" fill="#3a7ca5" stroke="none" stroke-width="1.0"/>
+<text x="635.7" y="435.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">534 B</text>
+<rect x="490.0" y="440.0" width="56.8" height="10.0" rx="2" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<text x="552.8" y="449.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">217 B</text>
+<rect x="742.0" y="402.0" width="250.0" height="58.0" rx="8" fill="#f3f6fa" stroke="#cdd8e3" stroke-width="1"/>
+<text x="752.0" y="419.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">GOTO</text>
+<rect x="752.0" y="426.0" width="108.3" height="10.0" rx="2" fill="#3a7ca5" stroke="none" stroke-width="1.0"/>
+<text x="866.3" y="435.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">414 B</text>
+<rect x="752.0" y="440.0" width="30.1" height="10.0" rx="2" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<text x="788.1" y="449.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">115 B</text>
+<rect x="26.0" y="476.0" width="5.0" height="48.0" rx="2" fill="#6b7785" stroke="none" stroke-width="1.0"/>
+<text x="40.0" y="498.0" font-size="11.5" fill="#6b7785" text-anchor="start" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">SYSTEM_EVENT</text>
+<rect x="218.0" y="472.0" width="250.0" height="58.0" rx="8" fill="#f3f6fa" stroke="#cdd8e3" stroke-width="1"/>
+<text x="228.0" y="489.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">TIME_STATUS</text>
+<rect x="228.0" y="496.0" width="113.2" height="10.0" rx="2" fill="#3a7ca5" stroke="none" stroke-width="1.0"/>
+<text x="347.2" y="505.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">433 B</text>
+<rect x="228.0" y="510.0" width="25.1" height="10.0" rx="2" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<text x="259.1" y="519.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">96 B</text>
+<rect x="480.0" y="472.0" width="250.0" height="58.0" rx="8" fill="#f3f6fa" stroke="#cdd8e3" stroke-width="1"/>
+<text x="490.0" y="489.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">LINK_STATUS</text>
+<rect x="490.0" y="496.0" width="121.1" height="10.0" rx="2" fill="#3a7ca5" stroke="none" stroke-width="1.0"/>
+<text x="617.1" y="505.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">463 B</text>
+<rect x="490.0" y="510.0" width="32.4" height="10.0" rx="2" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<text x="528.4" y="519.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">124 B</text>
+<rect x="742.0" y="472.0" width="250.0" height="58.0" rx="8" fill="#f3f6fa" stroke="#cdd8e3" stroke-width="1"/>
+<text x="752.0" y="489.0" font-size="10" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">TIME_STATUS</text>
+<rect x="752.0" y="496.0" width="116.1" height="10.0" rx="2" fill="#3a7ca5" stroke="none" stroke-width="1.0"/>
+<text x="874.1" y="505.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">444 B</text>
+<rect x="752.0" y="510.0" width="26.4" height="10.0" rx="2" fill="#c47f2a" stroke="none" stroke-width="1.0"/>
+<text x="784.4" y="519.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">101 B</text>
+<text x="26.0" y="554.0" font-size="12" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Profile L exports only STATE, SYSTEM and COMMAND; Profile M adds OBSERVATION and FUSION; INFERENCE travels at Profile H only</text>
+<text x="26.0" y="572.0" font-size="12" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">(policy/profiles.yaml). Each example is a different event; the ladder figure shows one event at all three profiles.</text>
+</svg>

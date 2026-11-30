@@ -2,6 +2,39 @@
 
 ## [Unreleased]
 
+- 2026-11-30 — **The professional overview shows each event family next to
+  the source it came from, every family at every profile, the adapter
+  creation path, and how to run and size ZMeta at the edge, with five
+  measured figures and a footprint harness** (Docs/advisory, plus a
+  non-governed operational harness under `tools/sim/`).
+  `docs/zmeta_professional_overview.md` gains a contents table, the v1.0
+  and v1.1.0 subtype vocabulary, and new sections: raw versus ZMeta (a
+  KrakenSDR CSV row, an AIS-catcher message, a detector's JSON, the track
+  projector's fusion and state, a command and its MissionIntent, MAVLink
+  link and clock status, each with its bytes per encoding); one track state
+  at Profiles H, M and L; every family at every profile; what fits a link;
+  building an adapter (the `adapters/AUTHORING.md` path and validation
+  ladder, run against the worked example); running ZMeta at the edge
+  (install, a gateway, a sensor bridge, a listener, the sizing tools,
+  containers); the edge footprint (CPU, memory, disk, storage, the minimum
+  device); and transport, security and versioning at the edge. The profile
+  and encoding sections now precede the adapter sections, and the egress
+  table adds the TAK Protocol Version 1 and ASTERIX CAT062 adapters, marked
+  as on `develop` and not yet released. `docs/diagrams/generate_figures.py`
+  adds figures g1 to g5: g1 runs the reference adapters on made-up inputs
+  (`docs/diagrams/raw_inputs.json`) and schema-checks every event before
+  measuring it; g2's three profile pairs pass
+  `tools/validate_projection.py` and `tools/validate_precision_policy.py`
+  each time it is drawn, or it is not drawn; g5 reads the measured runs
+  recorded in `docs/diagrams/edge_footprint.json`. The pinned egress labels
+  gain `asterix` and `tak_protocol`, so `e1-adapt-once.svg` and
+  `f1-thin-waist.svg` regenerate again (13 ingress adapters, 7 egress), and
+  `e4-proof-surface.svg` is regenerated to the current fixture counts.
+  `tools/sim/footprint.py` measures one gateway's CPU per event and memory
+  on the node it runs on, on Linux and Windows. Every identifier, position
+  and time in the examples is made up. No schema, policy, contract,
+  conformance or manifest-listed file changes.
+
 - 2026-11-26 — **The Kraken CSV path and the moth adapter refuse an
   unusable time instead of dating the event near 1970 or at the adapter's
   clock** (Runtime/reference adapter behaviour; the documentation audit's

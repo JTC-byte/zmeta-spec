@@ -60,14 +60,18 @@
 <text x="569.4" y="504.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">AAR / replay store</text>
 <rect x="701.6" y="488.0" width="107.6" height="24.0" rx="12" fill="#ffffff" stroke="#cdd8e3" stroke-width="1"/>
 <text x="710.6" y="504.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">CoT projection</text>
-<rect x="40.0" y="520.0" width="171.6" height="24.0" rx="12" fill="#ffffff" stroke="#cdd8e3" stroke-width="1"/>
-<text x="49.0" y="536.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">MissionIntent projection</text>
-<rect x="219.6" y="520.0" width="120.4" height="24.0" rx="12" fill="#ffffff" stroke="#cdd8e3" stroke-width="1"/>
-<text x="228.6" y="536.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">JREAP projection</text>
-<rect x="348.0" y="520.0" width="107.6" height="24.0" rx="12" fill="#ffffff" stroke="#cdd8e3" stroke-width="1"/>
-<text x="357.0" y="536.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">KLV projection</text>
-<rect x="463.6" y="520.0" width="133.2" height="24.0" rx="12" fill="#ffffff" stroke="#cdd8e3" stroke-width="1"/>
-<text x="472.6" y="536.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">SAPIENT projection</text>
+<rect x="40.0" y="520.0" width="165.2" height="24.0" rx="12" fill="#ffffff" stroke="#cdd8e3" stroke-width="1"/>
+<text x="49.0" y="536.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">TAK Protocol projection</text>
+<rect x="213.2" y="520.0" width="171.6" height="24.0" rx="12" fill="#ffffff" stroke="#cdd8e3" stroke-width="1"/>
+<text x="222.2" y="536.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">MissionIntent projection</text>
+<rect x="392.8" y="520.0" width="120.4" height="24.0" rx="12" fill="#ffffff" stroke="#cdd8e3" stroke-width="1"/>
+<text x="401.8" y="536.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">JREAP projection</text>
+<rect x="521.2" y="520.0" width="107.6" height="24.0" rx="12" fill="#ffffff" stroke="#cdd8e3" stroke-width="1"/>
+<text x="530.2" y="536.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">KLV projection</text>
+<rect x="636.8" y="520.0" width="133.2" height="24.0" rx="12" fill="#ffffff" stroke="#cdd8e3" stroke-width="1"/>
+<text x="645.8" y="536.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">SAPIENT projection</text>
+<rect x="778.0" y="520.0" width="178.0" height="24.0" rx="12" fill="#ffffff" stroke="#cdd8e3" stroke-width="1"/>
+<text x="787.0" y="536.0" font-size="10" fill="#1b2330" text-anchor="start" font-weight="normal" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">ASTERIX CAT062 projection</text>
 <text x="26.0" y="606.0" font-size="12" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Swap any product above or below and the rest still interoperate, because they never agreed with</text>
 <text x="26.0" y="624.0" font-size="12" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">each other; each agreed with the waist. Delete the waist and every pair needs its own bridge again.</text>
 </svg>

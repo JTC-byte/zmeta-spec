@@ -2,9 +2,10 @@
 
 These figures are vendor-neutral and reproducible. They are built only from the
 ZMeta spec repo's own example events (examples/*.jsonl), the policy pack
-(policy/profiles.yaml), and the repo encoding modules (zmeta_cbor, zmeta_compact,
-zmeta_proto). No third-party dependencies are required; output is plain SVG so it
-renders inline on GitHub and scales cleanly.
+(policy/profiles.yaml), the repo encoding modules (zmeta_cbor, zmeta_compact,
+zmeta_proto), and, for the G series, the reference adapters run on the made-up
+inputs in docs/diagrams/raw_inputs.json. Output is plain SVG so it renders
+inline on GitHub and scales cleanly.
 
 Usage:
     python docs/diagrams/generate_figures.py
@@ -24,6 +25,15 @@ Outputs (written to docs/img/):
     e4-proof-surface.svg        The conformance proof surface, counted from the fixture suites
     f1-thin-waist.svg           The thin waist: replaceable products above and below one locked contract
     f2-behind-the-icon.svg      One display icon decomposed into the real event chain that carried it
+    g1-raw-vs-zmeta.svg         One source record in, one ZMeta event out, measured per source
+    g2-profile-ladder.svg       One STATE_EVENT at Profiles H, M and L, held to the projection validators
+    g3-profile-bytes.svg        Bytes per event family at each profile
+    g4-link-budget.svg          Events per second a link's payload rate carries
+    g5-edge-footprint.svg       Gateway CPU per event and memory, from edge_footprint.json
+
+The B through F figures use the standard library only. The G figures run the
+reference adapters on the made-up inputs in raw_inputs.json and schema-check
+every event, so they need the runtime requirements (requirements.txt).
 """
 
 from __future__ import annotations
@@ -923,9 +933,10 @@ INGRESS_DISPLAY = {
 # fails loudly instead of shipping a stale label.
 EGRESS_DISPLAY = {
     "cot": "CoT", "mavlink": "MissionIntent", "jreap": "JREAP",
-    "klv": "KLV", "sapient": "SAPIENT",
+    "klv": "KLV", "sapient": "SAPIENT", "asterix": "ASTERIX CAT062",
+    "tak_protocol": "TAK Protocol",
 }
-EGRESS_ORDER = ["cot", "mavlink", "jreap", "klv", "sapient"]
+EGRESS_ORDER = ["cot", "tak_protocol", "mavlink", "jreap", "klv", "sapient", "asterix"]
 
 
 def _adapter_dirs(kind: str) -> List[str]:
@@ -1437,6 +1448,571 @@ def figure_behind_the_icon() -> None:
     print(f"  wrote f2-behind-the-icon.svg  track={track} chain={len(cards)}")
 
 
+# --------------------------------------------------------------------------- #
+# G-series: what ZMeta carries and costs at the edge, measured from the repo
+#
+# These figures run the reference adapters on the made-up inputs in
+# raw_inputs.json and schema-check every event before measuring it, so they
+# need the runtime requirements (requirements.txt), not the standard library
+# alone. The footprint figure reads edge_footprint.json, which records runs of
+# tools/sim/footprint.py with the conditions each was measured under.
+# --------------------------------------------------------------------------- #
+DIAGRAMS = Path(__file__).resolve().parent
+RAW_INPUTS = DIAGRAMS / "raw_inputs.json"
+FOOTPRINT = DIAGRAMS / "edge_footprint.json"
+ENC_COLORS = {"JSON": "#3a7ca5", "CBOR": "#2e8b6f", "Compact": "#c47f2a", "Protobuf": "#7a5ea8"}
+SOURCE_GREY = "#8a97a6"
+DROPPED = "#a9b4bf"
+FAMILY_ORDER = ["OBSERVATION_EVENT", "INFERENCE_EVENT", "FUSION_EVENT", "STATE_EVENT",
+                "COMMAND_EVENT", "SYSTEM_EVENT"]
+_VALIDATORS: Dict[str, Any] = {}
+_ADAPTER_RUNS: Optional[List[Dict[str, Any]]] = None
+
+
+def _raw_inputs() -> Dict[str, Any]:
+    return json.loads(RAW_INPUTS.read_text(encoding="utf-8"))
+
+
+def _schema_checked(event: Dict[str, Any]) -> Dict[str, Any]:
+    """Refuse to draw an event that fails the schema its zmeta_version names."""
+    from jsonschema import Draft202012Validator  # gateway runtime dependency
+
+    version = event["zmeta_version"]
+    if version not in _VALIDATORS:
+        name = {"1.0": "zmeta-event-1.0.schema.json", "1.1.0": "zmeta-event-1.1.0.schema.json"}[version]
+        _VALIDATORS[version] = Draft202012Validator(
+            json.loads((ROOT / "schema" / name).read_text(encoding="utf-8")))
+    errors = list(_VALIDATORS[version].iter_errors(event))
+    if errors:
+        raise ValueError(f"{event_type(event)} fails the {version} schema: {errors[0].message}")
+    return event
+
+
+def _compact_json(obj: Any) -> str:
+    return json.dumps(obj, separators=(",", ":"), ensure_ascii=False)
+
+
+def _signalhunter_capture(spec: Dict[str, Any], sh: Any) -> bytes:
+    """Build a .bin capture the way adapters/ingress/signalhunter's tests build one."""
+    import struct
+
+    header = bytearray(sh.FILE_HEADER_SIZE)
+    struct.pack_into("<f", header, 0, spec["sweep_mhz"][0])
+    struct.pack_into("<f", header, 4, spec["sweep_mhz"][1])
+    struct.pack_into("<I", header, 8, len(spec["frames"]))
+    struct.pack_into("<I", header, 12, sh.BINS_PER_FRAME)
+    struct.pack_into("<f", header, 32, spec["start"]["lat"])
+    struct.pack_into("<f", header, 36, spec["start"]["lon"])
+    header[40:44] = b"demo"
+    frames = []
+    for frame in spec["frames"]:
+        if "gps" in frame:
+            values = list(frame["gps"]) * (sh.BINS_PER_FRAME // 2)
+        else:
+            values = [-100.0] * sh.BINS_PER_FRAME
+            values[400] = frame["psd_peak_dbm"]
+        frames.append(struct.pack(f"<{sh.BINS_PER_FRAME}f", *values))
+    return bytes(header) + b"".join(frames)
+
+
+def adapter_runs() -> List[Dict[str, Any]]:
+    """Run each reference adapter on its made-up input and measure both sides."""
+    global _ADAPTER_RUNS
+    if _ADAPTER_RUNS is not None:
+        return _ADAPTER_RUNS
+    import importlib
+
+    spec = _raw_inputs()
+    runs: List[Dict[str, Any]] = []
+
+    def add(key: str, source: str, raw: Any, ev: Optional[Dict[str, Any]], direction: str = "in") -> None:
+        if ev is None:
+            raise ValueError(f"the {key} adapter refused its made-up input")
+        size = len(raw) if isinstance(raw, bytes) else len(raw.encode("utf-8"))
+        runs.append({"key": key, "source": source, "raw": raw, "raw_bytes": size,
+                     "event": _schema_checked(ev), "sizes": encoding_sizes(ev), "direction": direction})
+
+    kraken = importlib.import_module("adapters.ingress.kraken.kraken_to_zmeta")
+    k = spec["kraken_csv"]
+    add("kraken", "KrakenSDR DOA CSV row", k["row"],
+        kraken.translate_csv_row(k["row"].split(","), **k["args"]))
+
+    ais = importlib.import_module("adapters.ingress.ais.ais_to_zmeta")
+    a = spec["ais_catcher"]
+    ais_event = ais.translate_stream([a["message"]], **a["args"])[0]
+    add("ais", "AIS-catcher JSON message", _compact_json(a["message"]), ais_event)
+
+    projector = importlib.import_module("adapters.projector.track.track_projector")
+    proj = projector.TrackProjector(platform_id=a["args"]["platform_id"], confidence=0.9)
+    for ev in proj.observe(ais_event):
+        add("projector_" + event_type(ev).split("_")[0].lower(),
+            "track projector, from the AIS observation", "", ev, direction="derived")
+
+    adsb = importlib.import_module("adapters.ingress.adsb.adsb_to_zmeta")
+    d = spec["adsb_aircraft"]
+    add("adsb", "dump1090 aircraft.json entry", _compact_json(d["aircraft"]),
+        adsb.translate_aircraft(d["aircraft"], **d["args"]))
+
+    klv = importlib.import_module("adapters.ingress.klv.klv_to_zmeta_template")
+    kv = spec["klv_decoded"]
+    klv_event = klv.klv_decoded_to_zmeta_observation(kv["decoded"], **kv["args"])
+    add("klv", "decoded KLV tag set", _compact_json(kv["decoded"]), klv_event)
+
+    eocv = importlib.import_module("adapters.ingress.eo-cv.eo_cv_to_zmeta")
+    c = spec["cv_detection"]
+    detection = dict(c["detection"], source_event_id=klv_event["event"]["event_id"])
+    add("cv", "CV detector JSON", _compact_json(detection), eocv.translate(detection, **c["args"]))
+
+    mav = importlib.import_module("adapters.ingress.mavlink.mavlink_to_zmeta_template")
+    link = spec["mavlink_link_status"]["args"]
+    add("link", "decoded MAVLink link figures", _compact_json(link), mav.translate_link_status(**link))
+    tstat = spec["mavlink_time_status"]["args"]
+    add("time", "decoded MAVLink time figures", _compact_json(tstat), mav.translate_time_status(**tstat))
+
+    sh = importlib.import_module("adapters.ingress.signalhunter.signalhunter_to_zmeta")
+    cap = spec["signalhunter_capture"]
+    capture = _signalhunter_capture(cap, sh)
+    sh_events = sh.translate_bin_file(capture, **cap["args"])
+    if len(sh_events) != 1:
+        raise ValueError(f"the SignalHunter capture should yield one line of bearing, got {len(sh_events)}")
+    add("signalhunter", "SignalHunter PSD capture", capture, sh_events[0])
+
+    egress = importlib.import_module("adapters.egress.mavlink.zmeta_command_to_mission_intent")
+    command = next(e for e in load_jsonl("zmeta-profile-H-examples.jsonl") if event_type(e) == "COMMAND_EVENT")
+    intent = egress.zmeta_command_to_mission_intent(command)
+    if intent is None:
+        raise ValueError("the Profile H command example no longer projects to a MissionIntent")
+    add("command", "MissionIntent JSON (egress)", _compact_json(intent), command, direction="out")
+
+    _ADAPTER_RUNS = runs
+    return runs
+
+
+def _legend(s: Svg, x: float, y: float, items: List[Tuple[str, str]]) -> None:
+    for name, color in items:
+        s.rect(x, y - 10, 12, 12, fill=color, rx=3)
+        s.text(x + 18, y, name, size=11.5, fill=INK)
+        x += 34 + 6.6 * len(name)
+
+
+def _cut_marks(s: Svg, x: float, y: float, h: float) -> None:
+    for dx in (0, 9):
+        s.line(x + dx, y - 3, x + dx + 7, y + h + 3, stroke=BG, sw=3.5)
+
+
+def figure_raw_vs_zmeta() -> None:
+    runs = {r["key"]: r for r in adapter_runs()}
+    rows = [
+        ("kraken", "OBSERVATION_EVENT / RF"),
+        ("ais", "OBSERVATION_EVENT / NETWORK"),
+        ("adsb", "OBSERVATION_EVENT / NETWORK"),
+        ("cv", "INFERENCE_EVENT / CLASSIFICATION"),
+        ("signalhunter", "OBSERVATION_EVENT / RF"),
+    ]
+    top, row_h, bar_h = 132, 88, 15
+    chart_x, chart_w = 360, 470
+    scale_max = max(max(runs[k]["sizes"]["JSON"], runs[k]["raw_bytes"])
+                    for k, _ in rows if runs[k]["raw_bytes"] < 5000)
+    scale_max = int(math.ceil(scale_max / 100.0) * 100)
+
+    s = Svg(1000, top + row_h * len(rows) + 78, "One source record in, one ZMeta event out")
+    s.text(26, 34, "One source record in, one ZMeta event out", size=21, weight="700")
+    s.text(26, 56, "Made-up inputs (docs/diagrams/raw_inputs.json) run through each reference adapter; "
+                   "every event schema-checked, bytes measured at generation time.", size=12.5, fill=MUTED)
+    _legend(s, 26, 90, [("source record", SOURCE_GREY), ("ZMeta JSON", ENC_COLORS["JSON"]),
+                        ("ZMeta compact CBOR", ENC_COLORS["Compact"]), ("ZMeta CBOR", ENC_COLORS["CBOR"])])
+
+    for i, (key, family_label) in enumerate(rows):
+        run = runs[key]
+        ev, sizes = run["event"], run["sizes"]
+        ry = top + i * row_h
+        family = event_type(ev)
+        s.rect(26, ry - 12, 5, 56, fill=FAMILY[family], rx=2)
+        s.text(40, ry + 2, run["source"], size=13, weight="700")
+        s.text(40, ry + 20, family_label, size=10.5, family=MONO, fill=FAMILY[family])
+        note = f"zmeta_version {ev['zmeta_version']}"
+        if sizes["Compact"] is None:
+            note += ": compact covers v1.0 only"
+        s.text(40, ry + 37, note, size=10.5, family=MONO, fill=MUTED)
+
+        bars = [("source", run["raw_bytes"], SOURCE_GREY), ("JSON", sizes["JSON"], ENC_COLORS["JSON"])]
+        if sizes["Compact"] is not None:
+            bars.append(("compact", sizes["Compact"], ENC_COLORS["Compact"]))
+        else:
+            bars.append(("CBOR", sizes["CBOR"], ENC_COLORS["CBOR"]))
+        by = ry - 12
+        for name, value, color in bars:
+            cut = value > scale_max
+            width = chart_w if cut else max(value / scale_max * chart_w, 2)
+            s.rect(chart_x, by, width, bar_h, fill=color, rx=3)
+            label = f"{value:,} B {name}"
+            if cut:
+                _cut_marks(s, chart_x + chart_w - 70, by, bar_h)
+                s.text(chart_x + chart_w + 8, by + bar_h - 3, label, size=10.5, family=MONO, fill=INK)
+                s.text(chart_x + chart_w - 82, by + bar_h - 3.5, "bar cut", size=9.5, fill="#ffffff",
+                       anchor="end", weight="700")
+            else:
+                s.text(chart_x + width + 8, by + bar_h - 3, label, size=10.5, family=MONO, fill=INK)
+            by += bar_h + 4
+        if i < len(rows) - 1:
+            s.line(26, ry + row_h - 22, 974, ry + row_h - 22, stroke=GRID, sw=1)
+
+    sh = runs["signalhunter"]
+    frames = len(_raw_inputs()["signalhunter_capture"]["frames"])
+    fy = top + row_h * len(rows) - 6
+    s.text(26, fy, "A ZMeta event is larger than a terse record because it states what the record leaves implicit: "
+                   "UTC time and its quality,", size=12, fill=INK)
+    s.text(26, fy + 18, "units, datum and frame, identity, and uncertainty. Raw signal runs the other way: "
+                        f"{frames} capture frames ({sh['raw_bytes']:,} B) become", size=12, fill=INK)
+    s.text(26, fy + 36, f"one {sh['sizes']['JSON']:,}-byte line-of-bearing observation, and the capture stays "
+                        "on the node that recorded it.", size=12, fill=INK)
+    s.save(IMG_DIR / "g1-raw-vs-zmeta.svg")
+    print("  wrote g1-raw-vs-zmeta.svg  " + "  ".join(
+        f"{k}={runs[k]['raw_bytes']}->{runs[k]['sizes']['JSON']}" for k, _ in rows))
+
+
+LADDER_FIELDS = [
+    ("event_id", "event.event_id"), ("ts", "event.ts"), ("platform_id", "source.platform_id"),
+    ("node_role", "source.node_role"), ("producer", "source.producer"), ("sensor_id", "source.sensor_id"),
+    ("sw_version", "source.sw_version"), ("track_id", "payload.track_id"), ("geo.lat", "payload.geo.lat"),
+    ("geo.lon", "payload.geo.lon"), ("geo.alt_m", "payload.geo.alt_m"), ("class", "payload.class"),
+    ("source_summary", "payload.source_summary"), ("heading_deg", "payload.heading_deg"),
+    ("speed_mps", "payload.speed_mps"), ("valid_for_ms", "payload.valid_for_ms"),
+    ("timing_quality", "payload.timing_quality"), ("confidence", "confidence"),
+    ("lineage.based_on", "lineage.based_on"),
+]
+PROFILE_BLURB = {
+    "H": "full fidelity (contract 10.3)",
+    "M": "constrained IP, intermittent backhaul (10.2)",
+    "L": "severe constraint, denied links (10.1)",
+}
+
+
+def _dig(obj: Dict[str, Any], dotted: str) -> Any:
+    cur: Any = obj
+    for part in dotted.split("."):
+        if not isinstance(cur, dict) or part not in cur:
+            return None
+        cur = cur[part]
+    return cur
+
+
+def _ladder_value(path: str, value: Any) -> str:
+    if value is None:
+        return "dropped"
+    if path == "event.event_id":
+        return "..." + value[-8:]
+    if path == "lineage.based_on":
+        return "[..." + value[0][-8:] + "]"
+    if path == "payload.timing_quality":
+        return f"{value['sync_state']}, +/-{value['est_error_ms']} ms"
+    if path == "event.ts":
+        return value.replace("2026-01-01T", "")
+    if isinstance(value, list):
+        return ", ".join(str(v) for v in value)
+    return str(value)
+
+
+def _check_ladder(ladder: Dict[str, Dict[str, Any]]) -> None:
+    """Hold the ladder to both projection validators, every time it is drawn."""
+    import subprocess
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as tmp:
+        proj_path, prec_path = Path(tmp) / "projection.jsonl", Path(tmp) / "precision.jsonl"
+        proj_lines, prec_lines = [], []
+        for a, b in (("H", "M"), ("M", "L"), ("H", "L")):
+            case = {"name": f"overview-ladder-{a.lower()}-to-{b.lower()}",
+                    "description": "Profile ladder drawn in docs/img/g2-profile-ladder.svg",
+                    "source_profile": a, "target_profile": b, "expect": "pass",
+                    "source": ladder[a], "projected": ladder[b]}
+            proj_lines.append(json.dumps(case))
+            prec_lines.append(json.dumps(dict(case, policy={"id": "reference_conformance_default"})))
+        proj_path.write_text("\n".join(proj_lines) + "\n", encoding="utf-8")
+        prec_path.write_text("\n".join(prec_lines) + "\n", encoding="utf-8")
+        for cmd in (
+            [sys.executable, str(ROOT / "tools" / "validate_projection.py"),
+             "--catalog", str(ROOT / "conformance" / "profile_projection_field_catalog.yaml"),
+             "--must-pass", str(proj_path), "--quiet"],
+            [sys.executable, str(ROOT / "tools" / "validate_precision_policy.py"),
+             "--policy", str(ROOT / "policy" / "profile-precision.yaml"),
+             "--must-pass", str(prec_path), "--quiet"],
+        ):
+            done = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True)
+            if done.returncode != 0:
+                raise ValueError(f"profile ladder refused by {Path(cmd[1]).name}: {done.stdout[-500:]}")
+
+
+def figure_profile_ladder() -> None:
+    ladder = {p: _schema_checked(_raw_inputs()["state_ladder"][p]) for p in ("H", "M", "L")}
+    _check_ladder(ladder)
+    sizes = {p: encoding_sizes(ladder[p]) for p in ladder}
+
+    card_w, gap, top = 300, 24, 96
+    row_h, head_h = 19, 58
+    card_h = head_h + row_h * len(LADDER_FIELDS) + 118
+    s = Svg(1000, top + card_h + 74, "One track state at Profiles H, M and L")
+    s.text(26, 34, "One track state, three profiles", size=21, weight="700")
+    s.text(26, 56, "The same STATE_EVENT exported at Profile H, M and L. Orange: a value the profile coarsened. "
+                   "Grey: a field the profile dropped.", size=12.5, fill=MUTED)
+    max_bytes = max(v for p in sizes for v in sizes[p].values() if v is not None)
+
+    previous: Optional[Dict[str, Any]] = None
+    for i, p in enumerate(("H", "M", "L")):
+        ev = ladder[p]
+        x = 26 + i * (card_w + gap)
+        s.rect(x, top, card_w, card_h, fill=PANEL, stroke=PANEL_STROKE, sw=1.2, rx=10)
+        s.rect(x, top, card_w, 8, fill=FAMILY["STATE_EVENT"], rx=4)
+        s.text(x + 14, top + 30, f"Profile {p}", size=15, weight="700")
+        s.text(x + 14, top + 47, PROFILE_BLURB[p], size=10.5, fill=MUTED)
+        y = top + head_h + 12
+        for label, path in LADDER_FIELDS:
+            value = _dig(ev, path)
+            before = _dig(previous, path) if previous is not None else value
+            text = _ladder_value(path, value)
+            if value is None:
+                s.text(x + 14, y, label, size=10, family=MONO, fill=DROPPED)
+                s.text(x + card_w - 14, y, text, size=10, family=MONO, fill=DROPPED, anchor="end")
+                if before is not None:
+                    s.line(x + 12, y - 3.5, x + card_w - 12, y - 3.5, stroke=DROPPED, sw=1)
+            elif value != before:
+                s.text(x + 14, y, label, size=10, family=MONO, fill=FAMILY["STATE_EVENT"], weight="700")
+                s.text(x + card_w - 14, y, text, size=10, family=MONO, fill=FAMILY["STATE_EVENT"],
+                       anchor="end", weight="700")
+            else:
+                s.text(x + 14, y, label, size=10, family=MONO, fill=MUTED)
+                s.text(x + card_w - 14, y, text, size=10, family=MONO, fill=INK, anchor="end")
+            y += row_h
+        by = y + 8
+        s.line(x + 12, by - 10, x + card_w - 12, by - 10, stroke=PANEL_STROKE, sw=1)
+        s.text(x + 14, by + 6, "bytes on the wire", size=11, weight="700")
+        by += 18
+        for name in ("JSON", "CBOR", "Compact", "Protobuf"):
+            value = sizes[p][name]
+            s.text(x + 14, by + 9, name, size=10, family=MONO, fill=MUTED)
+            width = value / max_bytes * (card_w - 150)
+            s.rect(x + 82, by, width, 11, fill=ENC_COLORS[name], rx=2)
+            s.text(x + 88 + width, by + 9.5, f"{value} B", size=10, family=MONO)
+            by += 18
+        previous = ev
+
+    fy = top + card_h + 26
+    s.text(26, fy, "Identity, time, source, track_id, TTL, timing quality and lineage are carried unchanged at every "
+                   "rung; profiles drop cataloged optional", size=12, fill=INK)
+    s.text(26, fy + 18, "fields and coarsen precision under policy/profile-precision.yaml. Each pair passes "
+                        "tools/validate_projection.py and", size=12, fill=INK)
+    s.text(26, fy + 36, "tools/validate_precision_policy.py when this figure is generated.", size=12, fill=INK)
+    s.save(IMG_DIR / "g2-profile-ladder.svg")
+    print("  wrote g2-profile-ladder.svg  " + "  ".join(
+        f"{p}: json={sizes[p]['JSON']} compact={sizes[p]['Compact']}" for p in ("H", "M", "L")))
+
+
+def figure_profile_bytes() -> None:
+    profiles = parse_profiles()
+    cells: Dict[Tuple[str, str], Optional[Dict[str, Any]]] = {}
+    for p in ("H", "M", "L"):
+        events = load_jsonl(f"zmeta-profile-{p}-examples.jsonl")
+        for fam in FAMILY_ORDER:
+            ev = next((e for e in events if event_type(e) == fam), None)
+            allowed = fam in profiles.get(p, [])
+            if ev is not None and not allowed:
+                raise ValueError(f"Profile {p} example carries {fam}, which policy/profiles.yaml does not export")
+            if ev is None and allowed:
+                raise ValueError(f"no Profile {p} example for {fam}")
+            cells[(fam, p)] = None if ev is None else {
+                "sub": ev["event"]["event_subtype"], "sizes": encoding_sizes(_schema_checked(ev))}
+    max_json = max(c["sizes"]["JSON"] for c in cells.values() if c)
+
+    top, row_h, col_w, label_w = 112, 70, 262, 186
+    s = Svg(1000, top + row_h * len(FAMILY_ORDER) + 70, "Bytes per event family at each profile")
+    s.text(26, 34, "What each event family costs on the wire, by profile", size=21, weight="700")
+    s.text(26, 56, "The shipped example for every legal family and profile "
+                   "(examples/zmeta-profile-{H,M,L}-examples.jsonl), encoded with the repo encoders.",
+           size=12.5, fill=MUTED)
+    _legend(s, 26, 86, [("JSON", ENC_COLORS["JSON"]), ("compact CBOR", ENC_COLORS["Compact"])])
+    for j, p in enumerate(("H", "M", "L")):
+        cx = 26 + label_w + j * col_w
+        s.text(cx + col_w / 2, top - 6, f"Profile {p}", size=14, weight="700", anchor="middle")
+    for i, fam in enumerate(FAMILY_ORDER):
+        ry = top + 6 + i * row_h
+        s.rect(26, ry + 8, 5, row_h - 22, fill=FAMILY[fam], rx=2)
+        s.text(40, ry + 30, fam, size=11.5, family=MONO, weight="700", fill=FAMILY[fam])
+        for j, p in enumerate(("H", "M", "L")):
+            cx = 26 + label_w + j * col_w
+            cell = cells[(fam, p)]
+            if cell is None:
+                s.rect(cx + 6, ry + 4, col_w - 12, row_h - 12, fill="#ffffff", stroke=PANEL_STROKE, sw=1,
+                       rx=8, dash="4 4")
+                s.text(cx + col_w / 2, ry + row_h / 2 + 2, f"not exported at Profile {p}", size=10.5,
+                       fill=DROPPED, anchor="middle")
+                continue
+            s.rect(cx + 6, ry + 4, col_w - 12, row_h - 12, fill=PANEL, stroke=PANEL_STROKE, sw=1, rx=8)
+            s.text(cx + 16, ry + 21, cell["sub"], size=10, family=MONO, fill=MUTED)
+            by = ry + 28
+            for name, key in (("JSON", "JSON"), ("compact", "Compact")):
+                value = cell["sizes"][key]
+                width = value / max_json * (col_w - 92)
+                s.rect(cx + 16, by, width, 10, fill=ENC_COLORS[key], rx=2)
+                s.text(cx + 22 + width, by + 9, f"{value} B", size=10, family=MONO)
+                by += 14
+    fy = top + row_h * len(FAMILY_ORDER) + 22
+    s.text(26, fy, "Profile L exports only STATE, SYSTEM and COMMAND; Profile M adds OBSERVATION and FUSION; "
+                   "INFERENCE travels at Profile H only", size=12, fill=INK)
+    s.text(26, fy + 18, "(policy/profiles.yaml). Each example is a different event; the ladder figure shows one "
+                        "event at all three profiles.", size=12, fill=INK)
+    s.save(IMG_DIR / "g3-profile-bytes.svg")
+    print("  wrote g3-profile-bytes.svg  " + " ".join(
+        f"{fam.split('_')[0][:3]}/{p}={c['sizes']['Compact']}" for (fam, p), c in cells.items() if c))
+
+
+LINK_RATES_BPS = [(1200, "1.2 kbit/s"), (9600, "9.6 kbit/s"), (64000, "64 kbit/s"), (1000000, "1 Mbit/s")]
+PACKET_BUDGET_BYTES = 236  # the Makefile measure-packets reference budget
+
+
+def figure_link_budget() -> None:
+    cases = [
+        ("Profile H, RF observation, JSON", "H", "OBSERVATION_EVENT", "JSON"),
+        ("Profile H, track state, JSON", "H", "STATE_EVENT", "JSON"),
+        ("Profile M, track state, compact", "M", "STATE_EVENT", "Compact"),
+        ("Profile L, track state, compact", "L", "STATE_EVENT", "Compact"),
+        ("Profile L, TIME_STATUS, compact", "L", "SYSTEM_EVENT", "Compact"),
+    ]
+    rows = []
+    for label, profile, fam, enc in cases:
+        ev = next(e for e in load_jsonl(f"zmeta-profile-{profile}-examples.jsonl") if event_type(e) == fam)
+        size = encoding_sizes(_schema_checked(ev))[enc]
+        rows.append((label, fam, enc, size))
+
+    top, row_h, label_w, col_w = 128, 52, 300, 132
+    s = Svg(1000, top + row_h * len(rows) + 70, "Events per second a link's payload rate carries")
+    s.text(26, 34, "How many events per second a link can carry", size=21, weight="700")
+    s.text(26, 56, "Arithmetic on the measured example sizes: payload bits only, before link framing, IP and UDP "
+                   "headers, or retransmission.", size=12.5, fill=MUTED)
+    s.text(26 + label_w - 12, top - 22, "event size", size=11.5, weight="700", anchor="end")
+    for j, (_, rate_label) in enumerate(LINK_RATES_BPS):
+        s.text(26 + label_w + j * col_w + col_w / 2, top - 22, rate_label, size=12.5, weight="700", anchor="middle")
+    s.text(26 + label_w + len(LINK_RATES_BPS) * col_w + 50, top - 22, f"one {PACKET_BUDGET_BYTES} B packet",
+           size=11.5, weight="700", anchor="middle")
+    max_rate = max(r for r, _ in LINK_RATES_BPS) / (8.0 * min(r[3] for r in rows))
+    for i, (label, fam, enc, size) in enumerate(rows):
+        ry = top + i * row_h
+        s.rect(26, ry - 8, 5, row_h - 14, fill=FAMILY[fam], rx=2)
+        s.text(40, ry + 10, label, size=12.5, weight="700")
+        s.text(26 + label_w - 12, ry + 10, f"{size} B", size=12, family=MONO, anchor="end")
+        s.rect(40, ry + 18, size / 600.0 * 160, 6, fill=ENC_COLORS[enc], rx=2)
+        for j, (rate, _) in enumerate(LINK_RATES_BPS):
+            per_s = rate / (8.0 * size)
+            shade = 0.15 + 0.85 * (math.log10(per_s) - math.log10(0.1)) / (math.log10(max_rate) - math.log10(0.1))
+            cx = 26 + label_w + j * col_w
+            s.rect(cx + 6, ry - 8, col_w - 12, row_h - 14, fill=FAMILY["FUSION_EVENT"], rx=6,
+                   opacity=round(min(max(shade, 0.12), 1.0), 2))
+            text = f"{per_s:.1f}" if per_s < 10 else f"{per_s:,.0f}"
+            s.text(cx + col_w / 2, ry + 14, f"{text} /s", size=13, weight="700", family=MONO, anchor="middle",
+                   fill="#ffffff" if shade > 0.55 else INK)
+        fits = size <= PACKET_BUDGET_BYTES
+        bx = 26 + label_w + len(LINK_RATES_BPS) * col_w + 50
+        s.text(bx, ry + 14, "fits" if fits else "too big", size=12.5, weight="700", anchor="middle",
+               fill=FAMILY["FUSION_EVENT"] if fits else FAMILY["COMMAND_EVENT"])
+    fy = top + row_h * len(rows) + 12
+    s.text(26, fy, f"The right-hand column checks each event against the {PACKET_BUDGET_BYTES}-byte reference packet "
+                   "budget that the Makefile measure-packets target enforces", size=12, fill=INK)
+    s.text(26, fy + 18, "for the Profile L examples. Only Profile L compact packets fit a packet that small.",
+           size=12, fill=INK)
+    s.save(IMG_DIR / "g4-link-budget.svg")
+    print("  wrote g4-link-budget.svg  " + " ".join(f"{r[3]}B" for r in rows))
+
+
+def _footprint_runs() -> Dict[str, Dict[str, Any]]:
+    data = json.loads(FOOTPRINT.read_text(encoding="utf-8"))
+    return {r["run"]: r for r in data["runs"]}
+
+
+def figure_edge_footprint() -> None:
+    runs = _footprint_runs()
+    one, quarter = runs["c1_150"], [runs["q_60"], runs["q_90"], runs["q_120"]]
+    tight = runs["q64_60"]
+    if any(r["delivered"] != r["offered"] for r in (one, tight, runs["q_60"], runs["q_90"])):
+        raise ValueError("a footprint run below saturation lost events; re-measure before drawing")
+
+    s = Svg(1000, 600, "What the reference gateway costs a node, measured")
+    s.text(26, 34, "What the reference gateway costs a node, measured", size=21, weight="700")
+    s.text(26, 56, "tools/sim/footprint.py: Profile H RF observations in as JSON, compact out; Linux container on a "
+                   "desktop x86-64 CPU, Python 3.12.", size=12.5, fill=MUTED)
+
+    # Panel A: CPU per event by stage, one core.
+    s.rect(26, 80, 470, 430, fill=PANEL, stroke=PANEL_STROKE, sw=1.2, rx=10)
+    s.text(42, 106, "CPU per event on one core", size=14.5, weight="700")
+    s.text(42, 124, "docker run --cpus=1 --memory=256m", size=10.5, family=MONO, fill=MUTED)
+    stages = {st["stage"]: st["cpu_us_per_event"] for st in one["stages"]}
+    bars = [
+        ("adapter: KrakenSDR CSV row to event", stages["adapter: KrakenSDR CSV row to event"], FAMILY["OBSERVATION_EVENT"]),
+        ("compact encode", stages["compact encode"], ENC_COLORS["Compact"]),
+        ("schema validation, v1.0", stages["schema validation, v1.0"], FAMILY["SYSTEM_EVENT"]),
+        ("full gateway path: decode, schema, policy,", one["cpu_us_per_event"], FAMILY["FUSION_EVENT"]),
+    ]
+    max_us = max(b[1] for b in bars)
+    y = 158
+    for label, us, color in bars:
+        s.text(42, y, label, size=11.5, fill=INK)
+        if label.startswith("full gateway"):
+            s.text(42, y + 15, "profile, encode and forward", size=11.5, fill=INK)
+            y += 15
+        width = max(us / max_us * 290, 2)
+        s.rect(42, y + 8, width, 16, fill=color, rx=3)
+        s.text(42 + width + 8, y + 21, f"{us:,.0f} us", size=11, family=MONO)
+        s.text(42 + width + 8, y + 36, f"{1e6 / us:,.0f} per s", size=10, family=MONO, fill=MUTED)
+        y += 78
+    share = bars[0][1] / one["cpu_us_per_event"] * 100
+    s.text(42, 492, f"Validation is most of the cost; the adapter is {share:.1f}% of the full path.",
+           size=11.5, fill=MUTED)
+
+    # Panel B: resident memory.
+    s.rect(514, 80, 460, 210, fill=PANEL, stroke=PANEL_STROKE, sw=1.2, rx=10)
+    s.text(530, 106, "Resident memory", size=14.5, weight="700")
+    s.text(530, 124, "peak of the gateway process; the whole container also ran under --memory=64m",
+           size=10.5, fill=MUTED)
+    mem_bars = [("bare Python interpreter", one["python_floor_rss"]), ("gateway after start-up", one["gateway_idle_rss"]),
+                ("gateway peak under load", one["gateway_peak_rss"])]
+    scale_mb, bar_w = 64.0, 300
+    y = 150
+    for label, value in mem_bars:
+        mb_value = value / (1024 * 1024)
+        s.text(530, y, label, size=11.5)
+        s.rect(530, y + 7, mb_value / scale_mb * bar_w, 14, fill=FAMILY["STATE_EVENT"], rx=3)
+        s.text(530 + mb_value / scale_mb * bar_w + 8, y + 19, f"{mb_value:.1f} MiB", size=11, family=MONO)
+        y += 42
+    s.line(530 + bar_w, 140, 530 + bar_w, 270, stroke=FAMILY["COMMAND_EVENT"], sw=1.5, dash="5 4")
+    s.text(530 + bar_w + 6, 282, "64 MiB limit", size=10.5, family=MONO, fill=FAMILY["COMMAND_EVENT"])
+
+    # Panel C: a quarter of one core.
+    s.rect(514, 300, 460, 210, fill=PANEL, stroke=PANEL_STROKE, sw=1.2, rx=10)
+    s.text(530, 326, "A quarter of one core", size=14.5, weight="700")
+    s.text(530, 344, "docker run --cpus=0.25 --memory=128m: events per second offered and delivered",
+           size=10.5, fill=MUTED)
+    y = 368
+    max_rate = max(r["offered_rate"] for r in quarter)
+    for r in quarter:
+        offered = r["offered_rate"]
+        delivered = offered * r["delivered"] / r["offered"]
+        s.text(530, y + 12, f"{offered:.0f}/s offered", size=11.5)
+        s.rect(650, y, offered / max_rate * 230, 14, fill="#ffffff", stroke=SOURCE_GREY, sw=1.2, rx=3)
+        s.rect(650, y, delivered / max_rate * 230, 14, fill=FAMILY["FUSION_EVENT"], rx=3)
+        pct = 100.0 * r["delivered"] / r["offered"]
+        s.text(650 + offered / max_rate * 230 + 8, y + 12, f"{delivered:.0f}/s ({pct:.0f}%)", size=11,
+               family=MONO)
+        y += 40
+    s.text(530, 494, "Above about 100/s the quarter core saturates and the kernel drops the rest.",
+           size=11.5, fill=MUTED)
+
+    s.text(26, 540, f"Start-up took {one['startup_s']} s on one core and {runs['q_60']['startup_s']} s on a quarter "
+                    "core. Throughput is CPU-bound, so a slower board sustains fewer events per core: run",
+           size=12, fill=INK)
+    s.text(26, 558, "tools/sim/footprint.py on the target before sizing a deployment. Real-board throughput is "
+                    "still an open item in docs/zmeta_live_test_checklist.md.", size=12, fill=INK)
+    s.save(IMG_DIR / "g5-edge-footprint.svg")
+    print(f"  wrote g5-edge-footprint.svg  cpu={one['cpu_us_per_event']}us peak={one['gateway_peak_rss']}")
+
+
 def main() -> None:
     IMG_DIR.mkdir(parents=True, exist_ok=True)
     print(f"Writing figures to {IMG_DIR}")
@@ -1456,6 +2032,11 @@ def main() -> None:
         figure_proof_surface,
         figure_thin_waist,
         figure_behind_the_icon,
+        figure_raw_vs_zmeta,
+        figure_profile_ladder,
+        figure_profile_bytes,
+        figure_link_budget,
+        figure_edge_footprint,
     ):
         try:
             fn()

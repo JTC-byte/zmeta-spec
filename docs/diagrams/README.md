@@ -5,9 +5,12 @@
 [`../zmeta_ontology_reference.md`](../zmeta_ontology_reference.md). The
 figures are intentionally vendor-neutral and reproducible: they are built only
 from this repo's own example events, the policy pack, the governance
-manifests, and the repo encoding modules. No third-party dependencies are
-required (standard library only), and the output is plain SVG so it renders
-inline on GitHub and scales cleanly.
+manifests, the repo encoding modules, and, for the G series, the reference
+adapters run on made-up inputs. The B through F figures need no third-party
+dependencies (standard library only). The G figures run the reference
+adapters and schema-check every event before measuring it, so they need the
+runtime requirements (`python -m pip install -r requirements.txt`). The output
+is plain SVG so it renders inline on GitHub and scales cleanly.
 
 ## Regenerate
 
@@ -34,10 +37,27 @@ Outputs are written to `docs/img/`:
 | `e4-proof-surface.svg` | Conformance proof-surface counts | fixture suites under `conformance/`, `KERNEL_GATE_CHECKS` |
 | `f1-thin-waist.svg` | Replaceable products above and below one locked contract | `adapters/`, event-family enum in `schema/zmeta-event-1.0.schema.json` |
 | `f2-behind-the-icon.svg` | One display icon decomposed into its real event chain | `examples/zmeta-eo-chain-examples.jsonl` |
+| `g1-raw-vs-zmeta.svg` | One source record in, one ZMeta event out | `raw_inputs.json` run through the reference adapters + repo encoders |
+| `g2-profile-ladder.svg` | One STATE_EVENT at Profiles H, M and L | `raw_inputs.json` `state_ladder`, held to `tools/validate_projection.py` and `tools/validate_precision_policy.py` at generation time |
+| `g3-profile-bytes.svg` | Bytes per event family at each profile | `examples/zmeta-profile-{H,M,L}-examples.jsonl`, `policy/profiles.yaml` + repo encoders |
+| `g4-link-budget.svg` | Events per second a link's payload rate carries | the same examples; the 236-byte budget of the `Makefile` `measure-packets` target |
+| `g5-edge-footprint.svg` | Gateway CPU per event, memory, and a quarter-core run | `edge_footprint.json` |
 
 The architecture, sequence, and flow diagrams in the overview are inline
 [Mermaid](https://mermaid.js.org/) blocks (rendered by GitHub), not files in this
 directory.
+
+## Data files
+
+- `raw_inputs.json` holds made-up inputs in the shapes the reference adapters
+  consume. No identifier, position, or time in it comes from a recorded vessel,
+  aircraft, or sensor; the AIS MMSI and the ADS-B address are placeholders.
+  The overview's raw-versus-ZMeta examples are these inputs and the adapters'
+  output for them.
+- `edge_footprint.json` records runs of `tools/sim/footprint.py` with the
+  conditions each was measured under. Timing depends on the machine, so this
+  is a record, not a generation-time measurement: re-run the commands it lists
+  and replace the runs when the gateway's cost may have changed.
 
 ## Conventions
 
@@ -45,5 +65,7 @@ directory.
   and dark GitHub themes.
 - Encoding byte counts are measured at generation time, so they stay honest if
   the example events or encoders change.
+- A figure that draws an event schema-checks it first and refuses to draw an
+  event the stack would refuse.
 - Keep figures vendor-neutral; program- or vendor-specific evidence does not
   belong in the public spec overview.

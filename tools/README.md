@@ -375,8 +375,9 @@ here; each entry gives the command and where the full description lives.
 ### Deployment simulation
 
 `tools/sim/` holds harnesses that stand up real gateway nodes and push real
-traffic through them: `two_node.py` for the wire path and `throughput.py` for
-capacity. They answer questions the validators here cannot, because a schema
+traffic through them: `two_node.py` for the wire path, `throughput.py` for
+capacity, and `footprint.py` for the CPU time and memory a gateway costs the
+node it runs on. They answer questions the validators here cannot, because a schema
 check cannot tell you that a containerized node is delivering its output to a
 loopback nothing can read. See `tools/sim/README.md` for how to run them and
 for the rule that keeps them separable. The harnesses are repository

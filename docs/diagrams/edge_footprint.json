@@ -1,0 +1,193 @@
+{
+ "note": "Runs of tools/sim/footprint.py against the reference gateway at develop 92b7185. Load: the Profile H RF observation from examples/zmeta-profile-H-examples.jsonl, a fresh event_id per send, JSON in and compact CBOR out, CoT off. The host run is Windows 11 on a desktop x86-64 CPU with Python 3.14.0. Container runs are Linux on the same CPU under Docker, Python 3.12.16 on Debian slim with jsonschema 4.26.0, referencing 0.37.0 and PyYAML 6.0.3, and no cbor2, so CBOR goes through the repository's zmeta_cbor; cpus and memory are the docker run --cpus and --memory (equal to --memory-swap) limits.",
+ "commands": {
+  "host": "python tools/sim/footprint.py --events 3000 --rate 150 --stages --json",
+  "container": "docker run --rm --network none --cpus=<cpus> --memory=<memory> --memory-swap=<memory> -v <repo>:/zmeta:ro -w /zmeta <python image with requirements.txt> python tools/sim/footprint.py <args> --json"
+ },
+ "runs": [
+  {
+   "run": "host_150",
+   "platform": "win32",
+   "python": "3.14.0",
+   "cbor2_installed": true,
+   "profile": "H",
+   "output_encoding": "compact",
+   "template": "OBSERVATION_EVENT/RF",
+   "in_bytes_per_event": 542,
+   "out_bytes_per_event": 315,
+   "offered": 3000,
+   "offered_rate": 150.0,
+   "gateway_received": 3000,
+   "delivered": 3000,
+   "startup_s": 0.31,
+   "python_floor_rss": 11415552,
+   "gateway_idle_rss": 41943040,
+   "gateway_peak_rss": 43409408,
+   "gateway_cpu_s": 7.922,
+   "cpu_us_per_event": 2640.6,
+   "events_per_core_second": 379,
+   "core_busy_pct": 39.6,
+   "stages": [
+    {
+     "stage": "adapter: KrakenSDR CSV row to event",
+     "cpu_us_per_event": 7.5
+    },
+    {
+     "stage": "schema validation, v1.0",
+     "cpu_us_per_event": 930.2
+    },
+    {
+     "stage": "compact encode",
+     "cpu_us_per_event": 88.1
+    },
+    {
+     "stage": "compact decode",
+     "cpu_us_per_event": 35.6
+    }
+   ]
+  },
+  {
+   "run": "c1_150",
+   "cpus": 1,
+   "memory": "256m",
+   "platform": "linux",
+   "python": "3.12.16",
+   "cbor2_installed": false,
+   "profile": "H",
+   "output_encoding": "compact",
+   "template": "OBSERVATION_EVENT/RF",
+   "in_bytes_per_event": 542,
+   "out_bytes_per_event": 315,
+   "offered": 3000,
+   "offered_rate": 150.0,
+   "gateway_received": 3000,
+   "delivered": 3000,
+   "startup_s": 0.4,
+   "python_floor_rss": 8388608,
+   "gateway_idle_rss": 39673856,
+   "gateway_peak_rss": 40722432,
+   "gateway_cpu_s": 8.08,
+   "cpu_us_per_event": 2693.3,
+   "events_per_core_second": 371,
+   "core_busy_pct": 40.4,
+   "stages": [
+    {
+     "stage": "adapter: KrakenSDR CSV row to event",
+     "cpu_us_per_event": 8.1
+    },
+    {
+     "stage": "schema validation, v1.0",
+     "cpu_us_per_event": 1006.0
+    },
+    {
+     "stage": "compact encode",
+     "cpu_us_per_event": 87.0
+    },
+    {
+     "stage": "compact decode",
+     "cpu_us_per_event": 34.6
+    }
+   ]
+  },
+  {
+   "run": "q_60",
+   "cpus": 0.25,
+   "memory": "128m",
+   "platform": "linux",
+   "python": "3.12.16",
+   "cbor2_installed": false,
+   "profile": "H",
+   "output_encoding": "compact",
+   "template": "OBSERVATION_EVENT/RF",
+   "in_bytes_per_event": 542,
+   "out_bytes_per_event": 315,
+   "offered": 1800,
+   "offered_rate": 60.0,
+   "gateway_received": 1800,
+   "delivered": 1800,
+   "startup_s": 0.65,
+   "python_floor_rss": 8650752,
+   "gateway_idle_rss": 39669760,
+   "gateway_peak_rss": 40456192,
+   "gateway_cpu_s": 4.72,
+   "cpu_us_per_event": 2622.2,
+   "events_per_core_second": 381,
+   "core_busy_pct": 15.7
+  },
+  {
+   "run": "q_90",
+   "cpus": 0.25,
+   "memory": "128m",
+   "platform": "linux",
+   "python": "3.12.16",
+   "cbor2_installed": false,
+   "profile": "H",
+   "output_encoding": "compact",
+   "template": "OBSERVATION_EVENT/RF",
+   "in_bytes_per_event": 542,
+   "out_bytes_per_event": 315,
+   "offered": 2400,
+   "offered_rate": 90.0,
+   "gateway_received": 2400,
+   "delivered": 2400,
+   "startup_s": 0.64,
+   "python_floor_rss": 8650752,
+   "gateway_idle_rss": 40120320,
+   "gateway_peak_rss": 40644608,
+   "gateway_cpu_s": 6.22,
+   "cpu_us_per_event": 2591.7,
+   "events_per_core_second": 386,
+   "core_busy_pct": 23.3
+  },
+  {
+   "run": "q_120",
+   "cpus": 0.25,
+   "memory": "128m",
+   "platform": "linux",
+   "python": "3.12.16",
+   "cbor2_installed": false,
+   "profile": "H",
+   "output_encoding": "compact",
+   "template": "OBSERVATION_EVENT/RF",
+   "in_bytes_per_event": 542,
+   "out_bytes_per_event": 315,
+   "offered": 2400,
+   "offered_rate": 120.0,
+   "gateway_received": 2000,
+   "delivered": 2000,
+   "startup_s": 0.66,
+   "python_floor_rss": 8650752,
+   "gateway_idle_rss": 39378944,
+   "gateway_peak_rss": 39641088,
+   "gateway_cpu_s": 5.07,
+   "cpu_us_per_event": 2535.0,
+   "events_per_core_second": 394,
+   "core_busy_pct": 25.3
+  },
+  {
+   "run": "q64_60",
+   "cpus": 0.25,
+   "memory": "64m",
+   "platform": "linux",
+   "python": "3.12.16",
+   "cbor2_installed": false,
+   "profile": "H",
+   "output_encoding": "compact",
+   "template": "OBSERVATION_EVENT/RF",
+   "in_bytes_per_event": 542,
+   "out_bytes_per_event": 315,
+   "offered": 1800,
+   "offered_rate": 60.0,
+   "gateway_received": 1800,
+   "delivered": 1800,
+   "startup_s": 0.65,
+   "python_floor_rss": 8388608,
+   "gateway_idle_rss": 40198144,
+   "gateway_peak_rss": 40722432,
+   "gateway_cpu_s": 4.76,
+   "cpu_us_per_event": 2644.4,
+   "events_per_core_second": 378,
+   "core_busy_pct": 15.9
+  }
+ ]
+}

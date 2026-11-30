@@ -985,6 +985,23 @@ Open, in order of proximity:
    found no tracked record that either act had happened. It is appended
    rather than placed by proximity so that the item numbers the worklog
    and the CHANGELOG cite stay as they are.
+9. **The overview's edge figures and their two data files** (branch
+   `wave/edge-overview-2026-11`, 2026-11-30). Figures g1 to g5 in
+   `docs/zmeta_professional_overview.md` come from
+   `docs/diagrams/generate_figures.py`. g1 and g2 run the reference adapters
+   and the two projection validators at generation time, so the generator
+   now needs `requirements.txt` installed; a change to an adapter's output,
+   the projection catalog or the precision policy shows up as a redrawn
+   figure or a refusal to draw. g5 draws from
+   `docs/diagrams/edge_footprint.json`, a record of `tools/sim/footprint.py`
+   runs rather than a generation-time measurement: re-run its commands and
+   replace the runs when the gateway's cost may have moved, and the
+   overview's footprint tables with them. The generator also redraws
+   `d3-true-today.svg` with current counts, which the ontology reference
+   (verified at v1.1.25, prose included) does not yet match; d3 is kept at
+   its committed state until that document is refreshed. The overview's
+   egress table marks the TAK Protocol and ASTERIX CAT062 adapters as not
+   yet released; the next cut clears that sentence.
 
 The v1.1.27 publication was completed on 2026-10-27: the tag, the
 signatures, the push and the seventeen-asset release, verified as
